@@ -1,11 +1,16 @@
-27. Remove Element
+**27**. Remove Element
+
 Given an array nums and a value val, remove all instances of that value in-place and return the new length.
+
 Do not allocate extra space for another array, you must do this by modifying the input array in-place with O(1) extra memory.
+
 **The order of elements can be changed**. It doesn't matter what you leave beyond the new length.
 
-1. two pointers: from start and from end
-2. if isVal: swap start and end (not actually swap cuz **It doesn't matter what you leave beyond the new length**), then length--
-3. if !isVal: start++
+1- two pointers: from start and from end.
+
+2- if isVal: swap start and end (not actually swap cuz **It doesn't matter what you leave beyond the new length**), then length--.
+
+3- if !isVal: start++.
 
     public int removeElement(int[] nums, int val) {
         int leng = nums.length;
@@ -31,10 +36,20 @@ Do not allocate extra space for another array, you must do this by modifying the
     }
 
 
-26. Remove Duplicates from **Sorted** Array
+**26**. Remove Duplicates from **Sorted** Array
+
 Given a sorted array nums, remove the duplicates in-place such that each element appear only once and return the new length.
+
 Do not allocate extra space for another array, you must do this by modifying the input array **in-place** (cannot use hashtable) with O(1) extra memory.
 
+0      len-1   i-1 i
+2, 4, 8, 9, |xxx|  |
+
+1- assume nums[0~i-1] is already solved
+
+2- pointer len-1 keeps track of sorted array without duplicates
+
+3- now insert i: if nums[i] == nums[len-1], insert i after nums[len-1] & increment len; else keep it at the end
 
 
 public int removeDuplicates(int[] nums) {
@@ -59,6 +74,11 @@ public int removeDuplicates(int[] nums) {
             return len;
     }
 
+**80**.Remove Duplicates from Sorted Array II
+
+Given a sorted array nums, remove the duplicates in-place such that duplicates appeared at most twice and return the new length.
+
+Do not allocate extra space for another array, you must do this by modifying the input array in-place with O(1) extra memory.
 
 
 
@@ -68,3 +88,4 @@ public int removeDuplicates(int[] nums) {
 
 
 
+![](file:///Users/Christy/Desktop/WechatIMG52.jpeg)
