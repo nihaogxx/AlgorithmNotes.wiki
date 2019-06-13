@@ -6,11 +6,15 @@ Do not allocate extra space for another array, you must do this by modifying the
 
 **The order of elements can be changed**. It doesn't matter what you leave beyond the new length.
 
+**Method**:
+
 1- two pointers: from start and from end.
 
 2- if isVal: swap start and end (not actually swap cuz **It doesn't matter what you leave beyond the new length**), then length--.
 
 3- if !isVal: start++.
+
+**Code**:
 
     public int removeElement(int[] nums, int val) {
         int leng = nums.length;
@@ -42,6 +46,8 @@ Given a sorted array nums, remove the duplicates in-place such that each element
 
 Do not allocate extra space for another array, you must do this by modifying the input array **in-place** (cannot use hashtable) with O(1) extra memory.
 
+**Method**:
+
 0      len-1   i-1 i
 2, 4, 8, 9, |xxx|  |
 
@@ -51,6 +57,7 @@ Do not allocate extra space for another array, you must do this by modifying the
 
 3- now insert i: if nums[i] == nums[len-1], insert i after nums[len-1] & increment len; else keep it at the end
 
+**Code**:
 
 public int removeDuplicates(int[] nums) {
                
@@ -63,7 +70,7 @@ public int removeDuplicates(int[] nums) {
             
             for (int i = 1; i < nums.length; i++) {
                 
-                if (nums[i] != nums[i-1]) {
+                if (nums[i] != nums[len-1]) {
                     
                     nums[len] = nums[i];
                     len++;
@@ -80,12 +87,35 @@ Given a sorted array nums, remove the duplicates in-place such that duplicates a
 
 Do not allocate extra space for another array, you must do this by modifying the input array in-place with O(1) extra memory.
 
+**Method**:
+similar to above, but compare nums[i] to nums[len-2] instead of nums[len-1]
+
+**Code**:
+
+public int removeDuplicates(int[] nums) {
+        
+        //base case
+        if (nums.length <= 2) {
+            return nums.length;
+        }
+        
+        //general case
+        int len = 2;
+        
+        for (int i = 2; i < nums.length; i++) {
+            
+            if (nums[i] != nums[len-2]) {
+                
+                nums[len] = nums[i];
+                len++;
+            }
+        }
+        
+        return len;
+    }
 
 
 
 
 
 
-
-
-![](file:///Users/Christy/Desktop/WechatIMG52.jpeg)
