@@ -114,6 +114,179 @@ public int removeDuplicates(int[] nums) {
         return len;
     }
 
+**277**. Find Celebrity
+
+In a party of N people, only one person is known to everyone. Such a person may be present in the party, if yes, (s)he doesn’t know anyone in the party. We can only ask questions like “does A know B? “. Find the stranger (celebrity) in minimum number of questions. 
+
+We measure the complexity in terms of calls made to knows(a, b).
+
+**Method**:
+
+In-Place (2n):
+
+1- initialize int res to store result
+
+2- traverse i = 0 ~ n, if res knows i, then res cannot be celebrity, res = i. otherwise do nothing (if a knows b then a cannot be celebrity)
+
+3- check if the final res is celebrity by traversing from 0 ~ n again
+
+Extra Space (3n: push all elements use n time):
+
+push everyone into a stack and pop the top two and compare, keep the remainder. repeat till there is only one in the stack, and do 3- 
+
+Divide & Conquer O(nlg(n)):
+
+use array
+
+**Code**:
+
+static int MATRIX[][] = { { 0, 0, 1, 0 },
+                            { 0, 0, 1, 0 },
+                            { 0, 0, 0, 0 },
+                            { 0, 0, 1, 0 } };
+
+  // Returns true if a knows b, false otherwise
+
+  static boolean knows(int a, int b)
+  {
+
+      boolean res = (MATRIX[a][b] == 1);
+      return res;
+
+  }
+
+public int findCelebrity(int n) {
+
+    if (n == 1) {
+
+      return 0;
+    }
+
+    int res = -1;
+
+    for (int i = 0; i < n; i++) {
+
+      if (res == -1) {
+
+        res = i;
+
+      }
+
+      else {
+
+        if (knows(res, i)) {
+
+        res = i;
+
+      }
+
+    }
+
+    for (int j = 0; j < n; j++){
+
+      if (j != res && (!knows(j, res) || knows(res, j))) {
+
+        return -1;
+      }
+    }
+
+    return res;
+
+  }
+
+
+
+Given an array, rotate the array to the right by k steps, where k is non-negative.
+
+Example 1:
+
+Input: [1,2,3,4,5,6,7] and k = 3
+
+Output: [5,6,7,1,2,3,4]
+
+**Method 1** Brute Force [Time Limit Exceeded] O(nk); O(1)
+
+rotate all the elements of the array in k steps by rotating the elements by 1 unit in each step.
+
+**Code**:
+
+    public void rotate(int[] nums, int k) {
+
+        int temp, previous;
+
+        for (int i = 0; i < k; i++) {
+
+            previous = nums[nums.length - 1];
+
+            for (int j = 0; j < nums.length; j++) {
+
+                temp = nums[j];
+
+                nums[j] = previous;
+
+                previous = temp;
+            }
+        }
+    }
+
+**Method 2** Extra Array or Stack O(n); O(n)
+
+**Code**:
+
+public void rotate(int[] nums, int k) {
+
+        int[] a = new int[nums.length];
+
+        for (int i = 0; i < nums.length; i++) {
+
+            a[**(i + k) % nums.length**] = nums[i];
+
+        }
+
+        for (int i = 0; i < nums.length; i++) {
+
+            nums[i] = a[i];
+        }
+    }
+
+**Method 3**
+
+1- reverse all elements of the array
+2- reverse first k elements
+3- reverse the rest n-k elements
+
+public void rotate(int[] nums, int k) {
+    
+        **k = k % nums.length;**  // in case k > length
+        
+        reverse(nums, 0, nums.length - 1);
+        
+        reverse(nums, 0, k-1);
+        
+        reverse(nums, k, nums.length - 1);    
+        
+    }
+    
+    public void reverse(int[] nums, int start, int end) {
+        
+        while (start < nums.length && end >= 0 && start < end) {
+            
+            int temp = nums[start];
+
+            nums[start] = nums[end];
+
+            nums[end] = temp;
+
+            start++;
+
+            end--;
+        }
+        
+    }
+
+
+
+
 
 
 
