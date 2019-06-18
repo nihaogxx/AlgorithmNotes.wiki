@@ -255,6 +255,8 @@ public void rotate(int[] nums, int k) {
 2- reverse first k elements
 3- reverse the rest n-k elements
 
+**Code**:
+
 public void rotate(int[] nums, int k) {
     
         **k = k % nums.length;**  // in case k > length
@@ -281,6 +283,83 @@ public void rotate(int[] nums, int k) {
 
             end--;
         }
+        
+    }
+
+
+**41. First Missing Positive**
+
+Given an unsorted integer array, find the smallest missing positive integer.
+
+Example 1:
+
+Input: [1,2,0]
+
+Output: 3
+
+Example 2:
+
+Input: [3,4,-1,1]
+
+Output: 2
+
+Example 3:
+
+Input: [7,8,9,11,12]
+
+Output: 1
+
+Note:
+
+Your algorithm should run in O(n) time and uses constant extra space. **[haven't found a good solution for O(1) space]**
+
+**Method**:
+
+1- initialize int res to 1, cuz the smallest value of a positive integer is 1. (not 0; cf. non-negative integer)
+
+2- use a hash set to store existing positive integers.
+
+3- traverse the array, if the current node is positive, and has not appeared before (not in the hash set), then add it to the hash set. if the current node **is equal to res, then increment res by 1**
+
+4- after traversing the array, check if the value of res has already appeared in the array (in the hash set), if so increment res by 1 and repeat this step till it's not contained in the set.
+
+5- return res
+
+I first assumed the array is sorted and containing no non-positive integers, and came up with the algorithm.
+
+Then I try to apply that algorithm to the original array with some adjustment and more if conditions. 
+
+At first I forgot about the case such as "5, 9, 3, 2, 1" where I did nothing on the first 4 elements and increment res by 1 at the end, thus I got 2. However, 2 is already in the array, so I should check the hash set.
+
+
+**Code**:
+
+public int firstMissingPositive(int[] nums) {
+        
+        int res = 1;   // set to smallest positive value
+        HashSet<Integer> table = new HashSet<>();
+        
+        for (int i = 0; i < nums.length; i++) {
+            
+             if (nums[i] > 0 && !table.contains(nums[i])) {
+
+                table.add(nums[i]);   // add positive numbers only
+
+                if (res == nums[i]) {  
+
+                    res++;
+          
+                }
+             }
+            
+        }
+        
+        while (table.contains(res)) {
+            
+            res++;
+        }
+        
+        return res;
         
     }
 
