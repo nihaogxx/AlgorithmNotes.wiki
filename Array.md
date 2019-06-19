@@ -363,10 +363,226 @@ public int firstMissingPositive(int[] nums) {
         
     }
 
+**299. Bulls and Cows** 
+
+You are playing the following Bulls and Cows game with your friend: You write down a number and ask your friend to guess what the number is. Each time your friend makes a guess, you provide a hint that indicates how many digits in said guess match your secret number exactly in both digit and position (called "bulls") and how many digits match the secret number but locate in the wrong position (called "cows"). Your friend will use successive guesses and hints to eventually derive the secret number.
+
+Write a function to return a hint according to the secret number and friend's guess, use A to indicate the bulls and B to indicate the cows. 
+
+Please note that both secret number and friend's guess may contain duplicate digits. You may assume that the secret number and your friend's guess only contain digits, and their lengths are always equal.
+
+Example 1:
+
+Input: secret = "1807", guess = "7810"
+
+Output: "1A3B"
+
+Explanation: 1 bull and 3 cows. The bull is 8, the cows are 0, 1 and 7.
+
+Example 2:
+
+Input: secret = "1123", guess = "0111"
+
+Output: "1A1B"
+
+Explanation: The 1st 1 in friend's guess is a bull, the 2nd or 3rd 1 is a cow.
+
+**Method:**
+
+1- use an int[10] to track the appearance(count) of integer 0 - 9
+
+2- traverse the two strings together position by position. if we get same values on the same position, bull++
+
+3- If we get different values, then we record its appearance in the array: if an int appear in the secret string, increment its count by one in the tracker array, if in the guess string then decrement by one
+
+4- before editing the array by incrementing/decrementing their counts, we check if the number already appears in the opposite string. if a number in secret string has a negative count in the array, that means it is in the guess string too, so cow++, and vise versa.
+
+*5- At first I marked all the numbers in secret string as 1, and guess string -1, then count the cows at the end. However, that will result duplicate cows (e.g. 1123 & 0111: the last '1' in second string will also have a negative count in the array and result in the increment of cows). By increment/decrement the count, the value will be reset to 0 if the number appears in the secret string as many times as in the second string.
 
 
+**Code:**
+
+public String getHint(String secret, String guess) {
+        
+        int a = 0;
+        int b = 0; 
+        int[] count = new int[10]; // 0 ~ 9
+        
+        for (int i = 0; i < secret.length(); i++) {
+            
+            if (secret.charAt(i) == guess.charAt(i)) {
+                
+                a++; // bulls
+            }
+            
+            else {
+                
+                if (count[secret.charAt(i) - '0'] < 0) b++; // update cows before editing array
+            
+                if (count[guess.charAt(i) - '0'] >0) b++;
+                
+                count[secret.charAt(i) - '0']++; // editing array. value reset to 0 if the number appears same times in two strings.
+                
+                count[guess.charAt(i) - '0']--;
+
+            }
+        }
+        
+        return a + "A" + b + "B";
+        
+    }
 
 
+**134. Gas Station**
+
+There are N gas stations along a circular route, where the amount of gas at station i is gas[i].
+
+You have a car with an unlimited gas tank and it costs cost[i] of gas to travel from station i to its next station (i+1). You begin the journey with an empty tank at one of the gas stations.
+
+Return the starting gas station's index if you can travel around the circuit once in the clockwise direction, otherwise return -1.
+
+Note:
+
+If there exists a solution, it is guaranteed to be unique.
+
+Both input arrays are non-empty and have the same length.
+
+Each element in the input arrays is a non-negative integer.
+
+Example 1:
+
+Input: 
+
+gas  = [1,2,3,4,5]
+
+cost = [3,4,5,1,2]
+
+Output: 3
+
+Explanation:
+Start at station 3 (index 3) and fill up with 4 unit of gas. Your tank = 0 + 4 = 4
+
+Travel to station 4. Your tank = 4 - 1 + 5 = 8
+
+Travel to station 0. Your tank = 8 - 2 + 1 = 7
+
+Travel to station 1. Your tank = 7 - 3 + 2 = 6
+
+Travel to station 2. Your tank = 6 - 4 + 3 = 5
+
+Travel to station 3. The cost is 5. Your gas is just enough to travel back to station 3.
+
+Therefore, return 3 as the starting index.
+
+**Method:**
+
+1- int start records the starting index from 0
+
+2- int tank records the current amount of left gas from the starting point
+
+3- int sum records the total amount of left gas after the entire journey. **If final sum >=0, there is a solution**
+
+**4-** to decide the start point, not check if gas[i]-cost[i] ?< 0, but check if tank < 0. If the left gas since current start point(tank) drops below 0 at the current node, then the left gas since (start+1/../current-1) must < 0, so start+1/.../current cannot be starting point, then we move to current+1 and reset tank to 0
+
+5- after traversing the array, if sum < 0, then there's no answer, otherwise return start
+
+**Code:**
+
+public int canCompleteCircuit(int[] gas, int[] cost) {
+        
+        int start = 0;
+        int tank = 0;
+        int sum = 0;
+        
+        
+        for (int i = 0; i < gas.length; i++) {
+            
+            sum += gas[i] - cost[i];
+            
+            tank += gas[i] - cost[i];
+            
+            if (tank < 0) { // instead of comparing gas[i] & cost[i] 
+                
+                start = i + 1;
+                tank = 0; 
+            }
+        }
+        
+        if (sum < 0){ // if i goes out of bounds, then gas[i] is always < cost[i], sum must be < 0
+            
+            return -1;
+        } 
+        
+        return start;
+    
+    }
+
+**118. Pascal's Triangle**
+
+Given a non-negative integer numRows, generate the first numRows of Pascal's triangle.
+
+Example:
+
+Input: 5
+Output:
+[
+     [1],
+    [1,1],
+   [1,2,1],
+  [1,3,3,1],
+ [1,4,6,4,1]
+]
+
+**Method 1 Recursion [StackOverFlowError]**
+
+**Method 2** Iteration
+
+1- for each row, the first and last number is 1. for the rest numbers: currentRow(i) = previousRow(i-1) + previousRow(i)
+
+**Code:**
+
+public List<List<Integer>> generate(int numRows) {
+        
+        List<List<Integer>> list = new ArrayList<List<Integer>>();
+        
+        List<Integer> firstRow = new ArrayList<Integer>();
+        
+        if (numRows == 0) {
+            
+            return list; 
+                
+        }
+        
+        firstRow.add(1);
+        
+        list.add(firstRow);
+    
+        for (int i = 1; i < numRows; i++) {
+            
+            List<Integer> currentRow = new ArrayList<Integer>(i+1);
+            
+            for (int j = 0; j <= i; j++) {
+                
+                if (j == 0 || j == i) {
+                    
+                    currentRow.add(1);
+                }
+                
+                else {
+                    
+                    int x = list.get(i-1).get(j) + list.get(i-1).get(j-1);
+                    
+                    currentRow.add(x);
+                }
+            }
+            
+            list.add(currentRow);
+            
+        }
+        
+        return list;
+        
+    }
 
 
 
