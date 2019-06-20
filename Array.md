@@ -584,6 +584,112 @@ public List<List<Integer>> generate(int numRows) {
         
     }
 
+**274. H-Index**
+
+Given an array of citations (each citation is a non-negative integer) of a researcher, write a function to compute the researcher's h-index.
+
+According to the definition of h-index on Wikipedia: "A scientist has index h if h of his/her N papers have at least h citations each, and the other **N − h papers have no more than h** citations each."
+
+Example:
+
+Input: citations = [3,0,6,1,5]
+
+Output: 3 
+
+Explanation: [3,0,6,1,5] means the researcher has 5 papers in total and each of them had 
+             received 3, 0, 6, 1, 5 citations respectively. 
+             Since the researcher has 3 papers with at least 3 citations each and the remaining 
+             two with no more than 3 citations each, her h-index is 3.
+
+Note: If there are several possible values for h, the maximum one is taken as the h-index.
+
+**Method 1:** O(nlg n) time, O(1) space
+
+1- sort the array so that nodes are in ascending order. Thus all the nodes that are <= h are on the left, and those >= h are on the right.
+
+2- assume we are inserting node i, and we already know the previous h (h for the first i-1 nodes). 
+
+3- when inserting i, compare node i with the smallest number of those >= h (the one on the far left since it's sorted). and since there must be h numbers >= h, so the index of the smallest number is i-h.
+
+4- if the smallest number > h, then we can safely increment h by 1 with the smallest number remaining >= h. Otherwise if the smallest number = h, the smallest number will fall short of h if we increment h by 1, thus, we should not change h.
+
+**Code:**
+
+public int hIndex(int[] citations) {
+        
+        // sort citations
+        Arrays.sort(citations);
+    
+        int h = 0;
+        
+        for (int i = 0; i < citations.length; i++) {
+            
+            if (citations[i-h] > h ) h++;
+            
+        }
+    
+        return h;
+        
+    }
+
+**Method 2 Bucket Sort, Hashing. Time: O(n), Space: O(n)**
+
+1- since h cannot be greater than the length of the array (n), so we define a bucket of size (n+1).
+
+2- traverse the array, if citation <= n, we throw it in bucket[citation]; otherwise we throw it in bucket[n]. Thus, in bucket[n], we store the number of papers having at least n citations. in each other bucket i, we store the number of papers having exactly i citations.
+
+3- count from bucket[n] backward, add up the numbers in the buckets, and the count indicates how many papers having at least i citations. if count >= i, that means there are _count_ papers having at least i citation. then i is the h index. （since N-h papers will have NO MORE than h citations, so if count>i, we can just see the (count-i) papers are among those N-h papers)
+
+**Code:**
+
+public int hIndex(int[] citations) {
+        int len = citations.length;
+        int[] bucket = new int[len + 1];
+        for (int i : citations) {
+            if (i > len) bucket[len]++;
+            else bucket[i]++;
+        }
+        int count = 0;
+        for (int i = l; i >= 0; i--) {
+            count += bucket[i];
+            if (count >= i) return i;
+        }
+        return 0;
+    }
+
+**275. H-Index II Sorted Array. O(lgn) Time**
+
+1- binary search. find the middle index mid, if n/2 > arr[mid], divide the right half again; if n/2 < arr[mid], divide the left half; if n/2 = arr[mid], return mid.
+
+**Code:**
+
+public int hIndex(int[] citations) {    
+    
+        int len = citations.length;
+        
+        if (len == 0) return 0;
+        
+        int start = 0;
+        int end = len -1;
+        
+        while (start <= end) {
+            
+            int mid = (end + start)/2;
+        
+            if ((len - mid) > citations[mid]) {
+            
+                start = mid + 1;
+                
+            } else if ((len - mid) < citations[mid]){
+                
+                end = mid - 1;
+    
+            } else return len - mid;   
+        }
+        
+        return len - start; // not understanding this line
+    }
+
 
 
 
