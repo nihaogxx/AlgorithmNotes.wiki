@@ -690,6 +690,321 @@ public int hIndex(int[] citations) {
         return len - start; // not understanding this line
     }
 
+**243. Shortest Word Distance**
+
+Given a list of words and two words word1 and word2, return the shortest distance between these two words in the list.
+
+For example, Assume that words = ["practice", "makes", "perfect", "coding", "makes"].
+
+Given word1 = "coding", word2 = "practice", return 3. Given word1 = "makes", word2 = "coding", return 1.
+
+Note
+
+You may assume that word1 does not equal to word2, and word1 and word2 are both in the list.
+
+**Code:**
+
+public static int shortestWordDistance(String[] words, String word1, String word2) {
+
+    int i = -1, j = -1;
+    int min = Integer.MAX_VALUE;
+
+    for (int x = 0; x < words.length; x++) {
+
+      if (words[x].equals(word1)) {
+
+        i = x;
+      }
+
+      if (words[x].equals(word2)) {
+
+        j = x;
+      }
+
+      if ((i != -1) && (j != -1)) {
+
+        min = Math.min(min, Math.abs(i-j));
+
+      }
+
+      return min;
+
+    }
+
+  }
+
+**244. Shortest Word Distance II**
+
+This is a follow up of Shortest Word Distance. The only difference is now you are given the list of words and your method will be called repeatedly many times with different parameters. How would you optimize it?
+
+Design a class which receives a list of words in the constructor, and implements a method that takes two words word1 and word2 and return the shortest distance between these two words in the list.
+
+**Method:**
+
+1- use HashMap<String, List<Integer>> to store the indexes of each number. 
+
+2- use merge sort to compare 2 List<Integer> and find the min distance.
+
+**Code:**
+
+Class WordDistanceII {
+     
+     HashMap<String, List<Integer>> map = new HashMap<Integer, List<Integer>>();
+
+     public WordDistanceII(String[] arr) {
+
+          for (int i = 0; i < arr.length; i++){
+
+               String string = arr[i];
+
+               if (map.containsKey(string) {
+
+                    List<Integer> list = map.get(string);
+
+                    list.add(i);
+
+               } else {
+
+                    List<Integer> list = new List<Integer>();
+
+                    list.add(i);
+
+                    map.put(string, list);
+
+               }
+
+          }         
+          
+     }
+
+     public int minDistance(String w1, String w2) {
+
+          List<String, List<Integer>> list1 = map.get(w1);
+
+          List<String, List<Integer>> list2 = map.get(w2);
+
+          int min = Math.MIN_VALUE;
+
+          int i = 0, j = 0;
+
+          while (i < list1.size() && j < list2.size()) {
+
+               int index1 = list1.get(i);
+
+               int index2 = list2.get(j);
+
+               min = Math.min(min, Math.abs(index1, index2));
+
+               if (index1 < index2) i++;
+
+               else j++;
+
+          }
+
+          return min;
+
+     }
+
+}
+
+
+**245. Shortest Word Distance III**
+
+This is a follow up of Shortest Word Distance. The only difference is now **word1 could be the same as word2**.
+
+Given a list of words and two words word1 and word2, return the shortest distance between these two words in the list.
+
+word1 and word2 may be the same and they represent two individual words in the list.
+
+For example, Assume that words = ["practice", "makes", "perfect", "coding", "makes"].
+
+Given word1 = “makes”, word2 = “coding”, return 1. Given word1 = “makes”, word2 = “makes”, return 3.
+
+Note: You may assume word1 and word2 are both in the list.
+
+**Code:**
+
+public static int shortestWordDistanceIII(String[] words, String word1, String word2) {
+
+
+    int i = -1, j = -1;
+    int min = Integer.MAX_VALUE;
+
+    for (int x = 0; x < words.length; x++) {
+
+
+      if (word1.equals(word2)){
+
+        if (i < j)  i = x;
+
+        else j = x;
+
+      }
+
+      else { // same as 243.
+
+        if (words[x].equals(word1))   i = x;
+
+        if (words[x].equals(word2))   j = x;
+
+      }
+
+        if ((i != -1) && (j != -1))   min = Math.min(min, Math.abs(i - j));
 
 
 
+    }
+
+    return min;
+
+  }
+
+
+**217. Contains Duplicate**
+
+Method1: sort  O(nlgn) Time; O(1) Space
+
+Method2: HashSet  O(n) Time; O(n) Space
+
+**Code:**
+
+public boolean containsDuplicate(int[] nums) {
+        
+        HashSet<Integer> set = new HashSet<Integer>();
+        
+        for (int i  = 0; i < nums.length; i++) {
+            
+            if (!set.contains(nums[i])) {
+                
+                set.add(nums[i]);
+                
+            } else return true;
+            
+        }
+        
+        return false;
+        
+    }
+
+****219.Contains Duplicate II****
+
+Given an array of integers and an integer k, find out whether there are two distinct indices i and j in the array such that nums[i] = nums[j] and the absolute difference between i and j is at most k.
+
+Example 1:
+
+Input: nums = [1,2,3,1], k = 3
+Output: true
+
+**Code:**
+
+**Method**: O(n) Time; O(n) Space
+
+1- traverse the array, use hash map to store the index of the latest appearance of each number. 
+
+2- if map contains the current number, then check the current index with this number's latest appearance, if <=k, then return. Otherwise, update its latest appearance with the current index.
+
+public boolean containsNearbyDuplicate(int[] nums, int k) {
+        
+        HashMap<Integer, Integer> map = new HashMap<Integer, Integer>();
+        
+        for (int i  = 0; i < nums.length; i++) {
+            
+            if (map.containsKey(nums[i])) {
+                
+                int preIndex = map.get(nums[i]);
+                
+                if ((i-preIndex) <= k) return true;
+                
+                map.put(nums[i], i);
+                
+            }
+            
+            else map.put(nums[i], i);
+        }
+        
+        return false;
+        
+    }
+
+**Method1: O(n*k) Time** [NOT FAVORABLE]
+
+**Code: **
+
+public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
+        
+        if (t == 0) {//If t == 0, it's like "Contains Duplicate II" O(n) time.
+        
+            HashSet<Integer> window = new HashSet<Integer>();
+        
+            for (int i = 0; i < nums.length; i++) {
+            
+                if (i > k)  window.remove(nums[i-k-1]);
+
+                int currNum = nums[i];
+                if (window.contains(currNum)) //Collision
+                    return true; 
+
+                //If we're here, there was no collision
+                window.add(currNum);
+            }
+
+            return false;
+        }
+        else { //Otherwise, we iterate over our window each time - checking if it maches. O(n * k) time.
+        
+            HashSet<Integer> window = new HashSet<Integer>();
+
+            for (int i = 0; i < nums.length; i++)
+            {
+                if (i > k) window.**remove**(nums[i-k-1]);
+
+                **long** currNum = nums[i];
+
+                for (long windowNum : window)
+                {
+                    boolean wasCollision = Math.abs(windowNum - currNum) <= t;
+                    if (wasCollision)
+                        return true;
+                }
+
+                //If we're here, there was no collision
+                window.add((int)currNum);
+            }
+
+            return false;
+        }
+        
+    }
+
+**Method2: TreeSet**
+
+1- traverse the array, if i > k, remove the element whose position is (k+1) away from i, so that there are only k+1 numbers in the set, and each number's index is between i-k and i.
+
+2- get the largest number <= current number and smallest number <= current number, check the abs diff btw greatest/smallest and the current number. if diff <= t, return true
+
+3- if both the diffs > t, add the current number to tree set. continue with the loop.
+
+**Code:**
+
+public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
+        int n=nums.length;
+
+        TreeSet<Integer> orderedMap=new TreeSet(); // self-balancing sorted set 
+
+        for(int i=0;i<n;i++){
+
+            if(i>k) orderedMap.remove(nums[i-k-1]); // there r always k+1 numbers in the set, and each number's 
+                                                       index is between i-k and i.
+
+            Integer floor=orderedMap.floor(nums[i]); // the greatest number <= nums[i]
+
+            Integer ceil=orderedMap.ceiling(nums[i]); // the smallest number >= nums[i]
+
+            if(floor!=null && (long)nums[i]-(long)floor <= t) return true;
+
+            if(ceil!=null && (long)ceil-(long)nums[i] <= t) return true;
+
+            orderedMap.add(nums[i]); // add at the end, before comparisons. 
+        }
+        return false;
+    }
