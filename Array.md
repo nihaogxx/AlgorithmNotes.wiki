@@ -1008,3 +1008,149 @@ public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
         }
         return false;
     }
+
+
+**55. Jump Game**
+
+Given an array of non-negative integers, you are initially positioned at the first index of the array.
+
+Each element in the array represents your maximum jump length at that position.
+
+Determine if you are able to reach the last index.
+
+Example 1:
+
+Input: [2,3,1,1,4]
+Output: true
+Explanation: Jump 1 step from index 0 to 1, then 3 steps to the last index.
+
+**Code:**
+
+public boolean canJump(int[] nums) {
+        
+        if(nums.length == 1) return true;
+        
+        int index = 0;
+        
+        for (int i = 0; i < nums.length; i++) {
+            
+            if (index < i + nums[i]) {
+                
+                index = i + nums[i];
+            }
+            
+            if (index >= nums.length - 1) return true;
+            
+            if (index == i && nums[index] == 0) return false;
+            
+            
+        }
+        
+        return false;
+    }   
+
+
+**45. Jump Game II**
+
+Given an array of non-negative integers, you are initially positioned at the first index of the array.
+
+Each element in the array represents your maximum jump length at that position.
+
+Your goal is to reach the last index in the minimum number of jumps.
+
+Example:
+
+Input: [2,3,1,1,4]
+
+Output: 2
+
+Explanation: The minimum number of jumps to reach the last index is 2.
+    Jump 1 step from index 0 to 1, then 3 steps to the last index.
+
+Note:
+
+You can assume that you can always reach the last index.
+
+**Method 1**: find the shortest path in a DAG (BFS) 【Time Limit Exceeded】
+
+1- use BFS to traverse the array with a queue.
+
+2- use an int[] to record the minJumps from 0 to each node
+
+3- use a boolean[] to record if an index is visited already.
+
+4- add the first node to the queue and start traversing
+
+5- pop the first node in the queue as the currently visited node, find the indexes within its reach, if an index is not visited yet(know by checking the boolean[]), add it to queue, set its boolean value false, and make its mimJump 1 greater than the current node's minJump.
+
+6- when the popped out node is the last node, return its minJump.
+
+**Code:**
+
+public int jump(int[] nums) {
+        
+        int n = nums.length;
+        
+        int[] minJumps = new int[n]; // record the minJumps from 0 to each node
+        boolean[] indexVisited = new boolean[n]; // record if an index is visited already. 
+                                                 //default false
+        
+        Queue<Integer> q = new LinkedList<>(); // store the currently visited index
+        q.add(0); // visiting index 0
+        
+        while (!q.isEmpty()) {
+            
+            int index = q.remove();
+            
+            if (index == n-1) return minJumps[index]; // visiting the last index
+            
+            for (int nextIndex = index + 1; nextIndex <= Math.min((index + nums[index]), n-1);                        
+            nextIndex++) {
+                
+                if (!indexVisited[nextIndex]) {
+                    
+                    q.add(nextIndex);
+                    indexVisited[nextIndex] = true;
+                    minJumps[nextIndex] = minJumps[index] + 1;
+                }
+            }
+            
+        }
+        
+        return minJumps[n-1];
+    }
+
+**Method 2**
+
+**Code:**
+
+public int jump(int[] nums) {
+        
+        int n = nums.length;
+        
+        int[] minJumps = new int[n]; // record the minJumps from 0 to each node
+        
+        minJumps[0] = 0;
+        
+        **int numberOfVisitedNodes = 1;** // track the number of visited nodes
+        
+        for (int index = 0; index < n; index++){
+            
+            for (int nextIndex = numberOfVisitedNodes; nextIndex <= Math.min((index + nums[index]), n-1);                        
+                 nextIndex++) {
+                
+                minJumps[nextIndex] = minJumps[index] + 1;
+                numberOfVisitedNodes++;
+            }
+            
+        }
+        
+        return minJumps[n-1];
+    }
+
+
+
+
+
+
+
