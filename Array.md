@@ -926,6 +926,10 @@ public boolean containsNearbyDuplicate(int[] nums, int k) {
         
     }
 
+**220.Contains Duplicate III**
+
+Given an array of integers, find out whether there are two distinct indices i and j in the array such that the absolute difference between nums[i] and nums[j] is at most t and the absolute difference between i and j is at most k.
+
 **Method1: O(n*k) Time** [NOT FAVORABLE]
 
 **Code: **
@@ -976,7 +980,7 @@ public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
         
     }
 
-**Method2: TreeSet**
+**Method2: TreeSet**  O(n)Time, O(n)Space
 
 1- traverse the array, if i > k, remove the element whose position is (k+1) away from i, so that there are only k+1 numbers in the set, and each number's index is between i-k and i.
 
@@ -1024,6 +1028,16 @@ Input: [2,3,1,1,4]
 Output: true
 Explanation: Jump 1 step from index 0 to 1, then 3 steps to the last index.
 
+**Method: O(n) Time O(1) Space**
+
+1- traverse the array. use int index to record the furthest position currently reached.
+
+2- if index < the furthest position the current index can reach (i + nums[i]), then update index to (i + nums[i])
+
+3- when index hit the last position or go beyond it, return true
+
+4- if index == the current position i, which means the furthest position reached is the current position, then we need more steps to move on, but if nums[i] == 0, then we have no more steps to move, so return false. Here no need to consider the case where we are at the last position already, because 3- will return in that case.
+
 **Code:**
 
 public boolean canJump(int[] nums) {
@@ -1042,7 +1056,6 @@ public boolean canJump(int[] nums) {
             if (index >= nums.length - 1) return true;
             
             if (index == i && nums[index] == 0) return false;
-            
             
         }
         
@@ -1120,7 +1133,14 @@ public int jump(int[] nums) {
         return minJumps[n-1];
     }
 
-**Method 2**
+**Method 2** O(n)Time**??**
+
+1- use an int[] to record the minJumps from 0 to each node
+
+2- use an int to track the number of visited nodes
+
+3- traverse the array, for each position, increase numberOfVisitedNodes by the jump length at that position, and make the distance to each position reachable from current position (previous distance + 1)
+
 
 **Code:**
 
@@ -1142,11 +1162,201 @@ public int jump(int[] nums) {
                 minJumps[nextIndex] = minJumps[index] + 1;
                 numberOfVisitedNodes++;
             }
+
+            if (numberOfVisitedNodes >= n) break;
             
         }
         
         return minJumps[n-1];
     }
+
+
+**121. Best Time to Buy and Sell Stock**
+
+Say you have an array for which the ith element is the price of a given stock on day i.
+
+If you were only permitted to complete at most one transaction (i.e., buy one and sell one share of the stock), design an algorithm to find the maximum profit.
+
+Note that you cannot sell a stock before you buy one.
+
+Example 1:
+
+Input: [7,1,5,3,6,4]
+
+Output: 5
+
+Explanation: Buy on day 2 (price = 1) and sell on day 5 (price = 6), profit = 6-1 = 5.
+             Not 7-1 = 6, as selling price needs to be larger than buying price.
+
+**Method 1: Divide & Conquer** O(nlogn)Time  O(n)Space
+
+1- make a new array of the same length of the original array, and store the daily change in price. now the problem is to find the **maximum subarray**
+
+2- divide & conquer: find the left max subarray, the right max subarray, the the max subarray crossing the mid point, then return the max of the three.
+
+3- to find the max crossing subarray, we find the max subarray ending at mid point, the max subarray starting at mid+1, and the sum of the two max subarrays, finally we return the max of the three.
+
+**Code:**
+
+public int maxProfit(int[] prices) {
+        
+        if (prices.length == 0) return 0;
+        
+        int[] arr = new int[prices.length];
+        
+        arr[0] = 0;
+        
+        for (int i = 1; i < arr.length; i++) {
+            
+            arr[i] = prices[i] - prices[i-1];
+            
+        }
+        
+        return maxSubArray(arr, 0, arr.length - 1);
+        
+    }
+    
+    public int maxSubArray(int[] arr, int start, int end) {
+        
+        if (start == end) return arr[start];
+        
+        int mid = (start + end)/2;
+        
+        int L = maxSubArray(arr, start, mid);
+        int R = maxSubArray(arr, mid+1, end);
+        int C = maxCrossingArray(arr, start, mid, end);
+        
+        return Math.max(Math.max(L, R), C);
+        
+    }
+    
+    public int maxCrossingArray(int[] arr, int start, int mid, int end) {
+        
+        int leftMax = Integer.MIN_VALUE;
+        int currentSum = 0;
+        
+        for (int i = mid; i >= start; i--) {
+            
+            currentSum += arr[i];
+            
+            if(currentSum > leftMax) {
+                
+                leftMax = currentSum;
+            }
+        }
+        
+        int rightMax = Integer.MIN_VALUE;
+        currentSum = 0;
+        
+        for (int j = mid + 1; j <= end; j++) {
+            
+            currentSum += arr[j];
+            
+            if(currentSum > rightMax) {
+                
+                rightMax = currentSum ;
+                
+            }
+        }
+        
+        return Math.max(Math.max(leftMax, rightMax), leftMax+rightMax);
+        
+    }
+
+**Method 2:** One Pass  O(n)Time O(1)Space
+
+1- We need to find the largest peak following the smallest valley. 
+
+2- maintain two variables - **minPrice and maxProfit** corresponding to the smallest valley and maximum profit (maximum difference between selling price and minprice) 
+
+3- traverse the array, if the current price < minPrice, then current price becomes minPrice. keep moving.
+
+4- if the current price > minPrice, then compare their diff with maxProfit and update maxProfit.
+
+**Code:**
+
+ public int maxProfit(int prices[]) {
+
+        int minPrice = Integer.MAX_VALUE;
+        int maxProfit = 0;
+        for (int i = 0; i < prices.length; i++) {
+            if (prices[i] < minPrice)
+                minPrice = prices[i];
+            else if (prices[i] - minPrice > maxProfit)
+                maxProfit = prices[i] - minPrice;
+        }
+        return maxProfit;
+    }
+
+
+**122. Best Time to Buy and Sell Stock II**
+
+Say you have an array for which the ith element is the price of a given stock on day i.
+
+Design an algorithm to find the maximum profit. You may complete as many transactions as you like (i.e., buy one and sell one share of the stock multiple times).
+
+Note: You may not engage in multiple transactions at the same time (i.e., you must sell the stock before you buy again).
+
+**Method 1:** O(n)Time O(n)Space
+
+1- make a new array of the same length of the original array, and store the daily change in price
+
+2- traverse the new array, add up all the positive numbers, which means we only look at the days when we make money.
+
+**Code:**
+
+public int maxProfit(int[] prices) {
+        
+        if (prices.length == 0) return 0;
+        
+        int[] arr = new int[prices.length];
+
+        arr[0] = 0;
+        
+        int res = 0;
+
+        for (int i = 1; i < arr.length; i++) {
+
+            arr[i] = prices[i] - prices[i-1];
+
+        }
+        
+        for (int j = 1; j < arr.length; j++) {
+
+            if (arr[j] > 0) {
+                
+                res += arr[j];
+            }
+
+        }
+        
+        return res;
+        
+    }
+
+**Method 2: One Pass**
+
+**Code:**
+
+public int maxProfit(int[] prices) {
+        int maxprofit = 0;
+        for (int i = 1; i < prices.length; i++) {
+            if (prices[i] > prices[i - 1])
+                maxprofit += prices[i] - prices[i - 1];
+        }
+        return maxprofit;
+    }
+
+**123. Best Time to Buy and Sell Stock III**
+
+Say you have an array for which the ith element is the price of a given stock on day i.
+
+Design an algorithm to find the maximum profit. You may complete at most two transactions.
+
+Note: You may not engage in multiple transactions at the same time (i.e., you must sell the stock before you buy again).
+
+
+
 
 
 
