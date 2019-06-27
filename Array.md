@@ -1355,12 +1355,182 @@ Design an algorithm to find the maximum profit. You may complete at most two tra
 
 Note: You may not engage in multiple transactions at the same time (i.e., you must sell the stock before you buy again).
 
+Example 1:
 
+Input: [3,3,5,0,0,3,1,4]
+Output: 6
+Explanation: Buy on day 4 (price = 0) and sell on day 6 (price = 3), profit = 3-0 = 3.
+             Then buy on day 7 (price = 1) and sell on day 8 (price = 4), profit = 4-1 = 3.
 
+**Method: DP**
 
+1- First transaction: traverse the array from left to right (or right to left). maintain a new array to store the max profit at each point.
 
+2- Second transaction: traverse the array again from right to left, maintain the max price and second max profit, so at ith position, its left side on dp[] maintains the max profit from 0 position to (i-1)th position, its right side maintain the max profit from the end to ith position(second max profit). 
 
+3- at each position i on second transaction, add the sum of the left max profit and the right max profit, then compare the sum with the current total max profit(starting from the max profit from first transaction), make the total max profit = the greater number.
 
+**Code**
 
+public int maxProfit(int[] prices) {
+        if (prices == null || prices.length == 0) {
+            return 0;
+        }
+        int max = 0;
+        int[] dp = new int[prices.length];
+        int min = prices[0];
+        for (int i = 1; i < prices.length; i++) {
+            dp[i] = max;
+            if (prices[i] - min >= max) {
+                max = prices[i] - min;
+                dp[i] = max;
+            }
+            if (prices[i] < lowest) {
+                min = prices[i];
+            }
+        }
+        // if there are two transaction process
+        int newMax = max;
+        int secondMax = 0;
+        int highest = prices[prices.length - 1];
+        // cursor i is the starting point of the second transaction
+        for (int i = prices.length - 2; i >= 2; i--) {
+            if (highest - prices[i] > secondMax) {
+                secondMax = highest - prices[i];
+                newMax = Math.max(newMax, secondMax + dp[i-1]);
+            }
+            if (prices[i] > highest) {
+                highest = prices[i];
+            }
+        }
+        return newMax;
+    }
+
+**309. Best Time to Buy and Sell Stock with Cooldown**
+
+Say you have an array for which the ith element is the price of a given stock on day i.
+
+Design an algorithm to find the maximum profit. You may complete as many transactions as you like (ie, buy one and sell one share of the stock multiple times) with the following restrictions:
+
+You may not engage in multiple transactions at the same time (ie, you must sell the stock before you buy again).
+After you sell your stock, you cannot buy stock on next day. (ie, cooldown 1 day)
+Example:
+
+Input: [1,2,3,0,2]
+Output: 3 
+Explanation: transactions = [buy, sell, cooldown, buy, sell]
+
+**Method: DP** O(n)Time O(n)Space
+
+At each position, we have three choices: **buy, sell, or rest**(cooldown). 
+
+So at each position, we have three status: **hold, sold, rest**
+
+"rest, r, ..., hold, h, ..., sold, rest, r, ..., hold, ..."
+
+hold can only be transitioned from hold or rest (after buy);
+
+sold can only be transitioned form hold;
+
+rest can only be transitioned from rest or sold
+
+1- create three arrays to maintain the profit at each position after buy, sell, or rest. the max profit at i should be the max of the three values at i on each of the three array. 
+
+2- at the last point, we either sell or rest(sell earlier). so return the max between sold and rest
+
+**Code;**
+
+public int maxProfit(int[] prices) {      
+        
+        int n = prices.length;
+        
+        if (n == 0) return 0;
+        
+        int[] hold = new int[n];
+        
+        int[] rest = new int[n];
+        
+        int[] sold = new int[n];
+        
+        rest[0] = 0;
+        sold[0] = 0;
+        hold[0] = -prices[0];
+        
+        for (int i = 1; i < n; i++) {
+            
+            hold[i] = Math.max(hold[i-1], rest[i-1] - prices[i]);
+            
+            rest[i] = Math.max(rest[i-1], sold[i-1]);
+            
+            sold[i] = hold[i-1] + prices[i];
+            
+        }
+        
+        return Math.max(sold[n-1], rest[n-1]);
+        
+    }
+
+**11. Container With Most Water**
+
+Given n non-negative integers a1, a2, ..., an , where each represents a point at coordinate (i, ai). n vertical lines are drawn such that the two endpoints of line i is at (i, ai) and (i, 0). Find two lines, which together with x-axis forms a container, such that the container contains the most water.
+
+Note: You may not slant the container and n is at least 2.
+
+**Method:** Two Pointers
+
+1- two pointers one from 0, one from the end
+
+2- maintain the max area
+
+3- compare the height of the two lines, move the pointer pointing to the shorter one to the center by one. Since the **height of area is limited only by the shorter line**, so we can possible have a greater area only by moving the shorter line (when next line is longer than it). If we move the longer line, we always get a smaller area: if the next line is still longer than the shorter one, then we will have the same height but smaller width; if next line is even shorter than the shorter line, then we will have both a smaller height and a smaller width.
+
+4- return the max area when two pointers meet.
+
+**Code:**
+
+public int maxArea(int[] height) {
+        
+        int i = 0, j = height.length - 1, area = 0;
+        
+        while (i < j) {
+            
+            area = Math.max(area, (j-i) * Math.min(height[j], height[i]));
+            
+            if (height[i] < height[j]) i++;
+            
+            else j--;
+        }
+        
+        return area;
+        
+    }
+
+**334. Increasing Triplet Subsequence**
+
+Given an unsorted array return whether an increasing subsequence of length 3 exists or not in the array.
+
+Formally the function should:
+
+Return true if there exists i, j, k 
+such that arr[i] < arr[j] < arr[k] given 0 ≤ i < j < k ≤ n-1 else return false.
+Note: Your algorithm should run in O(n) time complexity and O(1) space complexity.
+
+Example 1:
+
+Input: [1,2,3,4,5]
+
+Output: true
+
+Example 2:
+
+Input: [5,1,5,5,2,5,4]
+
+Output: true
+
+Example 2:
+
+Input: [5,4,3,2,1]
+
+Output: false
 
 
