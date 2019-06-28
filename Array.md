@@ -1533,4 +1533,148 @@ Input: [5,4,3,2,1]
 
 Output: false
 
+**Method:** Two Pointers
 
+1- use two pointers to maintain the first and second number with initial value of +∞ 
+
+2- traverse the array, compare the current node to first and second number and update them with smaller values.
+
+3- as soon as we found a number greater than the second number, return true.
+
+4- during the process, if we find a new min number after the current second number, we still make it the first, even though we don't know what is the following, because we only compare a number to the second number(not the first) to find the third number, so it will not affect the result.
+
+    1st 2nd 1st' 3rd             1st 2nd 1st' 2nd' 3rd
+[5,  2,  5,  1,  6,  7]      [5,  2,  5,  1,  3,   4]      
+
+**Code:**
+
+public boolean increasingTriplet(int[] nums) {
+        
+        if (nums.length < 3) return false;
+        
+        int first = Integer.MAX_VALUE;
+        
+        int second = Integer.MAX_VALUE; 
+        
+        for (int i = 0; i < nums.length; i++) {
+            
+            if (nums[i] <= first) {
+                
+                first = nums[i];
+                
+            }
+            
+            else if (nums[i] <= second) {
+                
+                second = nums[i];
+                
+            }
+            
+            else return true;
+            
+        }
+        
+        return false;
+    }
+
+**128. Longest Consecutive Sequence** [Only Read]
+
+Given an unsorted array of integers, find the length of the longest consecutive elements sequence.
+
+Your algorithm should run in O(n) complexity.
+
+Example:
+
+Input: [100, 4, 200, 1, 3, 2]
+Output: 4
+Explanation: The longest consecutive elements sequence is [1, 2, 3, 4]. Therefore its length is 4.
+
+**Method1: Sort**  O(nlgn) Time, O(n)/O(1) Space [Array.sort() sorts in place. If we are not allowed to modify the original array we will need O(n) space to store the sorted array]
+
+1- sort the array
+
+2- traverse the array, maintain the global max length and current max length.
+
+3- count from the first number, when hit a number that is not consecutive, stop counting and compare the count (current max length) with the global max length and update global max if necessary. 
+
+4- reset count to 1 and move to the next node.
+
+**Method2:** Hash Set
+
+1- use hash set to store all numbers
+
+2- maintain the global max length
+
+3- traverse the set, if the number that would immediately precede the current number in a sequence is not present, then we count from the current number. if it is present in the set, then the current number must already be part of a longer sequence. For example, with the set {0, 5, 4, 9, 2, 3}, when the current number is 5, we check if 4 is present, if yes then 5 must be in a sequence containing 4 and 5, so we do not count from 5.
+
+4- compare the global max length with the current max length counting from the current node.
+
+**Code:**
+
+public int longestConsecutive(int[] nums) {
+        Set<Integer> num_set = new HashSet<Integer>();
+        for (int num : nums) {
+            num_set.add(num);
+        }
+
+        int longestStreak = 0;
+
+        for (int num : num_set) {
+            if (!num_set.contains(num-1)) { //the number that would immediately precede the current number in a 
+                                            sequence is not present
+
+                int currentNum = num;  // count from current num
+                int currentStreak = 1;
+
+                while (num_set.contains(currentNum+1)) {
+                    currentNum += 1;
+                    currentStreak += 1;
+                }
+
+                longestStreak = Math.max(longestStreak, currentStreak);
+            }
+        }
+
+        return longestStreak;
+    }
+
+**287. Find the Duplicate Number**
+
+Given an array nums containing n + 1 integers where each integer is between 1 and n (inclusive), prove that at least one duplicate number must exist. Assume that there is only one duplicate number, find the duplicate one.
+
+Example 1:
+
+Input: [1,3,4,2,2]
+
+Output: 2
+
+You must not modify the array (assume the array is read only): can not sort in place
+You must use only constant, O(1) extra space: can not sort using extra array or use hashSet
+Your runtime complexity should be less than O(n2).
+There is only one duplicate number in the array, but it could be repeated more than once.
+
+**Method:** Floyd's Tortoise and Hare (Cycle Detection)   O(n)Time, O(1)Space
+
+First off, we can easily show that the constraints of the problem imply that a cycle must exist. Because each number in nums is between 11 and nn, it will necessarily point to an index that exists. Therefore, the list can be traversed infinitely, which implies that there is a cycle. Additionally, because 00 cannot appear as a value in nums, nums[0] cannot be part of the cycle. Therefore, traversing the array in this manner from nums[0] is equivalent to traversing a cyclic linked list. Given this, the problem can be solved just like Linked List Cycle II.
+
+**Code:**
+
+public int findDuplicate(int[] nums) {
+        // Find the intersection point of the two runners.
+        int tortoise = nums[0];
+        int hare = nums[0];
+        do {
+            tortoise = nums[tortoise];
+            hare = nums[nums[hare]];
+        } while (tortoise != hare);
+
+        // Find the "entrance" to the cycle.
+        int ptr1 = nums[0];
+        int ptr2 = tortoise;
+        while (ptr1 != ptr2) {
+            ptr1 = nums[ptr1];
+            ptr2 = nums[ptr2];
+        }
+
+        return ptr1;
+    }
