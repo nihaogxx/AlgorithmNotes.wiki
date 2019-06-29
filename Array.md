@@ -1713,7 +1713,7 @@ Method2: O(nm)Time, O(1)Space
 
 **Code:**
 
-public void gameOfLife(int[][] board) {
+    public void gameOfLife(int[][] board) {
         
         int rows = board.length;
         int columns = board[0].length;
@@ -1728,7 +1728,7 @@ public void gameOfLife(int[][] board) {
             for (int n = 0; n < columns; n++) {
                 
                 int lives = 0;
-
+                
                 // For each cell count the number of live neighbors.
                 for (int i = 0; i < 3; i++) {
                     
@@ -1748,13 +1748,13 @@ public void gameOfLife(int[][] board) {
                         }
                     }
                 }
-
-//Another way check neighbors:
-// for (int i = Math.max(0, row - 1); i < Math.min(row + 1, rows); i++)
-   // for (int j = Math.max(0, columns - 1); i < Math.min(columns + 1, columns); j++
-      // if (Math.abs(board[i][j]) == 1)   lives++       
-
-
+                
+                //Another way check neighbors:
+                // for (int i = Math.max(0, row - 1); i < Math.min(row + 1, rows); i++)
+                     // for (int j = Math.max(0, columns - 1); i < Math.min(columns + 1, columns); j++
+                         // if (Math.abs(board[i][j]) == 1)   lives++ 
+                
+                
                 // Rule 1 or Rule 3
                 if (board[m][n] == 1 && (lives < 2 || lives > 3)) {
                     
@@ -1779,7 +1779,8 @@ public void gameOfLife(int[][] board) {
                 else board[m][n] = 0;
                 
             }
-        }   
+        }
+        
     }
 
 
