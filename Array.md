@@ -1697,13 +1697,13 @@ Any dead cell with exactly three live neighbors becomes a live cell, as if by re
 Write a function to compute the next state (after one update) of the board given its current state. The next state is created by applying the above rules **simultaneously** to every cell in the current state, where births and deaths occur simultaneously.
 
 
-Method 1: O(nm)Time, O(nm)Space
+**Method 1:** O(nm)Time, O(nm)Space
 
 1- copy the original board
 
 2- traverse the board and update it based on the copy.
 
-Method2: O(nm)Time, O(1)Space
+**Method2:** O(nm)Time, O(1)Space
 
 1- If the value of the cell was 1 originally but it has now become 0 after applying the rule, then we can change the value to -1
 
@@ -1749,10 +1749,15 @@ Method2: O(nm)Time, O(1)Space
                     }
                 }
                 
-                //Another way check neighbors:
-                // for (int i = Math.max(0, row - 1); i < Math.min(row + 1, rows); i++)
-                     // for (int j = Math.max(0, columns - 1); i < Math.min(columns + 1, columns); j++
-                         // if (Math.abs(board[i][j]) == 1)   lives++ 
+                //Another way check neighbors(Slower):
+                //for (int i = Math.max(0, m - 1); i <= Math.min(m + 1, rows - 1); i++) {
+                    
+                   // for (int j = Math.max(0, n - 1); j <= Math.min(n + 1, columns - 1); j++) {
+                        
+                        //if (!(i == m && j == n) && Math.abs(board[i][j]) == 1)   lives++;
+                 //   }                    
+                    
+                //}
                 
                 
                 // Rule 1 or Rule 3
