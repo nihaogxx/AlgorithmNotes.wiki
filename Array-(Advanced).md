@@ -219,7 +219,7 @@ class Solution {
         
     }
     
-    public class Interval implements Comparable<Interval>{
+    public class Interval implements Comparable<Interval>{ // see a better way in 253
         
         int[] arr;
 
@@ -253,7 +253,21 @@ class Solution {
 
 Given an array of meeting time intervals consisting of start and end times [[s1,e1],[s2,e2],...] (si < ei), determine if a person could attend all meetings.
 
-**Method:**
+Example 1:
+
+Input: [[0,30],[5,10],[15,20]]
+
+Output: false
+
+Example 2:
+
+Input: [[7,10],[2,4]]
+
+Output: true
+
+**Method1:** Sort O(nlgn)Time, O(1)Space
+
+**Method2:** O(n)Time, O(1)Space
 
 1- I listed out all the possibilities:
 
@@ -270,19 +284,6 @@ Given an array of meeting time intervals consisting of start and end times [[s1,
    s2 < s1 < e2 < e1  False
 
 2- try to find the common condition for overlapping: s1 < e2 && s2 < e1. When s1 < s2, s2 must < e1 for overlapping (s2 always < e2, and since s1 < s2, so s1 of course < e2). When s2 < s1, s1 must < e2 for overlapping (s1 always < e1, and since s2 < s1, so s2 of course < e1).
-
-
-Example 1:
-
-Input: [[0,30],[5,10],[15,20]]
-
-Output: false
-
-Example 2:
-
-Input: [[7,10],[2,4]]
-
-Output: true
 
 **Code:**
 
@@ -317,5 +318,195 @@ For example:
 Given [[0, 30],[5, 10],[15, 20]]
 
 return 2.
+
+**Method:**
+
+1- sort the intervals by their starting time
+
+2- before inserting a meeting, we only look at the earliest end time among the previous meetings (找最早结束的会议）if the current meeting starts before the earliest end time, then we open a new room; if after the earliest end time, then we use that room by simply extend its end time to the current meeting's end time. 
+
+3- Since the start time is sorted, so we don't have to compare the starting time. and we always look at the  smallest end time because if it's smaller than the smallest, it must be smaller than the others, thus we use a min heap to store the end time data.
+
+4- we use priority queue to implement min heap.
+
+**Code:**
+
+/**
+ * Definition for an interval.
+ * public class Interval {
+ *     int start;
+ *     int end;
+ *     Interval() { start = 0; end = 0; }
+ *     Interval(int s, int e) { start = s; end = e; }
+ * }
+ */ 
+
+public int minMeetingRooms(Interval[] intervals) {
+
+    if(intervals == null || intervals.length == 0) return 0;
+
+    Arrays.sort(intervals, new Comparator<Interval>(){ // sort the array
+
+      @Override
+      public int compare(Interval o1, Interval o2) {
+        return o1.start - o2.start;
+      }
+    });
+
+    PriorityQueue<Integer> pq = new PriorityQueue<>();
+
+    pq.add(intervals[0].end);// insert the first meeting
+
+    for (int i = 1; i < intervals.length; i++){
+
+      if (intervals[i].start >= pq.peek()) { // if later than the earliest end time
+
+        pq.poll(); // remove the current earliest end time
+
+      }
+
+      pq.add(intervals[i].end);// add the new meeting
+
+    }
+
+    return pq.size();
+
+  }
+
+**239. Sliding Window Maximum**
+
+Given an array nums, there is a sliding window of size k which is moving from the very left of the array to the very right. You can only see the k numbers in the window. Each time the sliding window moves right by one position. Return the max sliding window.
+
+Example:
+
+Input: nums = [1,3,-1,-3,5,3,6,7], and k = 3
+Output: [3,3,5,5,6,7] 
+Explanation: 
+
+Window position                Max
+---------------               -----
+[1  3  -1] -3  5  3  6  7       3
+ 1 [3  -1  -3] 5  3  6  7       3
+ 1  3 [-1  -3  5] 3  6  7       5
+ 1  3  -1 [-3  5  3] 6  7       5
+ 1  3  -1  -3 [5  3  6] 7       6
+ 1  3  -1  -3  5 [3  6  7]      7
+
+Note: 
+
+You may assume k is always valid, 1 ≤ k ≤ input array's size for non-empty array.
+
+**Method:** O(n)Time, O(n)Space
+
+1- use a queue with a length of k to track the current window. (store their index in the input array)
+
+2- when push an element to the queue (the window ending at this element), check if the head is out of the window. if so pop it out.
+
+3- if the current element is greater than the end of queue, then the end element can never be the max number in the following windows, thus we do not need to keep it in the queue. So we remove the end element repeatedly till the current end is greater than the current element. In this way, we maintain the current max number at the head of the queue
+
+4- if the current element is less than the end of the queue, push it to the end of the queue, because it is possible to become the max within the next window. in this way we keep the queue descending. 
+
+**Code:**
+
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        
+        int n = nums.length;
+        
+        if (n == 0 || k == 0)  return new int[0];
+        
+        int[] res = new int[n-k+1];
+        
+        int index = 0;
+        
+        LinkedList<Integer> q = new LinkedList<>(); // or ArrayDeque
+        
+        for (int i  = 0;  i < nums.length; i++) {            
+            
+            // pop elements out of window
+            if (q.size() > 0 && q.element() == (i - k)) { // q.peek(); q.peekFirst(); q.getFirst();
+                
+                q.remove(); // remove the head   q.poll(); q.removeFirst(); q.pollFirst();
+            }
+            
+            // remove elements smaller than the current element
+            while (q.size() > 0 && nums[q.getLast()] < nums[i]) {
+                
+                q.removeLast(); // q.pollLast
+            }
+            
+            // push current element to the queue
+            q.add(i);  // q.push(i); q.addLast();
+                
+           // get the head as the max number within the window     
+            if (q.size() > 0 && i >= k-1) {
+                
+                res[index] = nums[q.peek()];
+                index++;
+            }
+            
+        }
+        
+        return res;
+         
+    }
+
+**697. Degree of an Array**
+
+Given a non-empty array of non-negative integers nums, the degree of this array is defined as the maximum frequency of any one of its elements.
+
+Your task is to find the smallest possible length of a (contiguous) subarray of nums, that has the same degree as nums.
+
+Example 1:
+
+Input: [1, 2, 2, 3, 1]
+
+Output: 2
+
+**Code:**
+
+public int findShortestSubArray(int[] nums) {
+        
+    Map<Integer, Integer> counts = new HashMap<>(), start = new HashMap<>(), end = new HashMap<>();
+
+    int degree = Integer.MIN_VALUE;
+
+    for (int i = 0; i < nums.length; i++) {
+
+      int num = nums[i];
+
+      if (!start.containsKey(nums[i])) { // start.get(num) == null
+
+        start.put(num, i);
+
+      }
+
+      end.put(num, i);
+      int count = counts.getOrDefault(num, 0) + 1;
+      counts.put(num, count);
+
+      if (degree < count) {
+
+        degree = count;
+      }
+
+    }
+
+    // degree = Collections.max(counts.values());
+
+    int length = nums.length;
+    for (int num : counts.keySet()) {
+
+      if (counts.get(num) == degree) {
+
+        length = Math.min(length, end.get(num) - start.get(num) + 1);
+
+      }
+
+    }
+
+    return length;
+
+  }
+
 
 
