@@ -508,5 +508,122 @@ public int findShortestSubArray(int[] nums) {
 
   }
 
+325. Maximum Size Subarray Sum Equals k
 
+Given an array nums and a target value k, find the maximum length of a subarray that sums to k. If there isn't one, return 0 instead.
 
+Example 1:
+
+Given nums = [1, -1, 5, -2, 3], k = 3,
+
+return 4. (because the subarray [1, -1, 5, -2] sums to 3 and is the longest)
+
+Example 2:
+
+Given nums = [-2, -1, 2, 1], k = 1,
+
+return 2. (because the subarray [-1, 2] sums to 1 and is the longest)
+
+**Method:**
+
+1- use hash map to keep track of the sum of the first (i-1) elements and their index(e.g. the first element is 
+   1, so <1, 0> )
+
+2- get the current sum at node i, if sum == k, update the max. if not, get the diff between sum and k, (e.g. sum 
+   - k = -2, which means sum is (-2) more than k), if we can cut (-2) off the subarray, then the rest sum = k. 
+
+3- look up in the map to see if it contains any sum that equals the diff, if yes, get its index and calculate the length, update the max.
+
+4- check if the map contains the cur sum till i, if not, add it to map. if it already exists, no need to update its value, cuz we only need the max length, so when we cut a previous sum off, we only cut the shortest one. 
+
+**Code:**
+
+public static int maxSubArrayLen(int[] nums, int k) {
+
+    HashMap<Integer, Integer> map = new HashMap<>(); // <sum, index>
+
+    int sum = 0, max = 0;
+
+    for (int i = 0; i < nums.length; i++) {
+
+      sum += nums[i];
+
+      if(sum == k) {
+
+        max = Math.max(max, i+1); // subarray starts from position 0
+      }
+
+      else {
+
+        int diff = sum - k; // sum if greater than k by diff
+
+        if (map.containsKey(diff)) { // there is a previous sum = diff, so we can cut diff off the subarray.
+
+          max = Math.max(max, i-map.get(diff));
+        }
+      }
+
+      if (!map.containsKey(sum)) {
+        map.put(sum, i);
+      }
+
+    }
+
+    return max;
+
+  }
+
+**209. Minimum Size Subarray Sum**
+
+Given an array of n positive integers and a positive integer s, find the minimal length of a contiguous subarray of which the sum ≥ s. If there isn't one, return 0 instead.
+
+Example: 
+
+Input: s = 7, nums = [2,3,1,2,4,3]
+
+Output: 2
+
+Explanation: the subarray [4,3] has the minimal length under the problem constraint.
+
+Follow up:
+
+If you have figured out the O(n) solution, try coding another solution of which the time complexity is O(n log n). 
+
+**Method1:** Two pointers O(n)Time, O(1) Space
+
+1- a sum pointer to track the current sum, a left pointer to track the start position of current min subarray.
+
+2- if cur sum goes beyond s, we update the min, and check if we can cut some nodes off to get a shorter array while maintaining the cur sum >= s. keep cutting till cur sum < s
+
+3- move to the next node. if there exists an even shorter subarray ending at this node, it must starts from the cur left or rightward, so no need to check from the beginning of the input array.
+
+tips: I tried to use a hash map like in problem 325, but this time it's >=s, not = s, so traverse the map to find preSum <= curSum - s is time expensive [Time Limit Exceeds]
+
+**Code:**
+
+public int minSubArrayLen(int s, int[] nums) {
+        
+        if (nums.length == 0) return 0;
+        
+        int sum = 0, left = 0; // the start position of the cur subarray
+        
+        int min = Integer.MAX_VALUE;
+        
+        for (int i  = 0; i < nums.length; i++) {
+            
+            sum += nums[i];
+            
+            while(sum >= s) {
+                
+                min = Math.min(min, i-left+1); // update min length
+                sum -= nums[left]; // cut the head of cur subarray and check the sum in next loop
+                left++; // if there exists a shorter subarray ending at the next node, look from here
+            }
+            
+        }
+        
+        // return (min != Integer.MAX_VALUE) ? min : 0;
+        if (min == Integer.MAX_VALUE) return 0;
+        
+        return min; 
+    }
