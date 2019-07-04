@@ -627,3 +627,111 @@ public int minSubArrayLen(int s, int[] nums) {
         
         return min; 
     }
+
+**238. Product of Array Except Self**
+
+Given an array nums of n integers where n > 1,  return an array output such that output[i] is equal to the product of all the elements of nums except nums[i].
+
+Example:
+
+Input:  [1,2,3,4]
+
+Output: [24,12,8,6]
+
+Note: Please solve it **without division** and in O(n).
+
+Follow up:
+
+Could you solve it with constant space complexity? (The output array does not count as extra space for the purpose of space complexity analysis.)
+
+Method1: O(n)Time, O(n)Space
+
+1- for each node, the answer should be the product of all the nodes on its left and that of those on its right.
+
+2- traverse the array twice, from left to right and then reverse. in each time, use an extra array to store the product of the first i nodes. (use extra array instead of hashMap! much faster and much less space)
+
+3- traverse the array again, get the answer by multiply the left and right product.
+
+tips: division is not effective if the product is 0, there could be at least one 0 in the array. 
+
+**Code:**
+
+    public int[] productExceptSelf(int[] nums) {
+        
+        if (nums.length < 2) return new int[0];
+        
+        HashMap<Integer, Integer> map = new HashMap<>();
+        HashMap<Integer, Integer> mapRev = new HashMap<>();
+        
+        int[] res = new int[nums.length];
+        
+        int product = 1;
+        
+        int productRev = 1;
+        
+        for (int i = 0; i < nums.length; i++) {
+            
+            product *= nums[i];
+            map.put(i, product);
+            
+        }
+        
+        for (int i = nums.length-1; i >= 0; i--) {
+            
+            productRev *= nums[i];
+            mapRev.put(i, productRev);
+        }
+        
+        for (int i = 0; i < nums.length; i++) {
+            
+            int left = 1;
+            int right = 1;
+            
+            if (i != 0)  left = map.get(i-1);
+            if (i != nums.length-1)  right = mapRev.get(i+1);
+            
+            res[i] = left * right;
+            
+        }
+        
+        return res;
+    }
+
+Method2: O(n)Time, O(1)Space
+
+1- similar to method 1, but just update res[i] in each loop instead of using extra arrays.
+
+**Code:**
+
+public int[] productExceptSelf(int[] nums) {
+        
+        int n = nums.length;
+        
+        if (n < 2) return new int[0];
+        
+        int[] res = new int[n];
+        
+        res[0] = 1;
+        
+        for (int i = 1; i < nums.length; i++) {
+            
+            res[i] = res[i-1] * nums[i-1];
+        }
+        
+        int right = 1;
+        
+        for (int i = n-1; i >= 0; i--) {
+            
+            res[i] *= right;
+            
+            right *= nums[i];
+        }
+        
+        return res;
+    }
+
+
+
+
+
+
