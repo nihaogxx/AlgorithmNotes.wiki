@@ -730,8 +730,139 @@ public int[] productExceptSelf(int[] nums) {
         return res;
     }
 
+**53. Maximum Subarray**
 
+Given an integer array nums, find the contiguous subarray (containing at least one number) which has the largest sum and return its sum.
 
+Example:
 
+Input: [-2,1,-3,4,-1,2,1,-5,4],
 
+Output: 6
 
+Explanation: [4,-1,2,1] has the largest sum = 6.
+
+Follow up:
+
+If you have figured out the O(n) solution, try coding another solution using the divide and conquer approach, which is more subtle. [see Best Time to Buy and Sell Stock]
+
+**Method:** O(n)Time, O(n)Space
+
+1- use an int to record the max sum subarray ending at the current node.
+
+2- at node i, we check if the max sum subarray ending at (i-1) >= 0, if yes we can simply add the current number to it, and that will be the max subarray ending at i. if it is < 0, node i itself + a negative number must < itself, so we make node i itself the max subarray ending at node i.
+
+3- during the traverse, we keep track of the current max sum.
+
+**Code:**
+
+public int maxSubArray(int[] nums) {
+        
+        int n = nums.length;
+        
+        int curSum = nums[0];
+        
+        int max = curSum;
+        
+        for (int i = 1; i < n; i++) {
+            
+            curSum = (curSum > 0) ? (curSum + nums[i]) : nums[i];
+            
+            max = Math.max(max, curSum);
+        }
+        
+        return max;
+        
+    }
+
+**152. Maximum Product Subarray** [similar to Maximum Sum Subarray]
+
+1- since a negative * a negative is positive, so we need to maintain the minProduct as well as max product ending at the current node i, since the min * node (i+1) could be positive and thus be the max product at (i+1)
+
+2- at each node i, we compare max(i-1)*self, min(i-1)*self, and self, and record the current max and min in extra array at position i.
+
+**Code:**
+
+public int maxProduct(int[] nums) {
+        
+        int n = nums.length;
+        
+        int max = nums[0];
+        int min = nums[0];
+        int p = nums[0];
+        
+        for (int i = 1; i < nums.length; i++) {
+            
+            int curMax = Math.max(Math.max(nums[i], nums[i]*max), nums[i]*min);
+            int curMin = Math.min(Math.min(nums[i], nums[i]*max), nums[i]*min);
+            max = curMax;
+            min = curMin;****
+            p = Math.max(p, max);
+        }
+        
+        return p;
+    }
+
+**228. Summary Ranges**
+
+Given a sorted integer array without duplicates, return the summary of its ranges.
+
+Example 1:
+
+Input:  [0,1,2,4,5,7]
+
+Output: ["0->2","4->5","7"]
+
+Explanation: 0,1,2 form a continuous range; 4,5 form a continuous range.
+
+**Code:**
+
+List<String> list = new ArrayList<String>();
+        
+        if (nums.length == 0) return list;
+        
+        
+        int count = nums[0];
+        int start = 0, end = 0;
+        
+        while(end < nums.length) {
+            
+            if(end == nums.length-1) {
+                
+                if (end == start) list.add("" + nums[start]);
+                else list.add(nums[start] + "->" + nums[end]);
+                break;
+                
+            }
+            
+            
+            else if (nums[end+1] == ++count) {
+                
+                end++;
+                
+            }  else {
+                
+                if (start == end) list.add("" + nums[start]);
+            
+                else list.add(nums[start] + "->" + nums[end]);
+            
+                end++;
+                start = end;
+                count = nums[start];
+            }
+        }
+        
+        
+        return list;
+        
+    }
+
+**163. Missing Ranges**
+
+Given a sorted integer array nums, where the range of elements are in the inclusive range [lower, upper], return its missing ranges.
+
+Example:
+
+Input: nums = [0, 1, 3, 50, 75], lower = 0 and upper = 99
+
+Output: ["2", "4->49", "51->74", "76->99"]
