@@ -866,3 +866,83 @@ Example:
 Input: nums = [0, 1, 3, 50, 75], lower = 0 and upper = 99
 
 Output: ["2", "4->49", "51->74", "76->99"]
+
+
+**Code:**
+
+ public static List<String> findMissingRanges(int[] nums, int lower, int upper) {
+
+    List<String> list = new ArrayList<>();
+
+    if (nums.length == 0) {
+
+      if (lower == upper) list.add(lower + "");
+      else list.add(lower + "->" + upper);
+
+      return list;
+    }
+
+    if (nums.length == 1) {
+
+      if (lower != upper) {
+
+        if (nums[0] == lower)
+          if(upper-lower == 1) list.add("" + upper);
+          else list.add((lower + 1) + "->" + upper);
+
+        else if (nums[0] == upper)
+          if(upper-lower == 1) list.add("" + lower);
+          else list.add(lower + "->" + (upper - 1));
+
+        else if (nums[0] < upper && nums[0] > lower){
+
+          if (nums[0] -lower == 1) list.add("" + lower);
+          else list.add(lower + "->" + (nums[0]-1));
+          if (upper - nums[0] == 1) list.add("" + upper);
+          else list.add((nums[0]+1) + "->" + upper);
+        }
+
+
+      }
+
+
+      return list;
+    }
+    // length > 1
+    int l = 0;
+
+    for (int i = 1; i < nums.length; i++) {
+
+      if (nums[i] > lower) {
+
+        if(nums[i-1] < lower)   l = lower;
+
+        else if (nums[i-1] == lower) l = lower + 1;
+
+
+        if (nums[i] <= upper) {
+
+          if(nums[i] != l) {
+
+            System.out.println("" + l);
+
+            if (nums[i] - l == 1) list.add("" + l);
+            else list.add(l + "->" + (nums[i]-1));
+
+          }
+
+          l = nums[i]+1;
+        }
+
+      }
+
+    }
+
+    if (l < upper) list.add(l + "->" + upper);
+    else if (l == upper) list.add("" + upper);
+
+    System.out.println("" + l);
+
+    return list;
+
+  }
