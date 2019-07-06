@@ -815,46 +815,45 @@ Output: ["0->2","4->5","7"]
 
 Explanation: 0,1,2 form a continuous range; 4,5 form a continuous range.
 
+**Method:** Two pointers: O(n)Time, O(1)Space
+
+1- two pointers: the start of a range and the current node i (can get the end of a range from i)
+
+2- keep the count of the current range
+
+3- if not contiguous, add the current range.
+
+4- go beyond the array by one position when traversing, so that we can get the last range.
+
 **Code:**
 
-List<String> list = new ArrayList<String>();
+public List<String> summaryRanges(int[] nums) {
+        
+        List<String> list = new ArrayList<String>();
         
         if (nums.length == 0) return list;
         
-        
         int count = nums[0];
-        int start = 0, end = 0;
+        int start = 0;
         
-        while(end < nums.length) {
+        for(int i = 1; i <= nums.length; i++) { // <= length: go beyond the array by one to get the last range.
             
-            if(end == nums.length-1) {
+            if (i == nums.length) {// when beyond the array, add the last range
                 
-                if (end == start) list.add("" + nums[start]);
-                else list.add(nums[start] + "->" + nums[end]);
-                break;
-                
+                if (i-1 == start) list.add("" + nums[start]);
+                else list.add(nums[start] + "->" + nums[i-1]);
             }
             
-            
-            else if (nums[end+1] == ++count) {
+            else if (nums[i] != ++count) {
                 
-                end++;
+                if (i-1 == start) list.add("" + nums[start]);
+                else list.add(nums[start] + "->" + nums[i-1]);
                 
-            }  else {
-                
-                if (start == end) list.add("" + nums[start]);
-            
-                else list.add(nums[start] + "->" + nums[end]);
-            
-                end++;
-                start = end;
-                count = nums[start];
+                start = i;
+                count = nums[i];
             }
         }
-        
-        
         return list;
-        
     }
 
 **163. Missing Ranges**
@@ -867,20 +866,29 @@ Input: nums = [0, 1, 3, 50, 75], lower = 0 and upper = 99
 
 Output: ["2", "4->49", "51->74", "76->99"]
 
+**Method:** Two pointers: O(n)Time, O(1)Space [similar to 228]
+
+1- two pointers l and r to track the far left and far right number of a missing array. 
+
+2- l is the number where a contiguous array is supposed to start with, so we initialize it to lower
+
+3- traverse the array, if current node i equals l, then the next number should be l++ to be contiguous.
+
+4- if node i is greater than l, then there is an array missing. add the missing array to the list. 
+
+5- now the next array should start from the current number, and its next number should be (current number + 1), so we make l = current number + 1
+
+6- like in 228, we go beyond the array by one so that we can get the last missing array in the case that we reach the end of the array before we reach the upper. now the missing array should be l -> upper, NOT l -> current number cuz we r already beyond the array. 
+
+7- if we go beyond the upper before/when we reach the end of array, if there is a missing array, it should also be l -> upper, NOT l -> current number cuz the current number is beyond the upper bound.
+
+8- we can tell that the ending number r of a missing array varies in two situations, one is the regular case where r = current number - 1; the other is case 6 & 7 where r = upper. Thus at each node, we reinitialize r to current number or upper+1, and perform the same operation on it.
 
 **Code:**
 
- public static List<String> findMissingRanges(int[] nums, int lower, int upper) {
+  public static List<String> findMissingRanges(int[] nums, int lower, int upper) {
 
     List<String> list = new ArrayList<>();
-
-    if (nums.length == 0) {
-
-      if (lower == upper) list.add(lower + "");
-      else list.add(lower + "->" + upper);
-
-      return list;
-    }
 
     if (nums.length == 1) {
 
@@ -905,44 +913,158 @@ Output: ["2", "4->49", "51->74", "76->99"]
 
       }
 
-
       return list;
     }
-    // length > 1
-    int l = 0;
 
-    for (int i = 1; i < nums.length; i++) {
+    int l = lower;
 
-      if (nums[i] > lower) {
+    for (int i = 0; i <= nums.length; i++) { //apply for length == 0
 
-        if(nums[i-1] < lower)   l = lower;
+      int r = (i < nums.length && nums[i] <= upper) ? nums[i] : upper+1;
 
-        else if (nums[i-1] == lower) l = lower + 1;
+      if(r == l) l++;
 
+      else if (r > l) {
 
-        if (nums[i] <= upper) {
+        if (r - l == 1) list.add("" + l);
+        else list.add(l + "->" + (r-1));
 
-          if(nums[i] != l) {
-
-            System.out.println("" + l);
-
-            if (nums[i] - l == 1) list.add("" + l);
-            else list.add(l + "->" + (nums[i]-1));
-
-          }
-
-          l = nums[i]+1;
-        }
+        l = r+1;
 
       }
 
+      System.out.println(i);
+
+      if(nums[i] > upper) break; // break when go beyond upper bound before reach the end
+
     }
-
-    if (l < upper) list.add(l + "->" + upper);
-    else if (l == upper) list.add("" + upper);
-
-    System.out.println("" + l);
 
     return list;
 
   }
+
+**88. Merge Sorted Array**
+
+Given two sorted integer arrays nums1 and nums2, merge nums2 into nums1 as one sorted array.
+
+Note:
+
+The number of elements initialized in nums1 and nums2 are m and n respectively.
+
+You may assume that nums1 has enough space (size that is greater or equal to m + n) to hold additional elements from nums2.
+
+Example:
+
+Input:
+
+nums1 = [1,2,3,0,0,0], m = 3
+
+nums2 = [2,5,6],       n = 3
+
+Output: [1,2,2,3,5,6]
+
+
+**Method:** O(n)Time, O(1)Space
+
+1- to solve in place, we need to make use of the available space in nums1. at first I was thinking to put the smallest at the end of nums1 and then reverse, but it is possible to collide with bigger elements in nums1 cuz we sort from the smallest and the bigger numbers in nums1 can stay when sorted smaller numbers reach them.
+
+2- if we sort from the biggest number and put them from position (m+n-1) backwards, the sorted part will never collide with elements in nums1. Even if we only move elements in nums2 to nums1 without moving any elements in nums1, since the extra space in nums1 >= n, so the space from (m+n-1) -> m is exactly n, which is just enough to hold all elements in nums2, so it will never collide with the left elements in nums1;
+
+3- if there are elements left in nums1 when all the elements in nums2 are sorted, the entire array is sorted.
+
+4- if if there are elements left in nums2 when all the elements in nums1 are sorted, copy the left elements to nums1.
+
+
+**Code:**
+
+public void merge(int[] nums1, int m, int[] nums2, int n) {
+        
+        int i = m-1;
+        int j = n-1;
+        int k = m+n-1;
+        
+        while(i >= 0 && j >= 0) {
+            
+            if(nums1[i] > nums2[j]) {
+                
+                nums1[k] = nums1[i];
+                i--;
+            }else {
+                
+                nums1[k] = nums2[j];
+                j--;
+            }
+            
+            k--;
+        }
+        
+        while (j >= 0) {
+            
+            nums1[k--] = nums2[j--];
+        }
+           
+    }
+
+**75. Sort Colors**
+
+Given an array with n objects colored red, white or blue, sort them in-place so that objects of the same color are adjacent, with the colors in the order red, white and blue.
+
+Here, we will use the integers 0, 1, and 2 to represent the color red, white, and blue respectively.
+
+Note: You are not suppose to use the library's sort function for this problem.
+
+Example:
+
+Input: [2,0,2,1,1,0]
+
+Output: [0,0,1,1,2,2]
+
+Follow up:
+
+A rather straight forward solution is a two-pass algorithm using counting sort.
+First, iterate the array counting number of 0's, 1's, and 2's, then overwrite array with total number of 0's, then 1's and followed by 2's.
+
+Could you come up with a one-pass algorithm using only constant space?
+
+**Method1:** Two pass 
+
+1- record the counts of 0, 1, 2 in one pass, and overwrite the array in second pass.
+
+**Method2:** Bubble sort [time expensive]
+
+**Method3:** One pass
+
+1- put all 0 at the front, all 2 at the end
+
+2- break when i > r, NOT i = r
+
+**Code:**
+
+public void sortColors(int[] nums) {
+        
+        int l = 0;
+        int r = nums.length-1;
+        
+        
+        for(int i=0; i<=r; i++){
+            if(nums[i] == 0){
+                swap(nums, i, l++);
+            }
+            else if(nums[i] == 2){
+                swap(nums, i--, r--);
+            }
+        }
+    } 
+    
+    
+    public void swap(int[] arr, int p1, int p2) {
+        
+        if (p1 >= 0 && p1 < arr.length && p2 >= 0 && p2 < arr.length) {
+            
+            int temp = arr[p1];
+            arr[p1] = arr[p2];
+            arr[p2] = temp;
+            
+        }
+        
+    }
