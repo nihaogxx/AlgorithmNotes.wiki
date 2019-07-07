@@ -1059,7 +1059,7 @@ public void sortColors(int[] nums) {
     
     public void swap(int[] arr, int p1, int p2) {
         
-        if (p1 >= 0 && p1 < arr.length && p2 >= 0 && p2 < arr.length) {
+        if (p1 != p2 && p1 >= 0 && p1 < arr.length && p2 >= 0 && p2 < arr.length) {
             
             int temp = arr[p1];
             arr[p1] = arr[p2];
@@ -1068,3 +1068,77 @@ public void sortColors(int[] nums) {
         }
         
     }
+
+**283. Move Zeroes**
+
+Given an array nums, write a function to move all 0's to the end of it while maintaining the relative order of the non-zero elements.
+
+Example:
+
+Input: [0,1,0,3,12]
+
+Output: [1,3,12,0,0]
+
+Note:
+
+You must do this in-place without making a copy of the array.
+
+Minimize the total number of operations.
+
+**Method1: ** 
+
+1- count 0s and overwrite the array
+
+**Method2:**
+
+1- traverse the array, if current node is non-zero, swap with the start(initialized to 0: the position next to the nodes that r in the right position ), then start++. the numbers between start and current non-zero number(if there r any), must be all 0s, cuz all the non-zero numbers before the current number have been placed to the start
+
+**Code:**
+
+public void moveZeroes(int[] nums) {
+        
+        int start = 0;
+        
+        for (int i = 0; i < nums.length; i++) {
+            
+            if(nums[i] != 0) {
+                
+                int temp = nums[i];
+                nums[i] = nums[start];
+                nums[start] = temp;
+                start++;
+            }
+        }
+        
+    }
+
+**376. Wiggle Subsequence**
+
+A sequence of numbers is called a wiggle sequence if the differences between successive numbers strictly alternate between positive and negative. The first difference (if one exists) may be either positive or negative. A sequence with fewer than two elements is trivially a wiggle sequence.
+
+For example, [1,7,4,9,2,5] is a wiggle sequence because the differences (6,-3,5,-7,3) are alternately positive and negative.
+
+Given a sequence of integers, return the length of the longest subsequence that is a wiggle sequence. A subsequence is obtained by deleting some number of elements (eventually, also zero) from the original sequence, leaving the remaining elements in their original order.
+
+Example 1:
+
+Input: [1,7,4,9,2,5]
+
+Output: 6
+
+Explanation: The entire sequence is a wiggle sequence.
+
+Example 2:
+
+Input: [1,17,5,10,13,15,10,5,16,8]
+
+Output: 7
+
+Explanation: There are several subsequences that achieve this length. One is [1,17,10,13,10,16,8].
+
+Example 3:
+
+Input: [1,2,3,4,5,6,7,8,9]
+
+Output: 2
+
