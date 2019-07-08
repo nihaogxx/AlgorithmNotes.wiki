@@ -1142,3 +1142,103 @@ Input: [1,2,3,4,5,6,7,8,9]
 
 Output: 2
 
+**Method1:** Dynamic Programming O(n^2)Time, O(n)Space
+
+1- two arrays up and down
+
+2- up[i] refers to the length of the longest wiggle subsequence obtained so far considering ith element as the last element of the wiggle subsequence and ending with a rising wiggle.
+
+3- down[i] refers to the length of the longest wiggle subsequence obtained so far considering ith element as the last element of the wiggle subsequence and ending with a falling wiggle
+
+4- up[i] will be updated every time we find a rising wiggle ending with the ith element. Now, to find up[i]up[i], we need to consider the maximum out of all the previous wiggle subsequences ending with a falling wiggle i.e. down[j]down[j], for every j<i and nums[i]>nums[j]. Similarly, down[i]down[i] will be updated.
+
+**Code:**
+
+public class Solution {
+    public int wiggleMaxLength(int[] nums) {
+        if (nums.length < 2)
+            return nums.length;
+        int[] up = new int[nums.length];
+        int[] down = new int[nums.length];
+        for (int i = 1; i < nums.length; i++) {
+            for(int j = 0; j < i; j++) {
+                if (nums[i] > nums[j]) {
+                    up[i] = Math.max(up[i],down[j] + 1);
+                } else if (nums[i] < nums[j]) {
+                    down[i] = Math.max(down[i],up[j] + 1);
+                }
+            }
+        }
+        return 1 + Math.max(down[nums.length - 1], up[nums.length - 1]);
+    }
+}
+
+**Method2:** Linear Dynamic Programming     O(n)Time, O(n)Space
+
+1- similar to method 1, we have 2 arrays up and down
+
+2- the difference is: in method 1 we go through all the previous nodes at each position, and for each comparison, we only update either up[i] or down[i]; In method 2, we only need to check the data at node i-1, because at each comparison we update both up[i] and down[i]
+
+3- up[i] refers to the length of the longest wiggle subsequence obtained so far ending with a rising wiggle, NOT necessarily ending with i
+
+4- down[i] refers to the length of the longest wiggle subsequence obtained so far ending with a falling wiggle, NOT necessarily ending with i
+
+5- why only compare nums[i] & nums[i-1]? This is equivalent to "the last element of a sequence would also be the last element of **one of its** longest wiggle sequence". for example, {1, 17, 5, 10, 13, 15}, the longest sequences are {1,17,5,10}, {1,17,5,13} {1,17,5,15}. from nums[2] there is only up wiggle, so for each node after nums[2], their up values are all equal to "the length of the longest wiggle subsequence obtained so far ending with a falling wiggle", which is down[i-1] -- since for all up wiggles, their down value does not change, so in this case the down values for nodes after nums[2] remain the same as down[2]
+
+**Code**
+
+public int wiggleMaxLength(int[] nums) {
+        
+        if(nums.length < 2)  return nums.length;
+        
+        int[] up = new int[nums.length];
+        int[] down = new int[nums.length];
+        up[0] = 1;
+        down[0] = 1;
+        
+        for (int i = 1; i < nums.length; i++) {
+            
+            if (nums[i] - nums[i-1] > 0) {
+                
+                up[i] = down[i-1] + 1;
+                down[i] = down[i-1];
+            }
+            
+            else if (nums[i] - nums[i-1] < 0) {
+                
+                down[i] = up[i-1] + 1;
+                up[i] = up[i-1];
+            }
+            
+            else if (nums[i] == nums[i-1]) {
+                
+                down[i] = down[i-1];
+                up[i] = up[i-1];
+            }
+                
+        }
+        
+        return Math.max(down[nums.length-1], up[nums.length-1]);
+        
+    }
+
+**Method3:** Space-Optimized Dynamic Programming   O(n)Time, O(n)Space
+
+1- in method 2, for updating elements up[i]up[i] and down[i]down[i], we need only the elements up[i-1]up[i−1] and down[i-1]down[i−1]. Thus, we can save space by not using the whole array, but only the last elements.
+
+**Code:**
+
+public int wiggleMaxLength(int[] nums) {
+        if (nums.length < 2)
+            return nums.length;
+        int down = 1, up = 1;
+        for (int i = 1; i < nums.length; i++) {
+            if (nums[i] > nums[i - 1])
+                up = down + 1;
+            else if (nums[i] < nums[i - 1])
+                down = up + 1;
+        }
+        return Math.max(down, up);
+    }
+
+ 
