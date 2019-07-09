@@ -1183,7 +1183,10 @@ public class Solution {
 
 4- down[i] refers to the length of the longest wiggle subsequence obtained so far ending with a falling wiggle, NOT necessarily ending with i
 
-5- why only compare nums[i] & nums[i-1]? This is equivalent to "the last element of a sequence would also be the last element of **one of its** longest wiggle sequence". for example, {1, 17, 5, 10, 13, 15}, the longest sequences are {1,17,5,10}, {1,17,5,13} {1,17,5,15}. from nums[2] there is only up wiggle, so for each node after nums[2], their up values are all equal to "the length of the longest wiggle subsequence obtained so far ending with a falling wiggle", which is down[i-1] -- since for all up wiggles, their down value does not change, so in this case the down values for nodes after nums[2] remain the same as down[2]
+5- why only compare nums[i] & nums[i-1]? This is equivalent to "the last element of a sequence would also be the last element of **one of its** longest wiggle sequence". for example, {1, 17, 5, 10, 13, 15}, the longest sequences are {1,17,5,10}, {1,17,5,13} {1,17,5,15}. It is intuitive that the statement is valid.
+
+from nums[2] there is only up wiggle, so for each node after nums[2], their up values are all the same -- 1 + "the length of the longest wiggle subsequence obtained so far ending with a falling wiggle", which is (1 + down[2]). but since we maintain the "the length of the longest wiggle subsequence obtained so far ending with a falling/rising wiggle" at each node, so we only need to get this info from node i-1.
+
 
 **Code**
 
@@ -1222,7 +1225,7 @@ public int wiggleMaxLength(int[] nums) {
         
     }
 
-**Method3:** Space-Optimized Dynamic Programming   O(n)Time, O(n)Space
+**Method3:** Space-Optimized Dynamic Programming   O(n)Time, O(1)Space
 
 1- in method 2, for updating elements up[i]up[i] and down[i]down[i], we need only the elements up[i-1]up[i−1] and down[i-1]down[i−1]. Thus, we can save space by not using the whole array, but only the last elements.
 
@@ -1241,4 +1244,91 @@ public int wiggleMaxLength(int[] nums) {
         return Math.max(down, up);
     }
 
- 
+** 280. Wiggle Sort **
+
+Given an unsorted array nums, reorder it in-place such that nums[0] <= nums[1] >= nums[2] <= nums[3]....
+
+For example, given nums = [3, 5, 2, 1, 6, 4], one possible answer is [1, 6, 2, 5, 3, 4].
+
+**Method:**  O(n)Time, O(1)Space
+
+1- since nums[0] <= nums[1] >= nums[2] <= nums[3]...., so number at odd position should <= next number, and number at even position should >= next number. if this condition is not valid, swap the two numbers to make it valid.
+
+2- the swapping won't affect the order of nodes in place already, for example {3,4,5}, when we swap 4 and 5, the in-place 3 won't be affected cuz if 3 < next number(4), and current number(5) > next number, then 3 < current number(5).
+
+**Code:**
+
+public static void wiggleSort(int[] nums) {
+
+    for (int i = 0; i < nums.length-1; i++) {
+
+      if (i%2 == 0) { // at odd position
+
+        if (nums[i] > nums[i+1]) swap(nums, i, i+1);
+      }
+
+      else if (i%2 == 1) { // at even position
+
+        if (nums[i] < nums[i+1]) swap(nums, i, i+1);
+      }
+    }
+
+  }
+
+**324. Wiggle Sort II**
+
+Given an unsorted array nums, reorder it such that nums[0] < nums[1] > nums[2] < nums[3]....
+
+Example 1:
+
+Input: nums = [1, 5, 1, 1, 6, 4]
+
+Output: One possible answer is [1, 4, 1, 5, 1, 6].
+
+Example 2:
+
+Input: nums = [1, 3, 2, 2, 3, 1]
+
+Output: One possible answer is [2, 3, 1, 3, 1, 2].
+
+Note:
+
+You may assume all input has valid answer.
+
+Follow Up:
+
+Can you do it in O(n) time and/or in-place with O(1) extra space?
+
+**Method1:** O(n)Time, O(n)Space
+
+1- sort the array and store in an extra array
+
+2- divide the sorted array in half, since all input has valid answer, so we can insert numbers in the smaller side and those in the bigger side one by one alternately to get the answer.
+
+3- to avoid duplicates be next to each other, we can not traverse the sorted array from left to right. for example {4,5,5,6}, left side is {4,5} right side {5,6}, if we start from left, then we get {4,5,5,6} which is not correct (5 is the bigger number of the first pair and the smaller number of the second pair). If we start from right, we get {5,6,4,5} (5 is the smaller number of the first pair and the bigger number of the second pair, so far apart from each other).
+
+**Code:**
+
+public void wiggleSort(int[] nums) {
+        
+        int[] sorted = nums.clone();
+        Arrays.sort(sorted);
+        
+        int l = (nums.length % 2 == 0) ? nums.length/2-1 : nums.length/2;
+        int r = nums.length-1;
+        
+        for (int i = 0; i < nums.length; i++) {
+            
+            if(i % 2 == 0) {
+                
+                nums[i] = sorted[l];
+                l--;
+            }
+            
+            else if (i % 2 == 1) {
+                
+                nums[i] = sorted[r];
+                r--;
+            }
+        }
+    }
