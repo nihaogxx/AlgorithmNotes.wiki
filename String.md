@@ -300,6 +300,19 @@ public int firstUniqChar(String s) {
         
     }
 
+**383. Ransom Note**
+
+Given an arbitrary ransom note string and another string containing letters from all the magazines, write a function that will return true if the ransom note can be constructed from the magazines ; otherwise, it will return false.
+
+Each letter in the magazine string can only be used once in your ransom note.
+
+Note:
+You may assume that both strings contain **only lowercase** letters.
+
+canConstruct("a", "b") -> false
+canConstruct("aa", "ab") -> false
+canConstruct("aa", "aab") -> true
+
 **Method 1:**  O(3n) Time; O(> 2*26) Space
 
 1- count the appearance of each char in magazine, and in ransomNote
@@ -338,7 +351,7 @@ public boolean canConstruct(String ransomNote, String magazine) {
 
 1- use an int[] of size 26 to record the count.
 
-2- for each char, use its ascii to find its position in the array ( position of 'a' = 'a' - 'a' = 0)
+2- for each char, use its ascii to find its position in the array (position of 'a' = 'a' - 'a' = 0), since both strings contain only lowercase letter
 
 3- traverse the magazine, if a char appears, increment its count by 1 
 
@@ -351,6 +364,8 @@ HashMap uses an array underneath so it can never be faster than using an array c
 **Code:** 
 
 public boolean canConstruct(String ransomNote, String magazine) {
+
+        if (ransomNote.length() > magazine.length()) return false;
         
         int[] counts = new int[26];  // space efficient
         
@@ -373,3 +388,141 @@ public boolean canConstruct(String ransomNote, String magazine) {
         return true;
         
     }
+
+**344. Reverse String**
+
+Write a function that reverses a string. The input string is given as an array of characters char[].
+
+Do not allocate extra space for another array, you must do this by modifying the input array in-place with O(1) extra memory.
+
+You may assume all the characters consist of printable ascii characters.
+
+**Code:**
+
+public void reverseString(char[] s) {
+        
+        if (s.length == 0) return;
+        
+        int l = 0;
+        int r = s.length - 1;
+        
+        while (l < r) {
+            
+            char temp = s[l];
+            s[l] = s[r];
+            s[r] = temp;
+            
+            l++;
+            r--;
+        }
+    }
+
+**151. Reverse Words in a String**
+
+Given an input string, reverse the string word by word.
+
+ 
+
+Example 1:
+
+Input: "the sky is blue"
+
+Output: "blue is sky the"
+
+Example 2:
+
+Input: "  hello world!  "
+
+Output: "world! hello"
+
+Explanation: Your reversed string should not contain leading or trailing spaces.
+
+Example 3:
+
+Input: "a good   example"
+
+Output: "example good a"
+
+Explanation: You need to reduce multiple spaces between two words to a single space in the reversed string. 
+
+
+Method 1: Extra Array 
+
+1- use an extra array to store the split string
+
+2- the array can still contain spaces or words with heading/tailing spaces
+
+3- traverse the array, trim each word to see if it only contains space, if not, add the trimmed word
+
+**Code:**
+
+public String reverseWords(String s) {
+        
+        if (s.length() == 0)  return "";
+        
+        s = s.trim();
+        
+        if (s.length() == 0)  return "";
+        
+        String[] trimmed = s.split(" "); // the array can contain spaces or words with heading/tailing space
+        s = trimmed[trimmed.length - 1];
+        
+        for (int i = trimmed.length - 2; i >= 0; i--) {
+            
+            if (trimmed[i].trim().length() > 0) {
+                
+                s += " " + trimmed[i];
+                
+            }
+            
+        }
+        
+        return s;
+        
+    }
+
+**Method 2*: In Place
+
+1- trim the string, and swap the last word with the rest substring. 
+
+2- the new current string consists of the the head substring in-place, and the swapped two substrings.
+
+**Code:**
+
+public String reverseWords(String s) {
+        
+        s = s.trim(); // dont forget the reassignment! or else s.trim() doesn't work!
+
+        int l = 0; // the index of the substring need to be swapped
+        int r = s.length() - 1; // the index of the last word
+
+        while (l < r) {
+
+        while (r >= 0 && s.charAt(r) != ' ') {
+
+            r--; 
+        }
+
+        // found the the index of the last word: (r+1)
+        String head = s.substring(0, l); //the head substring that is already in the right place
+
+        String end = s.substring(r+1); // the last word
+
+        String rest = s.substring(l, r+1); // the rest part
+
+        s = head + end + " " + rest;
+
+        s = s.trim(); // trim again after swap in case there are tailing spaces
+
+        r = s.length() - 1; // update r
+
+        l += end.length() + 1; // update l (+1 cuz of the space between head and rest)
+    }
+
+    return s;
+        
+    }
+
+
+
+
