@@ -421,8 +421,6 @@ public void reverseString(char[] s) {
 
 Given an input string, reverse the string word by word.
 
- 
-
 Example 1:
 
 Input: "the sky is blue"
@@ -444,6 +442,18 @@ Input: "a good   example"
 Output: "example good a"
 
 Explanation: You need to reduce multiple spaces between two words to a single space in the reversed string. 
+
+Note:
+
+A word is defined as a sequence of non-space characters.
+
+Input string may contain leading or trailing spaces. However, your reversed string should not contain leading or trailing spaces.
+
+You need to reduce multiple spaces between two words to a single space in the reversed string
+
+Follow up:
+
+For C programmers, try to solve it in-place in O(1) extra space.
 
 
 Method 1: Extra Array 
@@ -481,7 +491,7 @@ public String reverseWords(String s) {
         
     }
 
-**Method 2*: In Place
+**Method 2*: In Place [time expensive]
 
 1- trim the string, and swap the last word with the rest substring. 
 
@@ -522,6 +532,60 @@ public String reverseWords(String s) {
     return s;
         
     }
+
+**186. Reverse Words in a String II**
+
+Given an input string, reverse the string word by word. A word is defined as a sequence of non-space characters.
+
+The input string does not contain leading or trailing spaces and the words are always separated by a single space.
+
+For example,
+
+Given s = "the sky is blue",
+
+return "blue is sky the".
+
+Could you do it in-place without allocating extra space?
+
+**Method:** 
+
+1- reverse it to be “eulb si yks eht“. 
+
+2- reverse each word to get “blue is sky the“
+
+**Code:**
+
+public void reverseWords(char[] s) { // char[] NOT string[]
+        // Corner case
+        if (s == null || s.length == 0) {
+            return;
+        }
+        
+        // Firstly reverse the whole string
+        reverse(s, 0, s.length - 1);
+        
+        // Then reverse each word
+        for (int start = 0, i = 0; i <= s.length; i++) {
+            if (i == s.length || s[i] == ' ') {
+                reverse(s, start, i - 1);
+                start = i + 1;
+            }
+        }
+    }
+    
+    // Reverse each char from start to end
+    public static void reverse(char[] s, int start, int end) {
+        for (; start < end; start++, end--) {
+            char c = s[start];
+            s[start] = s[end];
+            s[end] = c;
+        }
+    }
+
+
+
+
+
 
 
 
