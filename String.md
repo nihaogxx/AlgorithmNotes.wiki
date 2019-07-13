@@ -582,11 +582,202 @@ public void reverseWords(char[] s) { // char[] NOT string[]
         }
     }
 
+**345. Reverse Vowels of a String**
+
+Write a function that takes a string as input and reverse only the vowels of a string.
+
+Example 1:
+
+Input: "hello"
+
+Output: "holle"
+
+**Method 1:** No Extra Space [Time Expensive]
+
+**Code:**
+
+ public String reverseVowels(String s) {
+        
+        int i = 0;
+        int j =  s.length() - 1;
+        
+        while ( i < j && i < s.length() && j >= 0) {
+            
+            while (i < s.length() && !isVowel(s.charAt(i))) {
+                
+                i++;
+            }
+            
+            if (i == j) break; // when no swap is needed
+            
+            while (j >= 0 && !isVowel(s.charAt(j))) {
+                
+                j--;
+            }
+            
+            if (i < j) {
+                
+                **s = swap(s, i, j);** // reassignment!
+                i++;
+                j--;
+            }
+            
+            
+        }
+        
+        return s;
+        
+    }
+    
+    public boolean isVowel(char c) {
+        
+        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' ||
+           c == 'A' || c == 'E' || c == 'I' || c == 'O' || c == 'U')  return true;
+        return false;
+    }
+    
+    public String swap(String s, int i, int j) {
+        
+        StringBuilder sb = new StringBuilder(s);
+        sb.setCharAt(i, s.charAt(j));
+        sb.setCharAt(j, s.charAt(i));
+        
+        return sb.toString();
+        
+    }
+
+**Method 2:** Extra Space [Time Expensive]
+
+**Code:**
+
+public String reverseVowels(String s) {
+        
+        List<Integer> vowels = new ArrayList<>();
+        
+        for (int i = 0; i < s.length(); i++) {
+            
+            if (isVowel(s.charAt(i))){
+                
+                vowels.add(i);
+            }
+            
+        }
+        
+        int l = 0;
+        int r = vowels.size() - 1;
+        
+        while (l < vowels.size() && r >= 0 && l < r) {
+            
+            s = swap(s, vowels.get(l), vowels.get(r)); // reassignment!!!
+            l++;
+            r--;
+        }
+        
+        return s;
+                
+    }
+
+Method 3: Two Pointers [faster]
+
+1- create a StringBuilder
+
+2- traverse the string, if the current char is not a vowel, append it to the sb.
+
+3- if it is a vowel, move the second pointer (initialized to the end position of the string) forward till it find a vowel, and append the vowel pointed by the second pointer to the sb.
+
+**Code:**
+
+public String reverseVowels(String s) {
+        int bPointer = s.length() - 1;
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < s.length(); i++){
+            if (!isVowel(s.charAt(i)))
+                builder.append(s.charAt(i));
+            else {
+                while(bPointer >= 0 && !isVowel(s.charAt(bPointer)))
+                    bPointer--;
+                if (bPointer >= 0)
+                    builder.append(s.charAt(bPointer--));
+            }
+        }
+        return builder.toString();
+    }
+    // bitwise trick to consider every case to lower case. You can also do c & ~32 and have it as uppercase.
+    private boolean isVowel(char c){
+        switch (c | 32){
+            case 'a':
+            case 'e':
+            case 'i':
+            case 'o':
+            case 'u':
+                return true;
+            default:
+                return false;
+        }
+    }
+
+**205. Isomorphic Strings**
+
+Given two strings s and t, determine if they are isomorphic.
+
+Two strings are isomorphic if the characters in s can be replaced to get t.
+
+All occurrences of a character must be replaced with another character while preserving the order of characters. No two characters may map to the same character but a character may map to itself.
+
+Example 1:
+
+Input: s = "egg", t = "add"
+
+Output: true
+
+Example 2:
+
+Input: s = "foo", t = "bar"
+
+Output: false
+
+Example 3:
+
+Input: s = "paper", t = "title"
+
+Output: true
+
+Note:
+
+You may assume both s and t have the same length.
+
+**Method:**
+
+1- use a HashMap to record the mapping
+
+2- use a List or Set to record the mapped chars
 
 
+**Code:**
 
-
-
-
-
+public boolean isIsomorphic(String s, String t) {
+        
+        HashMap<Character, Character> map = new HashMap<>();
+        List<Character> list = new ArrayList<>();
+        
+        for (int i = 0; i < s.length(); i++) {
+            
+            if (map.containsKey(s.charAt(i))) { // current char occurred before
+                
+                if (t.charAt(i) != map.get(s.charAt(i))) return false; //  NOT mapped to the same char
+            }
+            
+            else if (list.contains(t.charAt(i)))  return false; // not occurred before, but the char mapped to 
+                                                                is already mapped to another char
+            
+            else {
+                
+                map.put(s.charAt(i), t.charAt(i)); 
+                list.add(t.charAt(i));
+            }
+        }
+        
+        return true;
+        
+    }
 
