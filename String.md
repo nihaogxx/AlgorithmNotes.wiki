@@ -822,3 +822,450 @@ public static List<String> flipGame(String s) {
     return list;
 
   }
+
+You are playing the following Flip Game with your friend: Given a string that contains only these two characters: + and -, you and your friend take turns to flip two consecutive "++" into "--". The game ends when a person can no longer make a move and therefore the other person will be the winner.
+
+Write a function to determine if the starting player can guarantee a win.
+
+For example, given s = "++++", return true. The starting player can guarantee a win by flipping the middle "++" to become "+--+".
+
+Follow up:
+Derive your algorithm's runtime complexity.
+
+
+**294. Flip Game**
+
+You are playing the following Flip Game with your friend: Given a string that contains only these two characters: + and -, you and your friend take turns to flip twoconsecutive "++" into "--". The game ends when a person can no longer make a move and therefore the other person will be the winner.
+
+Write a function to determine if the starting player can guarantee a win.
+
+For example, given s = "++++", return true. The starting player can guarantee a win by flipping the middle "++" to become "+--+".
+
+Follow up:
+
+Derive your algorithm's runtime complexity.
+
+
+**Method 1:  Recursion**  Time - (n-1)!! 
+
+1- when encounter two consecutive '+', flip them and make a recursive call on the new string.
+
+2- if (the other player) cannot win on the new string, return true
+
+3- if can win on the new string, flip the two back to '+' and move to the next char and repeat the above.
+
+**Code:**
+
+public boolean canWin(String s) {
+        char[] arr = s.toCharArray();
+        for(int i = 1; i < s.length(); i++) {
+            if(arr[i] == '+' && arr[i - 1] == '+') {
+                arr[i] = '-';
+                arr[i - 1] = '-';
+                String next = String.valueOf(arr);
+                if(!canWin(next)) {
+                    return true;
+                }
+                arr[i] = '+';  // remember to flip back to '+'
+                arr[i - 1] = '+';
+            }
+        }
+        
+        return false;
+    }
+
+
+**Method 2:  Recursion + Memoization** [Best]
+
+1- same as Method 1 but with a hash table to remember the result of previous recursive call to avoid calling on same string.
+
+
+**Code:**
+
+  public static boolean helper(String s, HashMap<String, Boolean> map){
+
+    if (map.containsKey(s)) {
+
+      return map.get(s);
+    }
+
+    for (int i = 0; i < s.length() - 1; i++) {
+
+      if (s.charAt(i) == '+' && s.charAt(i+1) == '+') {
+
+        StringBuilder sb = new StringBuilder(s);
+        sb.setCharAt(i, '-');
+        sb.setCharAt(i+1, '-');
+
+        boolean oppoWin = helper(sb.toString(), map);
+
+        if (!oppoWin)  {
+
+          map.put(s, true);
+
+          return true;
+        }
+      }
+    }
+
+    map.put(s, false);
+    return false;
+
+  }
+
+
+**Method 3:**  Time - O(n)， Space - O(1) [NOT FULLY TESTED]
+
+
+**Code:**
+
+public static boolean canWin(String s) {
+
+    int i = 1;
+    int count = 0;
+
+    while (i < s.length()) {
+
+      if (s.charAt(i) == '+' && s.charAt(i-1) == '+') {
+
+        if (count == 0) {
+
+          count = 2;
+
+          int j = i+1;
+
+          while (j < s.length() && s.charAt(j) == '+') {
+
+            j++;
+            count++;
+          }
+
+          if (count > 4) return false;
+
+          else i = j;
+
+        }
+
+        else return false;
+      }
+
+      else i++;
+    }
+
+
+    return true;
+
+  }
+
+
+**290. Word Pattern**  [similar to 205]
+
+Given a pattern and a string str, find if str follows the same pattern.
+
+Here follow means a full match, such that there is a bijection between a **letter** in pattern and a non-empty **word** in str.
+
+Example 1:
+
+Input: pattern = "abba", str = "dog cat cat dog"
+
+Output: true
+
+Example 2:
+
+Input:pattern = "abba", str = "dog cat cat fish"
+
+Output: false
+
+
+**Code:**
+
+public boolean wordPattern(String pattern, String str) {
+        
+        HashMap<Character, String> map = new HashMap<>();
+        HashSet<String> strs = new HashSet<>(); // words having occurred
+        
+        String[] arr = str.split(" ");
+        
+        if (arr.length != pattern.length()) return false;
+        
+        for (int i = 0; i < pattern.length(); i++) {
+            
+            if (map.containsKey(pattern.charAt(i))) {// this letter occurred before 
+                
+                if (!arr[i].equals(map.get(pattern.charAt(i))))  return false; // mapped to the wrong word
+            }
+            
+            else if (strs.contains(arr[i]))  return false; // the word it's trying to map to was already mapped
+            
+            else {
+                
+                map.put(pattern.charAt(i), arr[i]);
+                strs.add(arr[i]);
+            }
+        }
+        
+        return true;
+        
+    }
+
+
+**242. Valid Anagram**
+
+Given two strings s and t , write a function to determine if t is an anagram of s.
+
+Example 1:
+
+Input: s = "anagram", t = "nagaram"
+
+Output: true
+
+Example 2:
+
+Input: s = "rat", t = "car"
+
+Output: false
+
+Note:
+
+You may assume the string contains only lowercase alphabets.
+
+Follow up:
+
+What if the inputs contain unicode characters? How would you adapt your solution to such case?
+
+
+**Method1:**  Sorting    O(nlgn)Time ; O(1)Space
+
+Note that in Java, toCharArray() makes a copy of the string so it costs O(n)O(n) extra space, but we ignore this for complexity analysis because:
+
+It is a language dependent detail.
+
+It depends on how the function is designed. For example, the function parameter types can be changed to char[].
+
+**Code:**
+
+public boolean isAnagram(String s, String t) {
+    if (s.length() != t.length()) {
+        return false;
+    }
+    char[] str1 = s.toCharArray();
+    char[] str2 = t.toCharArray();
+    Arrays.sort(str1);
+    Arrays.sort(str2);
+    return Arrays.equals(str1, str2);
+}
+
+**Method2:** Hash   O(n)Time ; O(1)Space
+
+1- similar to 383(Ransom Note)
+
+
+**Code:**
+
+public boolean isAnagram(String s, String t) {
+        
+        if (s.length() != t.length()) return false;
+        
+        int[] letters = new int[26];
+        
+        for (int i = 0; i < s.length(); i++) {
+            
+            letters[s.charAt(i) - 'a']++;
+            letters[t.charAt(i) - 'a']--;
+        }
+        
+        for (int count : letters) {
+            
+            if (count != 0) return false;
+        }
+        
+        return true;
+    }
+
+**Follow up:**  inputs contain unicode characters 
+
+**Code:**
+
+public boolean isAnagram(String s, String t) {
+        
+        public boolean isAnagram(String s, String t) {
+        
+        if (s.length() != t.length()) return false;
+        
+        HashMap<Character, Integer> mapS = new HashMap<>();
+        
+        for (int i = 0; i < s.length(); i++) {
+            
+            int count = mapS.getOrDefault(s.charAt(i), 0) + 1;
+            
+            mapS.put(s.charAt(i), count);
+        }
+        
+        for (int i = 0; i < t.length(); i++) {
+            
+            int count = mapS.getOrDefault(t.charAt(i), 0) - 1;
+            
+            mapS.put(t.charAt(i), count);
+        }
+        
+        for (Character c : mapS.keySet()) {
+            
+            if (mapS.get(c) != 0) return false;
+        }
+        
+        return true;
+    }
+    }
+
+
+**49. Group Anagrams**
+
+Given an array of strings, group anagrams together.
+
+Example:
+
+Input: ["eat", "tea", "tan", "ate", "nat", "bat"],
+
+Output:
+
+[
+  ["ate","eat","tea"],
+  ["nat","tan"],
+  ["bat"]
+]
+
+Note:
+
+All inputs will be in lowercase.
+
+The order of your output does not matter.
+
+**Method 1:** Categorize by Sorted String   O(NKlogK) Time :  O(NK) Space [K is the length of the longest String
+
+1- sort every string 
+
+2- use a hash map to record sorted strings and their corresponding anagrams
+
+**Code:**
+
+    public List<List<String>> groupAnagrams(String[] strs) {
+        
+        if (strs.length == 0)  return new ArrayList(); // no type is needed here
+        
+        HashMap<String, List> map = new HashMap<>(); // no type for List is needed here
+        
+        for (int i = 0; i < strs.length; i++) {
+            
+            char[] ch = strs[i].toCharArray();
+            Arrays.sort(ch);
+            String s = String.valueOf(ch);
+            
+            if (map.containsKey(s)) {
+                
+                map.get(s).add(strs[i]);
+            }
+            
+            else {
+                
+                ArrayList<String> list = new ArrayList<>();
+                list.add(strs[i]);
+                map.put(s, list);
+            }
+        }
+        
+        return new ArrayList(map.values()); //Constructs a list containing the elements 
+                                            //of the specified collection, in the order
+                                            //they are returned by the collection's iterator.
+    }
+
+**Method 2:** Categorize by Count       O(NK) Time :  O(NK) Space
+
+
+**Code:**
+
+    public List<List<String>> groupAnagrams(String[] strs) {
+        if (strs.length == 0) return new ArrayList();
+        Map<String, List> ans = new HashMap<String, List>();
+        int[] count = new int[26];
+        for (String s : strs) {
+            Arrays.fill(count, 0);// not necessary
+            for (char c : s.toCharArray()) count[c - 'a']++;
+
+            StringBuilder sb = new StringBuilder("");
+            for (int i = 0; i < 26; i++) {
+                sb.append('#');
+                sb.append(count[i]);
+            }
+            String key = sb.toString();
+            if (!ans.containsKey(key)) ans.put(key, new ArrayList());
+            ans.get(key).add(s);
+        }
+        return new ArrayList(ans.values());
+    }
+
+
+**249. Group Shifted Strings**
+
+Given a string, we can "shift" each of its letter to its successive letter, for example: "abc" -> "bcd". We can keep "shifting" which forms the sequence:
+
+"abc" -> "bcd" -> ... -> "xyz"
+Given a list of strings which contains only lowercase alphabets, group all strings that belong to the same shifting sequence.
+
+For example, given: ["abc", "bcd", "acef", "xyz", "az", "ba", "a", "z"], 
+Return:
+
+[
+  ["abc","bcd","xyz"],
+  ["az","ba"],
+  ["acef"],
+  ["a","z"]
+]
+
+Note: For the return value, each inner list's elements must follow the lexicographic order.
+
+
+**Method:**   O(NK)Time (N is the length of the String[], K is the length of the longest String); O(N)Space
+
+Compare to 49.Group Anagrams
+
+将每个字符串都转换成减去字符串首字符之后的字符串，这样可以相互转换的字符串就转化成了一个key，然后用map将以这个key保存所有可以相互转换字符串的集合．
+
+**Code:**
+
+public static List<List<String>> groupStrings(String[] strings) {
+
+    Map<String, ArrayList<String>> map = new HashMap<>();
+
+    for (String str : strings) {
+
+      // for each string, deduct the first char from each char in the string to get a key
+
+      String key = "#";
+
+      for (int i = 0; i < str.length(); i++) {
+
+        key += (str.charAt(i) - str.charAt(0) + 26) % 26 + "#";  // e.g. "ba" -> 25
+      }
+
+      if (map.containsKey(key)) {
+
+        map.get(key).add(str);
+      }
+
+      else {
+
+        map.put(key, new ArrayList<>());
+
+        map.get(key).add(str);
+      }
+    }
+
+    // each inner list's elements must follow the lexicographic order.
+    for (ArrayList<String> value : map.values()) {
+
+      Collections.sort(value); // in place
+    }
+
+    return new ArrayList<>(map.values());
+
+  }
