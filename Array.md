@@ -609,7 +609,7 @@ Note: If there are several possible values for h, the maximum one is taken as th
 
 2- assume we are inserting node i, and we already know the previous h (h for the first i-1 nodes). 
 
-3- when inserting i, compare node i with the smallest number of those >= h (the one on the far left since it's sorted). and since there must be h numbers >= h, so the index of the smallest number is i-h.
+3- when inserting i, compare previous h with the smallest number of those >= h (the one on the far left since it's sorted). and since there must be h numbers >= h, so the index of the smallest number is i-h.
 
 4- if the smallest number > h, then we can safely increment h by 1 with the smallest number remaining >= h. Otherwise if the smallest number = h, the smallest number will fall short of h if we increment h by 1, thus, we should not change h.
 
@@ -638,7 +638,7 @@ public int hIndex(int[] citations) {
 
 2- traverse the array, if citation <= n, we throw it in bucket[citation]; otherwise we throw it in bucket[n]. Thus, in bucket[n], we store the number of papers having at least n citations. in each other bucket i, we store the number of papers having exactly i citations.
 
-3- count from bucket[n] backward, add up the numbers in the buckets, and the count indicates how many papers having at least i citations. if count >= i, that means there are _count_ papers having at least i citation. then i is the h index. （since N-h papers will have NO MORE than h citations, so if count>i, we can just see the (count-i) papers are among those N-h papers)
+3- count from bucket[n] backward, add up the numbers in the buckets, and the count indicates how many papers having at least i citations. when count >= i, that means there are _count_ papers having at least i citation. then i is the h index. （since N-h papers will have NO MORE than h citations, so if count>i, we can just see the (count-i) papers are among those N-h papers)
 
 **Code:**
 
@@ -650,7 +650,7 @@ public int hIndex(int[] citations) {
             else bucket[i]++;
         }
         int count = 0;
-        for (int i = l; i >= 0; i--) {
+        for (int i = len; i >= 0; i--) {
             count += bucket[i];
             if (count >= i) return i;
         }
