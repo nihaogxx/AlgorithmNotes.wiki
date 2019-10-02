@@ -646,7 +646,7 @@ public int hIndex(int[] citations) {
         int len = citations.length;
         int[] bucket = new int[len + 1];
         for (int i : citations) {
-            if (i > len) bucket[len]++;
+            if (i >= len) bucket[len]++;
             else bucket[i]++;
         }
         int count = 0;
@@ -658,6 +658,14 @@ public int hIndex(int[] citations) {
     }
 
 **275. H-Index II Sorted Array. O(lgn) Time**
+
+Given an array of citations sorted in ascending order (each citation is a non-negative integer) of a researcher, write a function to compute the researcher's h-index.
+
+According to the definition of h-index on Wikipedia: "A scientist has index h if h of his/her N papers have at least h citations each, and the other N − h papers have no more than h citations each."
+
+Could you solve it in logarithmic time complexity?
+
+**Method**:
 
 1- binary search. find the middle index mid, if n/2 > arr[mid], divide the right half again; if n/2 < arr[mid], divide the left half; if n/2 = arr[mid], return mid.
 
@@ -741,7 +749,7 @@ Design a class which receives a list of words in the constructor, and implements
 
 **Method:**
 
-1- use HashMap<String, List<Integer>> to store the indexes of each number. 
+1- use HashMap<String, List<Integer>> to store the indexes of each word. 
 
 2- use merge sort to compare 2 List<Integer> and find the min distance.
 
@@ -783,7 +791,7 @@ Class WordDistanceII {
 
           List<String, List<Integer>> list2 = map.get(w2);
 
-          int min = Math.MIN_VALUE;
+          int min = Math.MAX_VALUE;
 
           int i = 0, j = 0;
 
@@ -793,7 +801,7 @@ Class WordDistanceII {
 
                int index2 = list2.get(j);
 
-               min = Math.min(min, Math.abs(index1, index2));
+               min = Math.min(min, Math.abs(index1 - index2));
 
                if (index1 < index2) i++;
 
@@ -826,19 +834,26 @@ Note: You may assume word1 and word2 are both in the list.
 
 public static int shortestWordDistanceIII(String[] words, String word1, String word2) {
 
+    if(words==null || words.length<1 || word1==null || word2==null)
+        return 0;
 
     int i = -1, j = -1;
     int min = Integer.MAX_VALUE;
 
+    if(word1.equals(word2))
+        isSame = true;
+
     for (int x = 0; x < words.length; x++) {
 
+      if (isSame){
 
-      if (word1.equals(word2)){
+        if (words[x].equals(word1){ // or use a single value prev = -1 to indicate the position of the last 
+                                    appearance of word1/word2. min = Math.min(min, Math.abs(i - prev))
+ 
+            if (i <= j)  i = x;
 
-        if (i < j)  i = x;
-
-        else j = x;
-
+            else j = x;
+        }
       }
 
       else { // same as 243.
@@ -861,6 +876,10 @@ public static int shortestWordDistanceIII(String[] words, String word1, String w
 
 
 **217. Contains Duplicate**
+
+Given an array of integers, find if the array contains any duplicates.
+
+Your function should return true if any value appears at least twice in the array, and it should return false if every element is distinct.
 
 Method1: sort  O(nlgn) Time; O(1) Space
 
@@ -938,7 +957,7 @@ public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
         
         if (t == 0) {//If t == 0, it's like "Contains Duplicate II" O(n) time.
         
-            HashSet<Integer> window = new HashSet<Integer>();
+            HashSet<Integer> window = new HashSet<Integer>(); // no need for a Queue
         
             for (int i = 0; i < nums.length; i++) {
             
@@ -1030,6 +1049,10 @@ Explanation: Jump 1 step from index 0 to 1, then 3 steps to the last index.
 
 **Method: O(n) Time O(1) Space**
 
+If at every position, we can jump at least one step, then we will definitely reach the end. failure can only occur when we can take 0 step at a position, but not necessarily. If from any previous position we can jump beyond this 0-step-position, then problem solved. 
+
+So we keep track of the furthest position we can reach from previous positions. If encounter a 0-step-position, we check if the furthest postion goes beyond it, if not, then fail.
+
 1- traverse the array. use int index to record the furthest position currently reached.
 
 2- if index < the furthest position the current index can reach (i + nums[i]), then update index to (i + nums[i])
@@ -1053,7 +1076,7 @@ public boolean canJump(int[] nums) {
                 index = i + nums[i];
             }
             
-            if (index >= nums.length - 1) return true;
+            if (index >= nums.length - 1) return true; // hit the end
             
             if (index == i && nums[index] == 0) return false;
             
