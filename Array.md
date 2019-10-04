@@ -1117,7 +1117,7 @@ You can assume that you can always reach the last index.
 
 4- add the first node to the queue and start traversing
 
-5- pop the first node in the queue as the currently visited node, find the indexes within its reach, if an index is not visited yet(know by checking the boolean[]), add it to queue, set its boolean value false, and make its mimJump 1 greater than the current node's minJump.
+5- pop the first node in the queue as the currently visited node, find the indexes within its reach, if an index is not visited yet(know by checking the boolean[]), add it to queue, set its boolean value true, and make its mimJump 1 greater than the current node's minJump.
 
 6- when the popped out node is the last node, return its minJump.
 
@@ -1175,7 +1175,7 @@ public int jump(int[] nums) {
         
         minJumps[0] = 0;
         
-        **int numberOfVisitedNodes = 1;** // track the number of visited nodes
+        **int numberOfVisitedNodes = 1;** // track the number of visited nodes. better than boolean[] to track if each node is visited.
         
         for (int index = 0; index < n; index++){
             
@@ -1403,28 +1403,31 @@ public int maxProfit(int[] prices) {
         int[] dp = new int[prices.length];
         int min = prices[0];
         for (int i = 1; i < prices.length; i++) {
-            dp[i] = max;
-            if (prices[i] - min >= max) {
-                max = prices[i] - min;
-                dp[i] = max;
-            }
+
             if (prices[i] < lowest) {
                 min = prices[i];
             }
+            else if (prices[i] - min >= max) {
+                max = prices[i] - min;
+            }
+
+            dp[i] = max;
         }
-        // if there are two transaction process
+        // if there are two transactions
         int newMax = max;
         int secondMax = 0;
         int highest = prices[prices.length - 1];
         // cursor i is the starting point of the second transaction
-        for (int i = prices.length - 2; i >= 2; i--) {
-            if (highest - prices[i] > secondMax) {
-                secondMax = highest - prices[i];
-                newMax = Math.max(newMax, secondMax + dp[i-1]);
-            }
+        for (int i = prices.length - 2; i > 0; i--) {
+
             if (prices[i] > highest) {
                 highest = prices[i];
             }
+            else if (highest - prices[i] > secondMax) {
+                secondMax = highest - prices[i];
+                newMax = Math.max(newMax, secondMax + dp[i-1]);// compare the max profit from only one transaction and that from two transactions 
+            }
+
         }
         return newMax;
     }
