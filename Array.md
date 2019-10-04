@@ -1675,13 +1675,24 @@ Input: [1,3,4,2,2]
 Output: 2
 
 You must not modify the array (assume the array is read only): can not sort in place
+
 You must use only constant, O(1) extra space: can not sort using extra array or use hashSet
+
 Your runtime complexity should be less than O(n2).
+
 There is only one duplicate number in the array, but it could be repeated more than once.
 
 **Method:** Floyd's Tortoise and Hare (Cycle Detection)   O(n)Time, O(1)Space
 
-First off, we can easily show that the constraints of the problem imply that a cycle must exist. Because each number in nums is between 11 and nn, it will necessarily point to an index that exists. Therefore, the list can be traversed infinitely, which implies that there is a cycle. Additionally, because 00 cannot appear as a value in nums, nums[0] cannot be part of the cycle. Therefore, traversing the array in this manner from nums[0] is equivalent to traversing a cyclic linked list. Given this, the problem can be solved just like Linked List Cycle II.
+First off, we can easily show that the constraints of the problem imply that a cycle must exist. Because each number in nums is between 1 and n, it will necessarily point to an index that exists. Therefore, the list can be traversed infinitely, which implies that there is a cycle. Additionally, because 0 cannot appear as a value in nums, nums[0] cannot be part of the cycle. Therefore, traversing the array in this manner from nums[0] is equivalent to traversing a cyclic linked list. Given this, the problem can be solved just like Linked List Cycle II.
+
+e.g. 
+
+0  1  2  3  4  5  6
+1  4  6  6  6  2  3
+                   ____
+                  |    |
+=> 0 -> 1 -> 4 -> 6 -> 3
 
 **Code:**
 
