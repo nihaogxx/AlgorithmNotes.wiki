@@ -47,8 +47,8 @@ Write a function to compute the next state (after one update) of the board given
                 
                 int lives = 0;
                 
-                // For each cell count the number of live neighbors.
-                for (int i = 0; i < 3; i++) {
+                // For each cell find its 8 neighbors.
+                for (int i = 0; i < 3; i++) { 
                     
                     for (int j = 0; j < 3; j++) {
                         
@@ -60,7 +60,7 @@ Write a function to compute the next state (after one update) of the board given
                             // Check the validity of the neighboring cell.
                             // and whether it was originally a live cell.
                             if ((r >= 0 && r < rows) && (c >= 0 && c < columns) && Math.abs(board[r][c]) == 1) {
-                    
+                                // count the number of live neighbors.
                                 lives++;
                             }
                         }
@@ -154,56 +154,62 @@ class Solution {
         
         if(length < 2) return intervals;
 
-        Interval[] ins = new Interval[length]; // make a new array of the type of Interval
+        Interval[] ins = new Interval[length];// make a new array of the type of Interval
 
-        for (int i  = 0; i < length; i++) { // populate the Interval array
+        for (int i  = 0; i < length; i++) {
 
             int[] row = intervals[i];
-            Interval interval = new Interval(row); // pass the individual array data to create an Interval
+            Interval interval = new Interval(row);// pass the individual array data to create an Interval
+
             ins[i] = interval;
         }
 
-        Arrays.sort(ins); // sort the Interval array
+        Arrays.sort(ins);
         
-        HashMap<Integer, int[]> map = new HashMap<>();
+        HashMap<Integer, int[]> map = new HashMap<>();// <index, interval>
         
-        int count = 0; // the key of the map and the index of each array in the result int[][].
+        int count = 0;
 
-        for (int i = 0; i < length - 1; i++) { // traverse the Interval array
+        for (int i = 0; i < length - 1; i++) {
 
-            int[] arr = ins[i].arr; 
-            int[] arrNext = ins[i+1].arr; 
+            int[] arr = ins[i].arr;
+            int[] arrNext = ins[i+1].arr;
 
-            if(arr[1] >= arrNext[0]) { // needs to merge
+            // merger needed. 
+            if(arr[1] >= arrNext[0]) {
 
-                if(arr[1] <= arrNext[1]) { // merge arr[1] & arrNext[0]
+                if(arr[1] <= arrNext[1]) {
 
                     int[] newArr = {arr[0], arrNext[1]};
 
                     Interval interval = new Interval(newArr);
 
-                    ins[i+1] = interval; // set the next array the new array after merging.
+                    ins[i+1] = interval;// set the next array the new array after merging.
                 }
 
-                else { // merge arrNext[0] & arrNext[1]
+                else {
 
                     int[] newArr = {arr[0], arr[1]};
 
                     Interval interval = new Interval(newArr);
 
-                    ins[i+1] = interval; // set the next array the new array after merging.
+                    ins[i+1] = interval;// set the next array the new array after merging.
                 }
             }
 
             else {// no need to merge
 
-                map.put(count, ins[i].arr); // add to map
+                // only ins[i].arr is added to map, and i never hits the last element (length-1)
+                map.put(count, ins[i].arr);
                 count++;
             }
+
+
         }
 
-        map.put(count, ins[length-1].arr); // it breaks out of the loop when i = length - 2. add the last array 
-                                           // no matter it is merged with the previous array or not
+        // it breaks out of the loop when i = length - 2. add the last array 
+        // no matter it is merged with the previous array or not
+        map.put(count, ins[length-1].arr);
         
         int size = map.size();
         
@@ -219,7 +225,7 @@ class Solution {
         
     }
     
-    public class Interval implements Comparable<Interval>{ // see a better way in 253
+    public class Interval implements Comparable<Interval>{
         
         int[] arr;
 
@@ -328,6 +334,17 @@ return 2.
 3- Since the start time is sorted, so we don't have to compare the starting time. and we always look at the  smallest end time because if it's smaller than the smallest, it must be smaller than the others, thus we use a min heap to store the end time data.
 
 4- we use priority queue to implement min heap.
+
+Few important points on Priority Queue are as follows:
+
+1. PriorityQueue doesn’t permit NULL pointers.
+
+2. We can’t create PriorityQueue of Objects that are non-comparable
+
+3. The head of this queue is the least element with respect to the specified ordering. If multiple elements are tied for least value, the head is one of those elements — ties are broken arbitrarily.
+
+4. The queue retrieval operations poll, remove, peek, and element access the element at the head of the queue.
+It inherits methods from AbstractQueue, AbstractCollection, Collection and Object class.
 
 **Code:**
 
@@ -713,9 +730,11 @@ public int[] productExceptSelf(int[] nums) {
         
         res[0] = 1;
         
-        for (int i = 1; i < nums.length; i++) {
+        for (int i = 1; i < nums.length; i++) { // only need the products till index (length - 2)
+
             
-            res[i] = res[i-1] * nums[i-1];
+            res[i] = res[i-1] * nums[i-1]; // res[i] represents the product of the first (i-1) numbers, NOT first i numbers.
+
         }
         
         int right = 1;
