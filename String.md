@@ -46,6 +46,11 @@ For the purpose of this problem, we will return 0 when needle is an empty string
         } else  x++; j++;
       }
 
+      //while (x < haystack.length() && j < needle.length() && haystack.charAt(x) == needle.charAt(j)) {
+
+      //  x++; j++;
+      //}
+
       if (x - i == needle.length()) {
         return i; // we went through needle
       }
@@ -575,11 +580,14 @@ public void reverseWords(char[] s) { // char[] NOT string[]
     
     // Reverse each char from start to end
     public static void reverse(char[] s, int start, int end) {
-        for (; start < end; start++, end--) {
-            char c = s[start];
-            s[start] = s[end];
-            s[end] = c;
-        }
+    while(start < end && start < s.length && end >= 0) {
+        char c = s[start];
+        s[start] = s[end];
+        s[end] = c;
+	start++;
+	end--;
+    }
+
     }
 
 **345. Reverse Vowels of a String**
@@ -687,9 +695,11 @@ Method 3: Two Pointers [faster]
 
 **Code:**
 
-public String reverseVowels(String s) {
+    public String reverseVowels(String s) {
+        
         int bPointer = s.length() - 1;
         StringBuilder builder = new StringBuilder();
+        
         for (int i = 0; i < s.length(); i++){
             if (!isVowel(s.charAt(i)))
                 builder.append(s.charAt(i));
@@ -702,6 +712,7 @@ public String reverseVowels(String s) {
         }
         return builder.toString();
     }
+    
     // bitwise trick to consider every case to lower case. You can also do c & ~32 and have it as uppercase.
     private boolean isVowel(char c){
         switch (c | 32){
@@ -1269,3 +1280,56 @@ public static List<List<String>> groupStrings(String[] strings) {
     return new ArrayList<>(map.values());
 
   }
+
+179. Largest Number
+
+Given a list of non negative integers, arrange them such that they form the largest number.
+
+Example 1:
+
+Input: [10,2]
+
+Output: "210"
+
+Example 2:
+
+Input: [3,30,34,5,9]
+
+Output: "9534330"
+
+Note: The result may be very large, so you need to return a string instead of an integer.
+
+**Code:**
+
+    public String largestNumber(int[] nums) {
+        
+        String[] strs = new String[nums.length];
+        // convert each integer to string
+        for (int i = 0; i < nums.length; i++){
+            
+            strs[i] = String.valueOf(nums[i]);
+            
+        }
+        // sort the string array in descending order
+        Arrays.sort(strs, new Comparator<String>() {
+            
+            @Override
+            public int compare(String s1, String s2) {
+                
+                String a = s1 + s2;
+                String b = s2 + s1;
+                return b.compareTo(a); // in descending order, so not a.compareTo(b）
+            }
+        } );
+        //  If, after being sorted, the largest number is `0`, the entire number is zero.
+        if (strs[0] == "0")  return "0";
+    
+        String res = "";
+        for (String s : strs) {
+            
+            res += s;
+        }
+        
+        return res;
+        
+    }
