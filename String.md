@@ -1398,7 +1398,8 @@ Output: true
 
       i++; j++;
     }
-
+    // no need to check if no different element is found, cuz if length is the same, return false in the first line
+    // if not the same, then length difference must be 1, and it returns true in the last line
 
     while (i < s.length() && j < t.length()) {
 
@@ -1475,3 +1476,79 @@ Output: "1"
 	        }	       	        
 	        return curr.toString();
     }
+
+**271.Encode and Decode Strings**
+
+Design an algorithm to encode a list of strings to a string. The encoded string is then sent over the network and is decoded back to the original list of strings.
+
+Machine 1 (sender) has the function:
+
+string encode(vector<string> strs) {
+  // ... your code
+  return encoded_string;
+}
+Machine 2 (receiver) has the function:
+
+vector<string> decode(string s) {
+  //... your code
+  return strs;
+}
+ 
+
+So Machine 1 does:
+
+string encoded_string = encode(strs);
+ 
+
+and Machine 2 does:
+
+vector<string> strs2 = decode(encoded_string);
+ 
+
+strs2 in Machine 2 should be the same as strs in Machine 1.
+
+Implement the encode and decode methods.
+
+Note:
+
+The string may contain any possible characters out of 256 valid ascii characters. Your algorithm should be generalized enough to work on any possible characters.
+Do not use class member/global/static variables to store states. Your encode and decode algorithms should be stateless.
+Do not rely on any library method such as eval or serialize methods. You should implement your own encode/decode algorithm.
+
+**Approach:**
+
+这道题让我们给字符加码再解码，先有码再无码，然后题目中并没有限制我们加码的方法，那么我们的方法只要能成功的把有码变成无码就行了，具体变换方法我们自己设计。由于我们需要把一个字符串集变成一个字符串，然后把这个字符串再还原成原来的字符串集，最开始我想能不能在每一个字符串中间加个空格把它们连起来，然后再按空格来隔开，但是这种方法的问题是原来的一个字符串中如果含有空格，那么还原的时候就会被分隔成两个字符串，所以我们必须还要加上长度的信息，我们的加码方法是长度+"/"+字符串，比如对于"a","ab","abc"，我们就变成"1/a2/ab3/abc"，那么我们解码的时候就有规律可寻，先寻找"/"，然后之前的就是要取出的字符个数，从“/"后取出相应个数即可，以此类推直至没有"/"了
+
+**Code:**
+
+
+  public static String encodeString (List<String> strs) {
+
+    String res = "";
+
+    for (String s : strs) {
+
+      int len = s.length();
+      res += len + "/" + s;
+
+    }
+
+    return res;
+  }
+
+  public static List<String> decodeString (String str){
+
+    List<String> list = new ArrayList<>();
+
+    while (!str.isEmpty()) {
+
+      int partition = str.indexOf('/');
+      int count = Integer.valueOf(str.substring(0,partition));
+      String s = str.substring(partition + 1, partition + count + 1);
+      list.add(s);
+      str = str.substring(partition + count + 1);
+
+    }
+
+    return list;
+  }
