@@ -1281,7 +1281,7 @@ public static List<List<String>> groupStrings(String[] strings) {
 
   }
 
-179. Largest Number
+**179. Largest Number**
 
 Given a list of non negative integers, arrange them such that they form the largest number.
 
@@ -1322,7 +1322,7 @@ Note: The result may be very large, so you need to return a string instead of an
             }
         } );
         //  If, after being sorted, the largest number is `0`, the entire number is zero.
-        if (strs[0] == "0")  return "0";
+        if (strs[0].equals("0"))  return "0"; // == leads to wrong answer
     
         String res = "";
         for (String s : strs) {
@@ -1332,4 +1332,146 @@ Note: The result may be very large, so you need to return a string instead of an
         
         return res;
         
+    }
+
+**161. One Edit Distance**
+
+Given two strings s and t, determine if they are both one edit distance apart.
+
+Note: 
+
+There are 3 possibilities to satisfy one edit distance apart:
+
+Insert a character into s to get t
+Delete a character from s to get t
+Replace a character of s to get t
+
+Example 1:
+
+Input: s = "ab", t = "acb"
+
+Output: true
+
+Example 2:
+
+Input: s = "cab", t = "ad"
+
+Output: false
+
+Example 3:
+
+Input: s = "1203", t = "1213"
+
+Output: true
+
+**Approach:**
+
+只需要对比两个字符串对应位置上的字符，如果遇到不同的时候，这时看两个字符串的长度关系，如果相等，则比较当前位置后的字串是否相同，如果s的长度大，那么比较s的下一个位置开始的子串，和t的当前位置开始的子串是否相同，反之如果t的长度大，则比较t的下一个位置开始的子串，和s的当前位置开始的子串是否相同。
+
+**Code:**
+
+  public static boolean oneEditDistance(String s, String t){
+
+    if (Math.abs(s.length() - t.length()) > 1 || s.equals(t)) return false;
+
+    int i = 0, j =0;
+
+    while (i < s.length() && j < t.length()) {
+
+      if (s.charAt(i) != t.charAt(j)) {
+
+        if (s.length() > t.length()){
+
+          i++;
+        }
+
+        else if (s.length() < t.length()) {
+
+          j++;
+        }
+
+        else i++; j++;
+
+        break;
+
+      }
+
+      i++; j++;
+    }
+
+
+    while (i < s.length() && j < t.length()) {
+
+      if (s.charAt(i) != t.charAt(j)) return false;
+
+      i++; j++;
+
+    }
+
+    return true;
+  }
+
+
+**38. Count and Say**
+
+The count-and-say sequence is the sequence of integers with the first five terms as following:
+
+1.     1
+
+2.     11
+
+3.     21
+
+4.     1211
+
+5.     111221
+
+1 is read off as "one 1" or 11.
+
+11 is read off as "two 1s" or 21.
+
+21 is read off as "one 2, then one 1" or 1211.
+
+Given an integer n where 1 ≤ n ≤ 30, generate the nth term of the count-and-say sequence.
+
+Note: Each term of the sequence of integers will be represented as a string.
+
+Example 1:
+
+Input: 1
+
+Output: "1"
+
+**Approach：**
+
+1- use a stringbuidler to keep the previous string
+
+2- traverse the prev string from position 1, keep track of the prev char as say, and the count of the prev char as count.
+
+3-  if the current char equals previous char, keep counting till it does not, then append the count-say pair to the string builder.
+
+**Code:**
+
+    public String countAndSay(int n) {
+       StringBuilder curr=new StringBuilder("1");
+	    	StringBuilder prev;
+	    	int count;
+	    	char say;
+	        for (int i=1;i<n;i++){
+	        	prev=curr;
+	 	        curr=new StringBuilder();       
+	 	        count=1;
+	 	        say=prev.charAt(0);
+	 	        
+	 	        for (int j=1,len=prev.length();j<len;j++){
+	 	        	if (prev.charAt(j)!=say){
+	 	        		curr.append(count).append(say);
+	 	        		count=1;
+	 	        		say=prev.charAt(j);
+	 	        	}
+	 	        	else count++;
+	 	        }
+	 	        curr.append(count).append(say);
+	        }	       	        
+	        return curr.toString();
     }
