@@ -1552,3 +1552,395 @@ Do not rely on any library method such as eval or serialize methods. You should 
 
     return list;
   }
+
+**168. Excel Sheet Column Title**
+
+Given a positive integer, return its corresponding column title as appear in an Excel sheet.
+
+For example:
+
+    1 -> A
+    2 -> B
+    3 -> C
+    ...
+    26 -> Z
+    27 -> AA
+    28 -> AB 
+    ...
+
+Example 1:
+
+Input: 28
+
+Output: "AB"
+
+Example 2:
+
+Input: 701
+Output: "ZY"
+
+Example 3:
+
+Input: 676 - multiple of 26
+Output: "YZ"
+
+**Approach：**
+
+1- while the number n is > 26, we get the remainder and append it to the string. Then divide the number by 26. But, if the remainder = 0, which means the number is a multiple of 26, then we append Z to it by borrowing 1 from the new n
+
+2- the remainder we get each time, is the number on the current digit, so we append it to the head of the string. 
+
+3- we check the new n we get after division each time before entering the loop, if it's <=26, then the loop breaks, and we append it to the string as the most significant number.
+
+**Code:**
+
+    public String convertToTitle(int n) {
+        
+        String[] map = {"A", "B", "C", "D", "E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"};
+    
+        String s = "";
+    
+        while (n > 26) {
+            
+            int remainder = n % 26;
+            
+            if (remainder > 0) {
+                
+                s = map[remainder - 1] + s;
+                
+                n = n / 26;
+            }
+            
+            else if (remainder == 0) { // n is a multiple of 26
+                
+                s = "Z" + s;
+                n = n / 26 - 1;
+            }
+        }
+    
+        s = map[n-1] + s;
+    
+        return s;
+    }
+
+**171. Excel Sheet Column Number**
+
+Given a column title as appear in an Excel sheet, return its corresponding column number.
+
+For example:
+
+    A -> 1
+    B -> 2
+    C -> 3
+    ...
+    Z -> 26
+    AA -> 27
+    AB -> 28 
+    ...
+
+
+
+**Code:**
+    public int titleToNumber(String s) {
+        
+        int len = s.length();
+        int res = 0;
+        
+        for (int i = 0;  i < len; i++){
+            
+            char c = s.charAt(i);
+            int number = c - 'A' + 1;
+            res += number * Math.pow(26, len-1-i);
+        }
+        
+        return res;
+    }
+
+**13. Roman to Integer**
+
+Roman numerals are represented by seven different symbols: I, V, X, L, C, D and M.
+
+Symbol       Value
+I             1
+V             5
+X             10
+L             50
+C             100
+D             500
+M             1000
+
+For example, two is written as II in Roman numeral, just two one's added together. Twelve is written as, XII, which is simply X + II. The number twenty seven is written as XXVII, which is XX + V + II.
+
+Roman numerals are usually written largest to smallest from left to right. However, the numeral for four is not IIII. Instead, the number four is written as IV. Because the one is before the five we subtract it making four. The same principle applies to the number nine, which is written as IX. There are six instances where subtraction is used:
+
+I can be placed before V (5) and X (10) to make 4 and 9. 
+
+X can be placed before L (50) and C (100) to make 40 and 90. 
+
+C can be placed before D (500) and M (1000) to make 400 and 900.
+
+Given a roman numeral, convert it to an integer. Input is guaranteed to be within the range from 1 to 3999.
+
+**Approach**
+
+1- Traverse the string from the end, if the previous number < current number, then we deduct the previous number from sum (initiated to the value of the last number), otherwise we add it to sum
+
+2- creating a me method getValue() is way faster than using a Hashmap.
+
+**Code:**
+
+class Solution {
+    public int romanToInt(String s) {
+        // HashMap<Character, Integer> map = new HashMap<Character, Integer>();
+
+        s = s.toUpperCase();
+        
+        // map.put('I', 1);
+        // map.put('V', 5);
+        // map.put('X', 10);
+        // map.put('L', 50);
+        // map.put('C', 100);
+        // map.put('D', 500);
+        // map.put('M', 1000);
+        
+        // add the value of the last digit
+        int result = getValue(s.charAt(s.length() - 1));
+        
+        // traverse the string from the end
+        for (int i = (s.length()-1); i > 0 ; i--) {
+            
+            if (getValue(s.charAt(i)) > getValue(s.charAt(i-1))) {
+                result -= getValue(s.charAt(i-1));
+            }
+            else {
+                result += getValue(s.charAt(i-1));
+            }
+            
+        }
+        
+        return result;
+        
+    }
+    
+    public int getValue(char ch){
+        if(ch=='I')
+            return 1;
+        if(ch=='V')
+            return 5;
+        if(ch=='X')
+            return 10;
+        if(ch=='L')
+            return 50;
+        if(ch=='C')
+            return 100;
+        if(ch=='D')
+            return 500;
+        if(ch=='M')
+            return 1000;
+        return 0;
+    }
+}
+
+**12. Integer to Roman**
+
+Given an integer, convert it to a roman numeral. Input is guaranteed to be within the range from 1 to 3999.
+
+**Approach:**
+
+1- divide the number by 1000, then 500, then 100,..., then 1, to get the count of each roman numeral. and reset the number to the remainder of each division.
+
+2- however, we deal with numbers 4, 9, 40, 90, 400, and 900 differently by simply deducting these values from the number.
+
+
+Example 3:
+
+Input: 9
+Output: "IX"
+
+Example 4:
+
+Input: 58
+Output: "LVIII"
+Explanation: L = 50, V = 5, III = 3.
+
+Example 5:
+
+Input: 1994
+Output: "MCMXCIV"
+Explanation: M = 1000, CM = 900, XC = 90 and IV = 4.
+
+**Code:**
+
+class Solution {
+    public String intToRoman(int num) {
+        
+        int[] numbers = {1000, 500, 100, 50, 10, 5, 1};
+        
+        String s = "";
+        
+        for (int i = 0; i < numbers.length; i++) {
+            
+            if (num == 4)  {
+                
+                s += "IV";
+                num = 0;
+            }
+            else if (num == 9) {
+                
+                s += "IX";
+                num = 0;
+            } 
+            else if (num >= 40 && num < 50)  {
+                
+                s += "XL";
+                num -= 40;
+            }
+            else if (num >= 90 && num < 100) {
+                s += "XC";
+                num -= 90;
+            } 
+            else if (num >= 400 && num < 500) {
+                s += "CD";
+                num -= 400;
+            } 
+            else if (num >= 900 && num < 1000) {
+                s += "CM";
+                num -= 900;
+            } 
+            
+            else {
+                int count = num / numbers[i];
+                String roman = getRoman(numbers[i]);
+            
+                for (int j = 0; j < count; j++) {
+                
+                    s += roman;
+                }
+            
+                num = num % numbers[i];
+                
+            }
+            
+            
+            if (num == 0) break;
+            
+        }
+        
+        return s;
+        
+    }
+    
+    public String getRoman(int i) {
+        
+        if (i == 1) return "I";
+        if (i == 5) return "V";
+        if (i == 10) return "X";
+        if (i == 50) return "L";
+        if (i == 100) return "C";
+        if (i == 500) return "D";
+        if (i == 1000) return "M";
+        
+        return null;
+        
+    }
+
+}
+
+**246. Strobogrammatic number**
+
+A strobogrammatic number is a number that looks the same when rotated 180 degrees (looked at upside down).
+
+Write a function to determine if a number is strobogrammatic. The number is represented as a string.
+
+For example, the numbers "69", "88", and "818" are all strobogrammatic.
+
+**Code：**
+
+  public static boolean isStrobogrammatic(String num) {
+
+    HashMap<Character, Character> map = new HashMap<>();
+    map.put('0', '0');
+    map.put('1', '1');
+    map.put('6', '9');
+    map.put('9', '6');
+    map.put('8', '8');
+
+    int i = 0;
+    int j = num.length()-1;
+
+    while (i <= j && i < num.length() && j >=0) {
+
+      char c = num.charAt(i);
+      if ( c == '0' || c == '1' || c =='8' || c == '6' || c == '9') {
+
+        if (!map.get(c).equals(num.charAt(j)))  return false;
+
+        else i++; j--;
+      }
+      else return false;
+
+    }
+
+    return true;
+  }
+
+
+**247. Strobogrammatic Number II**
+
+A strobogrammatic number is a number that looks the same when rotated 180 degrees (looked at upside down).
+Find all strobogrammatic numbers that are of length = n. 
+
+For example, Given n = 2, return ["11","69","88","96"].
+
+
+**Approach:**
+
+1- We first check if n is odd or even. If it is even, we start with an empty string "". If it is odd, we start with string "1", "0", and "8".
+
+2- Use a loop to decrease n by 2 each time and add a pair of numbers to all the elements in the result list.
+
+3- If the leftover numbers we can add are more than 3, we can add "0" to the left and right. (0 can not be the head of a number.
+
+**Code**
+
+  public static List<String> findStrobogrammatic(int n) {
+
+    List<String> res = new ArrayList<>();
+
+    if (n % 2 == 0) {
+
+      res.add("");
+    }
+    else {
+
+      res.add("1");
+      res.add("8");
+      res.add("0");
+    } // the number of the rest must be even number
+
+    while (n >= 2) {
+
+      List<String> temp =  res;
+      res = new ArrayList<>();
+
+      for (String s : temp){
+
+        if (n > 3) { // 0 cannot be at the head of a number.
+
+          res.add(0 + s + 0);
+        }
+
+        res.add(1 + s + 1);
+        res.add(9 + s + 6);
+        res.add(8 + s + 8);
+        res.add(6 + s + 9);
+
+        n -= 2;
+      }
+    }
+
+    return res;
+
+  }
+
+
