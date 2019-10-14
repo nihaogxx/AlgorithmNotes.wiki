@@ -21,52 +21,28 @@ So read() function is reading at most n characters from a file ( we don’t know
 
 **Code**
 
-public class Solution extends Reader4 {
     /**
      * @param buf Destination buffer
      * @param n   Maximum number of characters to read
      * @return    The number of characters read
      */
     public int read(char[] buf, int n) {
-        int offset = 0;
-        char[] buf4 = new char[4]; // parameter for read4() function
-        while(true) { // read until hit the end of the file 
-            int count = read4(buf4);
-            if (count == 0) { // hit the end of the file
-                break;
-            }
-            for (int i = 0; i < count && offset < n; i ++) { read characters in buf4 and write it in buf
-                buf[offset] = buf4[i];
-                offset ++;
-            }
+      int offset = 0;
+      char[] buf4 = new char[4]; // parameter for read4() function
+      while(true) { // read until hit the end of the file 
+        
+        int count = read4(buf4);
+        
+        if (count == 0) { // hit the end of the file
+          break;
         }
-        return offset;
+        for (int i = 0; i < count && offset < n; i ++) { //read characters in buf4 and write it in buf
+          
+          buf[offset] = buf4[i];
+          offset ++;
+        }
+      }
+      return offset;
     }
-}
 
 
-/* The read4 API is defined in the parent class Reader4.
-      int read4(char[] buf); */
- 
-public class Solution extends Reader4 {
-    /**
-     * @param buf Destination buffer
-     * @param n   Maximum number of characters to read
-     * @return    The number of characters read
-     */
-    public int read(char[] buf, int n) {
-        int offset = 0;
-        char[] buf4 = new char[4];
-        while(true) {
-            int count = read4(buf4);
-            if (count == 0) {
-                break;
-            }
-            for (int i = 0; i < count && offset < n; i ++) {
-                buf[offset] = buf4[i];
-                offset ++;
-            }
-        }
-        return offset;
-    }
-}
