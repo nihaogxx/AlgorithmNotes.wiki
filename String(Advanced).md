@@ -666,7 +666,7 @@ Output:
     for (int i = l; i < s.length(); i++) {
 
       if (isPalin(s, l, i)) {
-        aux.add(s.substring(l, i + 1));
+        aux.add(s.substring(l, i + 1)); // the list is edited
         helper(s, i + 1, aux, result);
         aux.remove(aux.size() - 1); //after adding the aux list, remove all the elements in it one by one 
 
@@ -683,3 +683,225 @@ Output:
     }
     return r <= l;
   }
+
+**20. Valid Parentheses**
+
+Given a string containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.
+
+An input string is valid if:
+
+Open brackets must be closed by the same type of brackets.
+Open brackets must be closed in the correct order.
+Note that an empty string is also considered valid.
+
+Example 1:
+
+Input: "()"
+Output: true
+Example 2:
+
+Input: "()[]{}"
+Output: true
+
+
+**Code:**
+
+public boolean isValid(String s) {
+       Stack<Character> stack = new Stack<>();
+    for (int i = 0; i < s.length(); i++) {
+        switch (s.charAt(i)) {
+            case '(':
+                stack.push('(');
+                break;
+            case '{':
+                stack.push('{');
+                break;
+            case '[':
+                stack.push('[');
+                break;
+            case ')':
+                if (stack.size() == 0 || stack.pop() != '(')
+                    return false;
+                break;
+            case '}':
+                if (stack.size() == 0 || stack.pop() != '{')
+                    return false;
+                break;
+            case ']':
+                if (stack.size() == 0 || stack.pop() != '[')
+                    return false;
+                break;
+        }
+    }
+    return stack.isEmpty();
+    }
+}
+
+**22. Generate Parentheses**
+
+Given n pairs of parentheses, write a function to generate all combinations of well-formed parentheses.
+
+For example, given n = 3, a solution set is:
+
+[
+
+  "((()))",
+
+  "(()())",
+
+  "(())()",
+
+  "()(())",
+
+  "()()()"
+
+]
+
+
+**Approach:** Time (no need to know) Space O(n)
+
+1- keeping track of the number of opening and closing brackets we have placed so far.
+
+2- We can start an opening bracket if we still have one (of n) left to place. And we can start a closing bracket if it would not exceed the number of opening brackets.
+
+**Code:**
+
+public List<String> generateParenthesis(int n) {
+        
+        List<String> ans = new ArrayList();
+        backtrack(ans, "", 0, 0, n);
+        return ans;
+    }
+    
+    public void backtrack(List<String> ans, String cur, int open, int close, int max){
+        if (cur.length() == max * 2) { //after return, the value of cur becomes its previous value at the the previous call. for example, the value at the final call is "((()))", at the previous call it's "((())", there is no need to update its value back because we didn't edit the variable cur, but only pass a parameter based on its value (cur + "("). While in Problem 131, we edited the list aux, so after we return, we need to update its value back.
+            ans.add(cur);
+            return;
+        }
+
+        if (open < max)
+            backtrack(ans, cur+"(", open+1, close, max);
+        if (close < open)
+            backtrack(ans, cur+")", open, close+1, max);
+    }
+
+32. Longest Valid Parentheses
+
+Given a string containing just the characters '(' and ')', find the length of the longest valid (well-formed) parentheses substring.
+
+Example 1:
+
+Input: "(()"
+Output: 2
+Explanation: The longest valid parentheses substring is "()"
+
+**Approach**
+
+This problem can be solved by using Dynamic Programming. We make use of a dp array where ith element of dp represents the length of the longest valid substring ending at ith index. We initialize the complete dp array with 0's. Now, it's obvious that the valid substrings must end with ‘)’. This further leads to the conclusion that the substrings ending with ‘(’ will always contain '0' at their corresponding dp indices. Thus, we update the dp array only when ‘)’ is encountered.
+
+**Code:**
+
+public int longestValidParentheses(String s) {
+        
+        int max = 0;
+        int dp[] = new int[s.length()];
+        
+        for (int i = 1; i < s.length(); i++) {
+            
+            if (s.charAt(i) == ')') {
+                //s[i]=‘)’ and s[i - 1] = ‘(’, i.e. string looks like ``.......()"
+                //dp[i]=dp[i-2]+2  (dp[i-1] must be 0)
+                
+                if (s.charAt(i - 1) == '(') {
+                    // check if i-2 < 0
+                    dp[i] = (i >= 2 ? dp[i - 2] : 0) + 2;
+                    
+                } else if (i - dp[i - 1] > 0 && s.charAt(i - dp[i - 1] - 1) == '(') {
+                // s[i]=‘)’ and s[i - 1] = ‘)’, i.e. string looks like ``.......))" 
+
+                //if s[i - dp[i - 1] - 1] = ‘(’： if the 2nd last ‘)’ was a part of a valid substring (Sub)，
+                
+                // for the last ‘)’ to be a part of a larger substring(Sub'), there must be a corresponding starting '(' which lies before the valid substring(Sub) of which the 2nd last ‘)’ is a part: (s.charAt(i - dp[i - 1] - 1) == '(')
+
+                //dp[i]= dp[i−1]+2+dp[i−dp[i−1]−2]: length of Sub + 2 + length of the valid substring ending at the index before Sub'.
+                    
+                    dp[i] = dp[i - 1] + ((i - dp[i - 1]) >= 2 ? dp[i - dp[i - 1] - 2] : 0) + 2;
+                }
+                max = Math.max(max, dp[i]);
+            }
+        }
+        return max;
+    }
+
+
+**392. Is Subsequence**
+
+Given a string s and a string t, check if s is subsequence of t.
+
+You may assume that there is only lower case English letters in both s and t. t is potentially a very long (length ~= 500,000) string, and s is a short string (<=100).
+
+A subsequence of a string is a new string which is formed from the original string by deleting some (can be none) of the characters without disturbing the relative positions of the remaining characters. (ie, "ace" is a subsequence of "abcde" while "aec" is not).
+
+Follow up:
+
+If there are lots of incoming S, say S1, S2, ... , Sk where k >= 1B, and you want to check one by one to see if T has its subsequence. In this scenario, how would you change your code?
+
+**Code:**
+
+public boolean isSubsequence(String s, String t) {
+        
+        for (int i  = 0; i < s.length(); i++){
+            
+            int index = t.indexOf(s.charAt(i));
+            
+            if (index < 0 ) return false;
+            
+            t = t.substring(index+1);
+        }
+        
+        return true;
+    }
+
+**Follow up** 说如果有大量的字符串s，问我们如何进行优化。那么既然字符串t始终保持不变，我们就可以在t上做一些文章。子序列虽然不需要是连着的子串，但是字符之间的顺序是需要的，那么我们可以建立字符串t中的每个字符跟其位置直接的映射，由于t中可能会出现重复字符，所以把相同的字符出现的所有位置按顺序加到一个数组中，所以就是用 HashMap 来建立每个字符和其位置数组之间的映射。然后遍历字符串s中的每个字符，对于每个遍历到的字符c，我们到 HashMap 中的对应的字符数组中去搜索，由于位置数组是有序的，我们使用二分搜索来加快搜索速度，这里需要注意的是，由于子序列是有顺序要求的，所以需要一个变量 pre 来记录当前匹配到t字符串中的位置，对于当前s串中的字符c，即便在t串中存在，但是若其在位置 pre 之前，也是不能匹配的。所以我们可以使用 uppper_bound() 来二分查找第一个大于 pre 的位置，若不存在，直接返回 false，否则将 pre 更新为二分查找的结果并继续循环即可：
+
+
+    public boolean isSubsequence(String s, String t) {
+        
+        HashMap<Character, List<Integer>> map = new HashMap<>();
+        
+        for (int i = 0; i < t.length(); i++) {
+            
+            if (!map.containsKey(t.charAt(i))) {
+                
+                map.put(t.charAt(i), new ArrayList());
+            }
+            
+            List<Integer> list = map.get(t.charAt(i));
+            list.add(i);
+            map.put(t.charAt(i), list);
+        }
+    
+        int latest = -1;
+        
+        for (int i  = 0; i < s.length(); i++){
+            
+            List<Integer> list = map.get(s.charAt(i));
+            
+            if (list == null) return false; // does not contain such character
+            
+            for (int j = 0; j < list.size(); j++) { // better use binary search cuz it's ordered
+                
+                if (list.get(j) > latest) {
+                    
+                    latest = list.get(j);
+                    break;
+                }
+                
+                 if (j == list.size() -1) return false;
+            }
+            
+            
+        }
+        
+        return true;
+    }
