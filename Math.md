@@ -179,3 +179,336 @@ Explanation: The first version number does not have a third level revision numbe
 
     }
   }
+
+
+66. Plus One
+
+Given a non-empty array of digits representing a non-negative integer, plus one to the integer.
+
+The digits are stored such that the most significant digit is at the head of the list, and each element in the array contain a single digit.
+
+You may assume the integer does not contain any leading zero, except the number 0 itself.
+
+Example 1:
+
+Input: [1,2,3]
+Output: [1,2,4]
+Explanation: The array represents the integer 123.
+
+
+**8. String to Integer (atoi)**
+
+Implement atoi which converts a string to an integer.
+
+The function first discards as many whitespace characters as necessary until the first non-whitespace character is found. Then, starting from this character, takes an optional initial plus or minus sign followed by as many numerical digits as possible, and interprets them as a numerical value.
+
+The string can contain additional characters after those that form the integral number, which are ignored and have no effect on the behavior of this function.
+
+If the first sequence of non-whitespace characters in str is not a valid integral number, or if no such sequence exists because either str is empty or it contains only whitespace characters, no conversion is performed.
+
+If no valid conversion could be performed, a zero value is returned.
+
+Note:
+
+Only the space character ' ' is considered as whitespace character.
+
+Assume we are dealing with an environment which could only store integers within the 32-bit signed integer range: [−231,  231 − 1]. If the numerical value is out of the range of representable values, INT_MAX (231 − 1) or INT_MIN (−231) is returned.
+Example 1:
+
+Input: "42"
+Output: 42
+
+Example 2:
+
+Input: "   -42"
+Output: -42
+Explanation: The first non-whitespace character is '-', which is the minus sign.
+             Then take as many numerical digits as possible, which gets 42.
+Example 3:
+
+Input: "4193 with words"
+Output: 4193
+Explanation: Conversion stops at digit '3' as the next character is not a numerical digit.
+
+Example 4:
+
+Input: "words and 987"
+Output: 0
+Explanation: The first non-whitespace character is 'w', which is not a numerical 
+             digit or a +/- sign. Therefore no valid conversion could be performed.
+
+Example 5:
+
+Input: "-91283472332"
+Output: -2147483648
+Explanation: The number "-91283472332" is out of the range of a 32-bit signed integer.
+             Therefore INT_MIN (−231) is returned.
+
+
+**Approach:**
+
+- The instruction is super unclear. 
+
+- a valid number would be a '+' or '-' at the head of a trimmed string with digits immediately following it, or a digit at the head. e.g. "+12..", "-12..", "12..", "   -12..", "    +12.." "   12..) 
+
+**Code:**
+
+    public int[] plusOne(int[] digits) {
+        
+    for (int i = digits.length - 1; i >= 0; i--) {
+
+      if (digits[i] != 9) {
+
+        digits[i]++;
+        return digits;
+
+      } else {
+
+        digits[i] = 0;
+
+        if (i == 0) {
+          int[] result = new int[digits.length+1];
+
+          result[0] = 1;
+
+          for (int j = 1; j < result.length-1; j++) {
+
+            result[j] = 0;
+          }
+
+          return result;
+
+
+        }
+
+      }
+      
+    }
+
+    return digits;
+    }
+
+
+**Code:**
+
+  public static int myAtoi(String str) {
+
+    int res = 0;
+    str = str.trim();
+    if (str.isEmpty()) return res;
+
+    int i = 0;
+    boolean isNegative = false;
+
+    if (!(str.charAt(0) == '+' || str.charAt(0) == '-' || Character.isDigit(str.charAt(0)))){
+
+      return res;
+    }
+    else if (str.charAt(0) == '-') {
+
+      isNegative = true;
+      i++;
+    }
+
+    else if (str.charAt(0) == '+'){
+
+      i++;
+    }
+
+    for (; i < str.length(); i++){
+
+      //if ((str.charAt(i) == '+' && str.charAt(i-1) == '-') || (str.charAt(i) == '-' && str.charAt(i-1) == '+')) return res;
+
+      if(Character.isDigit(str.charAt(i))) {
+
+        int j  = i;
+
+        while (j < str.length() && Character.isDigit(str.charAt(j))) {
+
+          int digit = str.charAt(j) - '0';
+
+          if (!isNegative){
+
+            if (res > (Integer.MAX_VALUE - digit)/10) {
+
+              return Integer.MAX_VALUE;
+            }
+
+          }
+          else {
+
+            // overflow: Integer.MAX_VALUE + 1; res * 10 + digit. cannot simply put (long) ahead to handle overflow
+
+            if (res > ((Integer.MAX_VALUE - digit)/10)){
+
+              // when res * 10 + digit = Integer.MAX_VALUE + 1, then -(res * 10 + digit) = Integer.MIN_VALUE
+              // otherwise -(res * 10 + digit) overflow, also return Integer.MIN_VALUE
+              return Integer.MIN_VALUE;
+            }
+
+          }
+
+          res = res * 10 + digit;
+
+          j++;
+
+        }
+
+        break;
+      }
+
+      else break; // if the char next to '-'/'+' or at the head is not numerical digits, returns 0: "+-2", "-   2", "word 2)
+
+    }
+
+    if (isNegative) {
+
+      res = 0 -res;
+
+    }
+
+    return res;
+  }
+
+**258. Add Digits**
+
+Given a non-negative integer num, repeatedly add all its digits until the result has only one digit.
+
+Example:
+
+Input: 38
+Output: 2 
+Explanation: The process is like: 3 + 8 = 11, 1 + 1 = 2. 
+             Since 2 has only one digit, return it.
+Follow up:
+Could you do it without any loop/recursion in O(1) runtime?
+
+
+**Code:**
+
+    public int addDigits(int num) {
+        
+        while (num > 9) { // while has more than one digits
+            
+            int cur = 0; // set/reset current digit sum to 0
+            
+            while (num > 0) { // getting every digit and adding them up
+                
+                int digit = num % 10;
+                cur += digit;
+                num = num/10;
+            }
+            
+            num = cur; // set num to current digit sum
+        }
+        
+        return num;
+        
+    }
+
+**67. Add Binary**
+
+Given two binary strings, return their sum (also a binary string).
+
+The input strings are both non-empty and contains only characters 1 or 0.
+
+Example 1:
+
+Input: a = "11", b = "1"
+Output: "100"
+
+Example 2:
+
+Input: a = "1010", b = "1011"
+Output: "10101"
+
+e.g. "1111", "1111"; "00", "0"
+
+**Code:**
+
+    public String addBinary(String a, String b) {
+        
+        int i = a.length()-1;
+        int j = b.length()-1;
+        int add = 0;
+        String res = "";
+        
+        while (i >=0 && j >= 0) {
+            
+            int x = a.charAt(i) - '0'; // (int)a.charAt(i) = 48
+            int y = b.charAt(j) - '0'; 
+            int sum = x + y + add;
+            
+            if (sum == 2) { 
+                
+                add = 1;
+                res = "0" + res;
+            }
+            
+            else if (sum == 3) {
+                
+                add = 1;
+                res = "1" + res;
+            }
+            else {
+                
+                res = sum + res;
+                add = 0;
+            }
+            
+            i--;
+            j--;
+        }
+        
+        while (i >= 0) {
+            
+            int x = a.charAt(i) - '0';
+            int sum = x + add;
+            
+            if (sum > 1) {
+                
+                add = 1;
+                res = "0" + res;
+            }
+            else {
+                
+                res = sum + res;
+                add = 0;
+            }
+            
+            i--;
+            
+        }
+        
+        while (j >= 0) {
+            
+            int x = b.charAt(j) - '0';
+            int sum = x + add;
+            
+            if (sum > 1) {
+                
+                add = 1;
+                res = "0" + res;
+            }
+            else {
+                
+                res = sum + res;
+                add = 0;
+            }
+            j--;
+        }
+        
+        if (add == 1) {
+            
+            res = "1" + res;
+        }
+        
+        while (res.charAt(0) == '0' && res.length() > 1) { // "000" -> "0"
+            
+            res = res.substring(1);
+        }
+        
+        return res;
+        
+    }
+
