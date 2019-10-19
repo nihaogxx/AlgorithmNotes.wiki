@@ -196,6 +196,43 @@ Output: [1,2,4]
 Explanation: The array represents the integer 123.
 
 
+**Code:**
+
+    public int[] plusOne(int[] digits) {
+        
+    for (int i = digits.length - 1; i >= 0; i--) {
+
+      if (digits[i] != 9) { return when current digit is < 9
+
+        digits[i]++;
+        return digits;
+
+      } else {
+
+        digits[i] = 0;
+
+        if (i == 0) {
+          int[] result = new int[digits.length+1];
+
+          result[0] = 1;
+
+          for (int j = 1; j < result.length-1; j++) {
+
+            result[j] = 0;
+          }
+
+          return result;
+
+
+        }
+
+      }
+      
+    }
+
+    return digits;
+    }
+
 **8. String to Integer (atoi)**
 
 Implement atoi which converts a string to an integer.
@@ -250,43 +287,6 @@ Explanation: The number "-91283472332" is out of the range of a 32-bit signed in
 - The instruction is super unclear. 
 
 - a valid number would be a '+' or '-' at the head of a trimmed string with digits immediately following it, or a digit at the head. e.g. "+12..", "-12..", "12..", "   -12..", "    +12.." "   12..) 
-
-**Code:**
-
-    public int[] plusOne(int[] digits) {
-        
-    for (int i = digits.length - 1; i >= 0; i--) {
-
-      if (digits[i] != 9) {
-
-        digits[i]++;
-        return digits;
-
-      } else {
-
-        digits[i] = 0;
-
-        if (i == 0) {
-          int[] result = new int[digits.length+1];
-
-          result[0] = 1;
-
-          for (int j = 1; j < result.length-1; j++) {
-
-            result[j] = 0;
-          }
-
-          return result;
-
-
-        }
-
-      }
-      
-    }
-
-    return digits;
-    }
 
 
 **Code:**
