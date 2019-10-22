@@ -561,3 +561,286 @@ You must not use any built-in BigInteger library or convert the inputs to intege
         return sb.toString();
         
     }
+
+**29. Divide Two Integers**
+
+Given two integers dividend and divisor, divide two integers without using multiplication, division and mod operator.
+
+Return the quotient after dividing dividend by divisor.
+
+The integer division should truncate toward zero.
+
+Example 1:
+
+Input: dividend = 10, divisor = 3
+Output: 3
+
+Example 2:
+
+Input: dividend = 7, divisor = -3
+Output: -2
+
+Note:
+
+Both dividend and divisor will be 32-bit signed integers.
+
+
+The divisor will never be 0.
+
+Assume we are dealing with an environment which could only store integers within the 32-bit signed integer range: [−231,  231 − 1]. For the purpose of this problem, assume that your function returns 231 − 1 when the division result overflows.
+
+
+Approach: Bit-Manipulation
+
+1- shift the divisor by 1 repeatedly till it's smaller than dividend.
+
+2- record the multiple, which is 1 << shift-1
+
+3- set the dividend to dividend - multiple * divisor, and repeat the the above code till d < v
+
+**Code:**
+
+    public int divide(int dividend, int divisor) {
+        if (divisor == dividend) return 1;
+        if (dividend == 0) return 0;
+        if (divisor == 1) return dividend; 
+        if (divisor == -1 && dividend == Integer.MIN_VALUE) return Integer.MAX_VALUE; //overflow
+        
+        int sign = 1;
+        if (dividend < 0) {
+            sign = -sign;
+        }
+        if (divisor < 0) {
+            sign = -sign;
+        }
+         
+        
+        int d = Math.abs(dividend);
+        int v = Math.abs(divisor);
+        int res = 0;
+        
+        while (d >= v) {
+            
+            int shift = 0;
+            while (d >= v << shift) {
+                
+                shift++;
+            }
+            
+            res += 1 << (shift -1);
+            d -= v << (shift-1);
+            
+        }
+        
+        
+        return sign * res;
+        
+    }
+
+**69. Sqrt(x)**
+
+Implement int sqrt(int x).
+
+Compute and return the square root of x, where x is guaranteed to be a non-negative integer.
+
+Since the return type is an integer, the decimal digits are truncated and only the integer part of the result is returned.
+
+Example 1:
+
+Input: 4
+Output: 2
+
+Example 2:
+
+Input: 8
+Output: 2
+Explanation: The square root of 8 is 2.82842..., and since 
+             the decimal part is truncated, 2 is returned.
+
+**Approach1:** Binary Search
+
+1- For x≥2 the square root is always <= x/2 and larger than 0 : 0 < a < x/2.
+
+**Code1：**
+
+  public int mySqrt(int x) {
+    if (x < 2) return x;
+
+    long num;
+    int pivot, left = 1, right = x / 2;
+    while (left <= right) {
+      pivot = left + (right - left) / 2;
+      num = (long)pivot * pivot;
+      if (num > x) right = pivot - 1;
+      else if (num < x) left = pivot + 1;
+      else return pivot;
+    }
+
+    return right;
+
+
+**Approach/Code2:** Slower
+
+    public int mySqrt(int x) {
+        if (x < 2) return x;
+        
+        long half = x/2;  // if half is a big int, the sq of half could overflow 
+        
+        while (half * half > x) {
+            half = half/2;
+        }
+        
+        while (half * half <= x) {
+            half++;
+        }
+        
+        return (int)half-1;
+    }
+
+
+
+**Approach1:** Straightforward - Time Limit Exceeded
+
+**Code：**
+    public double myPow(double x, int n) {
+        
+        long N = n;
+        if (N < 0) {
+            x = 1 / x;
+            N = -N;
+        }
+        double ans = 1;
+        for (long i = 0; i < N; i++)
+            ans = ans * x;
+        return ans;
+        
+    }
+
+**Approach 2**: Fast Power Algorithm Recursive
+
+
+Assuming we have got the result of x ^ n, how can we get x ^ {2 * n}? Obviously we do not need to multiply x for another n times. Using the formula (x ^ n) ^ 2 = x ^ {2 * n}, we can get x ^ {2 * n}at the cost of only one computation. Using this optimization, we can reduce the time complexity of our algorithm.
+
+
+**Code:**
+
+    public double myPow(double x, int n) {
+        
+        long N = n;
+        if (N < 0){
+            
+            x = 1/x;
+            N = -N;
+        }
+        
+        return fastPow(x, N); // N must be non negative
+         
+    }
+    
+    public double fastPow(double x, long n){ // change type of n to long
+        
+        if (n == 0) {
+            
+            return 1;
+        }
+        
+        if (n == 1) {
+            
+            return x;
+        }
+        
+        double half = fastPow(x, n/2);
+        
+        if (n % 2 == 0) {
+            
+            return half * half;
+        }
+        
+        else return half * half * x;
+    }
+
+**367. Valid Perfect Square**
+
+Given a positive integer num, write a function which returns True if num is a perfect square else False.
+
+Note: Do not use any built-in library function such as sqrt.
+
+Example 1:
+
+Input: 16
+Output: true
+
+Example 2:
+
+Input: 14
+Output: false
+
+**Approach:** Binary Search (similar to 69. Sqrt(x))
+
+**Code:**
+    public boolean isPerfectSquare(int num) {
+        
+        if (num < 2) return true;
+        
+        long left = 1, right = num / 2, x, guessSquared;
+        while (left <= right) {
+            x = left + (right - left) / 2;
+            guessSquared = x * x;
+            if (guessSquared == num) {
+                return true;
+            }
+            if (guessSquared > num) {
+                right = x - 1;
+            } else {
+                left = x + 1;
+            }
+        }
+    
+        return false;
+        
+    }
+}
+
+
+**Approach:**
+
+1- As we all know, when we find a prime number the twice or triple of the number is a non-prime number, so we can use this to solve the problem.
+
+2- First, create a boolean array, and initialize all the element except 0 and 1 as true. And we start our for loop with index2, as we know 2 is the first prime number. 
+
+3- Then, we have j start with 2, and we make index 2 * 2, 2 * 3...as false. After the whole loop, we can get the isPrime array with result. 
+
+4- At last, we write another for loop to count the number of prime numbers.
+
+
+**Code:**
+
+    public int countPrimes(int n) {
+        if(n <= 1){
+            return 0;
+        }
+        boolean[] ps = new boolean[n];
+        ps[0] = false;
+        ps[1] = false;
+        for(int i = 2; i < ps.length; i++){
+            ps[i] = true;
+        }
+        
+        for(int i = 2; i <= (int) Math.sqrt(n); i++){ // e.g. n = 16: when i = 4, i * j = 4 * 4 = n, so will not go into the inner for loop, so does any i > 4
+            if (!ps[i]){// already set to false
+                continue;
+            }
+            for(int j = i; j*i < n; j++){
+                ps[j*i] = false;
+                
+            }
+        }
+        int total = 0;
+        for(int i = 0; i < n ;i ++){
+            if(ps[i]){
+                
+                total++;
+            }
+        }
+        return total;
+    }
