@@ -844,3 +844,250 @@ Output: false
         }
         return total;
     }
+
+**1. Two Sum**
+
+Given an array of integers, return indices of the two numbers such that they add up to a specific target.
+
+You may assume that each input would have exactly one solution, and you may not use the same element twice.
+
+Example:
+
+Given nums = [2, 7, 11, 15], target = 9,
+
+Because nums[0] + nums[1] = 2 + 7 = 9,
+return [0, 1]
+
+**Approach1:** Tow-Pass Hash  O(2n) - O(n)
+
+1- use a hashmap to record each number's index, if duplicates, always update with the latest occurrence
+
+2- Iterate the array, if found the complement number we need in the map, check up its index, if not the same as the current position in the iteration (in case it's the same number, check if there is one more of it), then we found it.
+
+3- no need for another hash map to store each number's counts for duplicates
+
+**Code:**
+
+public int[] twoSum(int[] nums, int target) {
+        
+        int[] res = new int[2];
+      
+        HashMap<Integer, Integer> mapIndex = new HashMap<>();
+        
+        for (int i = 0; i< nums.length; i++) {
+        
+            mapIndex.put(nums[i], i);// for duplicates, always store the latest occurrence
+        }
+        
+        for (int i = 0; i< nums.length; i++){
+            
+            int num = target - nums[i];
+            
+            if (mapIndex.containsKey(num) && mapIndex.get(num) != i) {
+                
+                res[0] = i;
+                res[1] = mapIndex.get(num);
+                return res;
+            }
+       
+        }
+        
+        return res;
+    }
+
+**Approach2:** One-Pass Hash  O(n) - O(n)
+
+It turns out we can do it in one-pass. While we iterate and inserting elements into the table, we also look back to check if current element's complement already exists in the table. If it exists, we have found a solution and return immediately.
+
+**Code:**
+
+public int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> map = new HashMap<>();
+    for (int i = 0; i < nums.length; i++) {
+        int complement = target - nums[i];
+        if (map.containsKey(complement)) {
+            return new int[] { map.get(complement), i }; 
+        }
+        map.put(nums[i], i);
+    }
+    throw new IllegalArgumentException("No two sum solution");
+}
+
+**167. Two Sum II - Input array is sorted**
+
+Given an array of integers that is already sorted in ascending order, find two numbers such that they add up to a specific target number.
+
+The function twoSum should return indices of the two numbers such that they add up to the target, where index1 must be less than index2.
+
+Note:
+
+Your returned answers (both index1 and index2) are **not zero-based.**
+You may assume that each input would have exactly one solution and you may not use the same element twice.
+Example:
+
+Input: numbers = [2,7,11,15], target = 9
+Output: [1,2]
+Explanation: The sum of 2 and 7 is 9. Therefore index1 = 1, index2 = 2.
+
+**Code:**
+
+    public int[] twoSum(int[] numbers, int target) {
+        
+        
+        int l = 0;
+        int r = numbers.length - 1;
+        
+        while (l <= r && l < numbers.length && r >=0) {
+            
+            int sum = numbers[l] + numbers[r];
+            
+            if (sum == target) {
+                
+                return new int[] {l+1, r+1};
+            }
+            
+            else if (sum > target) {
+                
+                r--;
+            }
+            else l++;
+        }
+        
+        throw new IllegalArgumentException("No two sum solution");
+        
+    }
+
+15. 3Sum
+
+Given an array nums of n integers, are there elements a, b, c in nums such that a + b + c = 0? Find all unique triplets in the array which gives the sum of zero.
+
+Note:
+
+The solution set must not contain duplicate triplets.
+
+Example:
+
+Given array nums = [-1, 0, 1, 2, -1, -4],
+
+A solution set is:
+[
+  [-1, 0, 1],
+  [-1, -1, 2]
+]
+
+**Approach:** Iteration + Two Sum  O(n^2)
+
+Code: 
+
+    public List<List<Integer>> threeSum(int[] nums) {
+        
+        Arrays.sort(nums);
+        List<List<Integer>> threeSums = new ArrayList<>();
+        
+        for (int i = 0; i<nums.length-2; i++) {
+            
+            if (i > 0 && nums[i] == nums[i-1]) {
+                continue;
+            }
+            twoSum(nums, i+1, -nums[i], threeSums);
+        }
+        return threeSums;
+    }
+    
+    public void twoSum(int[] arr, int left, int targetSum, List<List<Integer>> threeSums) {
+        int right = arr.length -1;
+        
+        while (left<right) {
+            
+            int targetDiff = targetSum - arr[left];
+            
+            if (targetDiff == arr[right]) { // found the triplet
+                threeSums.add(Arrays.asList(-targetSum, arr[left], arr[right]));
+                left++;
+                right--;
+                while (left < right && arr[left] == arr[left - 1])
+                  left++; // skip same element to avoid duplicate triplets
+                while (left < right && arr[right] == arr[right + 1])
+                  right--; // skip same element to avoid duplicate triplets
+                
+            } else if (targetDiff > arr[right])
+                left++; // we need a pair with a bigger sum
+            else
+                right--; // we need a pair with a smaller sum
+        }    
+    }
+
+
+18. 4Sum
+
+Given an array nums of n integers and an integer target, are there elements a, b, c, and d in nums such that a + b + c + d = target? Find all unique quadruplets in the array which gives the sum of target.
+
+Note:
+
+The solution set must not contain duplicate quadruplets.
+
+Example:
+
+Given array nums = [1, 0, -1, 0, -2, 2], and target = 0.
+
+A solution set is:
+[
+  [-1,  0, 0, 1],
+  [-2, -1, 1, 2],
+  [-2,  0, 0, 2]
+]
+
+**Approach:** double iteration +  2 sum
+
+    public List<List<Integer>> fourSum(int[] nums, int target) {
+        
+        List<List<Integer>> list = new ArrayList<>();
+        if (nums.length < 4 || nums == null) return list;
+        
+        Arrays.sort(nums);
+        
+        for (int i = 0; i < nums.length - 3; i++){ // 4 sum
+            
+            if (i == 0 || nums[i] != nums[i-1]){ // skip duplicates
+                for (int j = i + 1; j < nums.length - 2; j++){ // 3 sum
+                    
+                    if (j == i+1 || nums[j] != nums[j-1] ){// 2 sum
+                        
+                        int l = j + 1;
+                        int r = nums.length - 1;
+                        
+                        while (l < r && l < nums.length && r >= 0){
+                            
+                            int newTarget = target - nums[i] - nums[j];
+                            int sum = nums[l] + nums[r];
+                            if (sum == newTarget) {
+                                
+                                list.add(Arrays.asList(nums[i], nums[j], nums[l], nums[r]));
+                                
+                                while (l < r && nums[l+1] == nums[l]) {
+                                    
+                                    l++;
+                                }
+                                
+                                while (l < r && nums[r-1] == nums[r]) {
+                                    
+                                    r--;
+                                }
+                                l++;
+                                r--;
+                            }
+                            
+                            else if (sum > newTarget) {
+                                
+                                r--;
+                            }
+                            else l++;
+                        }
+                    }
+                }
+                
+            }
+        }
+        
+        return list;
+    }
