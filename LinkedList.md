@@ -393,3 +393,43 @@ METHOD 3 (Use Hashing)
 We traverse the link list from head to end. For every newly encountered element, we check whether it is in the hash table: if yes, we remove it; otherwise we put it in the hash table.
 
 
+**203. Remove Linked List Elements**
+
+Remove all elements from a linked list of integers that have value val.
+
+Example:
+
+Input:  1->2->6->3->4->5->6, val = 6
+Output: 1->2->3->4->5
+
+**Code:**
+
+    public ListNode removeElements(ListNode head, int val) {
+        
+        ListNode cur = head;
+        
+        ListNode prev = null;
+        
+        while (cur != null) {
+            
+            if (cur.val != val) {
+                
+                prev = cur;
+                cur = cur.next;
+            }
+            // found it
+            else if (prev != null) { // cur is not the head
+                
+                prev.next = cur.next;
+                cur = prev.next; // keep moving to the next node cuz there can be duplicate val
+                
+            } else { // cur is the head
+                
+                head = head.next;
+                cur = head;
+            } 
+            
+        }
+        
+        return head;
+    }
