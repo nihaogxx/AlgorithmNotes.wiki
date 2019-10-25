@@ -820,7 +820,7 @@ Could you do it in O(n) time and O(1) space?
             temp = temp.next;
         }
 
-        for (int i = 0; i < count/2; i++) {
+        for (int i = 0; i < count/2; i++) { // slower/faster pointers！
             s.push(head);
             head = head.next;
         }
@@ -852,7 +852,53 @@ Example 2:
 
 Given 1->2->3->4->5, reorder it to 1->5->2->4->3.
 
-**Approach:**
+
+**Approach1：**
+
+ /*
+    1 2 3 4 5 6 7
+    cut two parts:
+    1 2 3 4 and 5 6 7
+    rotate the second part 7 6 5
+    merge them  1 2 3 4 and 7 6 5 -> 1 7 2 6 3 5 4
+     */
+    public void reorderList(ListNode head) {
+        if (head==null || head.next==null)
+            return;
+
+        ListNode faster = head;
+        ListNode slower = head;
+        while(faster!=null && faster.next!=null){
+            faster = faster.next.next;
+            slower = slower.next;
+        }
+
+
+        // rotate 5-6-7 to 7-6-5
+        ListNode p2 = slower;
+        ListNode pre = p2;
+
+        while(pre.next!=null){
+            ListNode n = pre.next;
+            pre.next = n.next;
+            n.next = p2;
+            p2 = n;
+        }
+
+        // merge 1-2-3-4 and 7-6-5
+        ListNode p = head;
+        while(p2!=null){
+            ListNode cur = p2;
+            p2 = p2.next;
+            cur.next = p.next;
+            p.next = cur;
+            p = cur.next;
+        }
+        p.next = null; // cut original remaining from p(head)
+
+    }
+
+**Approach2:**
 
 1- push the second half into a stack
 
