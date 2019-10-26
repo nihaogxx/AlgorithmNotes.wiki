@@ -951,3 +951,462 @@ Given 1->2->3->4->5, reorder it to 1->5->2->4->3.
             prev.next = null;
         }
     }
+
+**142. Linked List Cycle II**
+ 
+linked list, return the node where the cycle begins. If there is no cycle, return null.
+
+To represent a cycle in the given linked list, we use an integer pos which represents the position (0-indexed) in the linked list where tail connects to. If pos is -1, then there is no cycle in the linked list.
+
+Note: Do not modify the linked list.
+
+Example 1:
+
+Input: head = [3,2,0,-4], pos = 1
+Output: tail connects to node index 1
+Explanation: There is a cycle in the linked list, where tail connects to the second node.
+
+**Approach1:** Fast/Slow pointers
+
+**Code:**
+
+    public ListNode detectCycle(ListNode head) {
+        if (head == null || head.next == null) {
+            return null;
+        }
+        
+        ListNode slow = head;
+        ListNode fast = head;
+        boolean loopFound = false;
+        while (fast != null && fast.next != null){
+            slow =  slow.next;
+            fast = fast.next.next;
+            if (fast == slow) {
+                loopFound = true;
+                break;
+            }
+        }
+        if (!loopFound) return null;
+        slow = head;
+        while (slow != fast) {
+            slow = slow.next;
+            fast = fast.next;
+        }
+        return slow;
+    }
+
+**Approach2：** HashSet
+
+
+**148. Sort List**
+
+Sort a linked list in O(n log n) time using constant space complexity.
+
+Example 1:
+
+Input: 4->2->1->3
+Output: 1->2->3->4
+Example 2:
+
+Input: -1->5->3->4->0
+Output: -1->0->3->4->5
+
+**Approach1:** Recursive/Naive O（n^2)
+
+**Code:**
+
+    public ListNode sortList(ListNode head) {
+        if (head == null || head.next == null) return head;
+        
+        ListNode h = head;
+        ListNode n = sortList(head.next);
+        ListNode cur = n;
+        ListNode prev = null;
+        
+        while (cur != null){
+            if (h.val <= cur.val) {
+                if (cur == n){
+                    n = h;
+                }else {
+                    prev.next = h;
+                }
+                h.next = cur;
+                return n;
+            }
+            else {
+                prev = cur;
+                cur = cur.next;
+            }
+        }
+        
+        prev.next = h;
+        h.next = null;
+        return n;
+    }
+
+**Approach 2:** MergeSort  O(nlgn) - O(1) [advantage of linkedList over Array in terms of space complexity]
+
+**Code:**
+
+    public ListNode sortList(ListNode head) {
+        if (head == null || head.next == null) return head;
+        
+        ListNode slow = head;
+        ListNode fast = head;
+        ListNode prev = null;
+        // find the mid point
+        while (fast != null && fast.next != null){
+            prev = slow;
+            slow = slow.next;
+            fast = fast.next.next;
+        } // slow is at the mid point
+        // break into two halves
+        prev.next =  null; 
+        // sort the two halves
+        ListNode a = sortList(head);
+        ListNode b = sortList(slow);
+        return mergeSort(a, b);
+        
+    }
+    
+    public ListNode mergeSort(ListNode a, ListNode b){
+        if (a == null) return b;
+        if (b == null) return a;
+        ListNode head = a;
+        ListNode prev = null;
+        while (a != null && b != null) {
+            
+            if (a.val >= b.val) {
+                ListNode temp = b;
+                b = b.next;
+                if (prev == null) {
+                    head = temp;
+                }
+                else {
+                    prev.next = temp;
+                }
+                temp.next = a;
+                prev = temp;
+            }
+            else {
+                prev = a;
+                a = a.next;
+            }
+        }
+        if (b != null) { // !!!
+            prev.next = b;
+        }
+        
+        return head;
+    }
+
+**25. Reverse Nodes in k-Group**
+
+Given a linked list, reverse the nodes of a linked list k at a time and return its modified list.
+
+k is a positive integer and is less than or equal to the length of the linked list. If the number of nodes is not a multiple of k then left-out nodes in the end should remain as it is.
+
+Example:
+
+Given this linked list: 1->2->3->4->5
+
+For k = 2, you should return: 2->1->4->3->5
+
+For k = 3, you should return: 3->2->1->4->5
+
+Note:
+
+Only constant extra memory is allowed.
+You may not alter the values in the list's nodes, only nodes itself may be changed.
+
+**Code:**
+
+    public ListNode reverseKGroup(ListNode head, int k) {
+        
+        if (head == null || head.next == null) return head; 
+        
+        ListNode cur = head;
+        int i = 0;
+        while (i < k && cur != null){
+            
+            cur = cur.next;
+            i++;
+        }
+        if (i < k && cur == null) return head;
+     
+        cur = head;
+        ListNode prev = reverseKGroup(cur, k);
+        for (int j = 0; j < k; j++) {
+            ListNode temp = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = temp;
+        }
+        return prev;
+        
+    }
+
+61. Rotate List
+
+Given a linked list, rotate the list to the right by k places, where k is non-negative.
+
+Example 1:
+
+Input: 1->2->3->4->5->NULL, k = 2
+Output: 4->5->1->2->3->NULL
+
+Explanation:
+
+rotate 1 steps to the right: 5->1->2->3->4->NULL
+
+rotate 2 steps to the right: 4->5->1->2->3->NULL
+
+Example 2:
+
+Input: 0->1->2->NULL, k = 4
+Output: 2->0->1->NULL
+
+Explanation:
+
+rotate 1 steps to the right: 2->0->1->NULL
+
+rotate 2 steps to the right: 1->2->0->NULL
+
+rotate 3 steps to the right: 0->1->2->NULL
+
+rotate 4 steps to the right: 2->0->1->NULL
+
+**Code:**
+
+    public ListNode rotateRight(ListNode head, int k) {
+        if (head == null || head.next == null) return head;
+        
+        ListNode cur = head;
+        int count = 0;
+        while (cur != null){
+            cur = cur.next;
+            count++;
+        }
+        int steps = k % count;
+        if (steps == 0) return head;
+        ListNode slow = head;
+        ListNode fast = head;
+        ListNode prev = null;
+        count = 1;
+        while (fast != null && fast.next != null){
+            if (count < steps) {
+                fast = fast.next;
+                count++;
+            }
+            else{
+                prev = slow;
+                slow = slow.next;
+                fast = fast.next;
+            }
+            
+        }
+        fast.next = head; // close the ring
+        prev.next = null;// break the ring, prev is the new tail
+        head = slow; 
+        
+        return head;
+    }
+
+**86. Partition List**
+
+Given a linked list and a value x, partition it such that all nodes less than x come before nodes greater than or equal to x.
+
+You should preserve the original relative order of the nodes in each of the two partitions.
+
+Example:
+
+Input: head = 1->4->3->2->5->2, x = 3
+Output: 1->2->2->4->3->5
+
+**Approach1:**
+
+- traverse the list and put all the numbers >= x to the end of the list.
+
+**Code:**
+
+    public ListNode partition(ListNode head, int x) {
+        
+        if(head == null || head.next == null) return head;
+        
+        ListNode cur =  head;
+        ListNode prev = null;
+        ListNode tail = null;
+        ListNode end = null;
+        
+        while (cur.next != null){
+            cur = cur.next;
+        }
+        end = cur;
+        tail = cur;
+        cur = head;
+
+        while (cur != end) {
+            ListNode temp = cur;
+            if (cur.val >= x){
+                
+                if (prev == null) {
+                    head = head.next;
+                    cur = head;
+                }
+                else {
+                    prev.next = cur.next;
+                    cur = prev.next;
+                }
+                
+                tail.next = temp;
+                temp.next = null;
+                tail = temp;
+
+            }
+            
+            else {
+                prev = cur;
+                cur = cur.next;
+            }
+            
+        }
+        // hit the original end
+        if (cur.val >= x && tail != end) { // only the last number >= x -> when tail = end, dont move end next to the tail, or else cut the tail off
+            if (prev != null) {
+                prev.next = cur.next;
+            }
+            else {// all numbers >= x: head = end
+                head = head.next;
+            }
+            tail.next = cur;
+            cur.next = null;
+        }
+        
+        return head;
+        
+    }
+
+**Approach 2:** Dummy nodes, two lists
+
+**Code：**
+
+    public ListNode partition(ListNode head, int x) {
+
+        // before and after are the two pointers used to create the two list
+        // before_head and after_head are used to save the heads of the two lists.
+        // All of these are initialized with the dummy nodes created.
+        ListNode before_head = new ListNode(0);
+        ListNode before = before_head;
+        ListNode after_head = new ListNode(0);
+        ListNode after = after_head;
+
+        while (head != null) {
+
+            // If the original list node is lesser than the given x,
+            // assign it to the before list.
+            if (head.val < x) {
+                before.next = head;
+                before = before.next;
+            } else {
+                // If the original list node is greater or equal to the given x,
+                // assign it to the after list.
+                after.next = head;
+                after = after.next;
+            }
+
+            // move ahead in the original list
+            head = head.next;
+        }
+
+        // Last node of "after" list would also be ending node of the reformed list
+        after.next = null;
+
+        // Once all the nodes are correctly assigned to the two lists,
+        // combine them to form a single list which would be returned.
+        before.next = after_head.next;
+
+        return before_head.next;
+    }
+
+**23. Merge k Sorted Lists**
+
+Merge k sorted linked lists and return it as one sorted list. Analyze and describe its complexity.
+
+Example:
+
+Input:
+[
+  1->4->5,
+  1->3->4,
+  2->6
+]
+Output: 1->1->2->3->4->4->5->6
+
+**Approach:** O(NlogN) - O(1)  where N is the total number of nodes 
+
+Traverse all the linked lists and collect the values of the nodes into an array.
+
+Sort and iterate over this array to get the proper value of nodes.
+
+Create a new sorted linked list and extend it with the new nodes.
+
+**Code:**
+
+    public ListNode mergeKLists(ListNode[] lists) {
+        Stack<Integer> s = new Stack<>();
+        
+        for (int i = 0; i < lists.length; i++) {
+            ListNode cur = lists[i];
+            while (cur != null){
+                int val = cur.val;
+                s.push(val);
+                cur = cur.next;
+            }
+        }
+        int[] arr = new int[s.size()];
+        for (int i = 0; i < arr.length; i++){
+            arr[i] = s.pop();
+        }
+        Arrays.sort(arr);
+        ListNode head = null;
+        ListNode prev = null;
+        for (int i = 0; i < arr.length; i++){
+            ListNode node =  new ListNode(arr[i]);
+            if (head == null) {
+                head = node;
+                prev = head;
+            }
+            else {
+                prev.next = node;
+                prev = prev.next;
+            }
+        }
+        
+        return head;
+    }
+
+**147. Insertion Sort List**
+
+**Approach: New list with a dummy node**
+
+    public ListNode insertionSortList(ListNode head) {
+        
+        if (head == null || head.next == null) {
+            return head;
+        }
+        ListNode p = head;
+        // create a new list with a dummy node 
+        ListNode newHead = new ListNode(Integer.MIN_VALUE);
+        while (p != null) {
+            ListNode q = newHead;
+            while (q.next != null && p.val > q.next.val) {
+                q = q.next;
+            }
+            ListNode next = q.next;
+            q.next = new ListNode(p.val);
+            q.next.next = next;
+            p = p.next;
+        }
+        return newHead.next;
+        
+    }
