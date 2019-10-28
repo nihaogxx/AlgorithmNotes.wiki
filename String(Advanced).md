@@ -916,3 +916,64 @@ public boolean isSubsequence(String s, String t) {
         
         return true;
     }
+
+**113. Path Sum II**
+
+Given a binary tree and a sum, find all root-to-leaf paths where each path's sum equals the given sum.
+
+Note: A leaf is a node with no children.
+
+Example:
+
+Given the below binary tree and sum = 22,
+
+      5
+     / \
+    4   8
+   /   / \
+  11  13  4
+ /  \    / \
+7    2  5   1
+Return:
+
+[
+   [5,4,11,2],
+   [5,8,4,5]
+]
+
+**Code:** BackTracking (compare with 131)
+
+class Solution {
+    public List<List<Integer>> pathSum(TreeNode root, int sum) {
+        List<List<Integer>> res = new LinkedList<List<Integer>>();
+        List<Integer> path = new LinkedList<Integer>();
+        helper(root, 0, sum, res, path);
+        return res;
+    }
+    
+    public void helper(TreeNode root, int curSum, int sum, List<List<Integer>> res, List<Integer> path){
+        
+        if (root != null) {
+            curSum += root.val;
+            path.add(root.val);
+            if (root.left == null && root.right == null){// reach a leaf
+                if (curSum == sum) {
+                    res.add(new LinkedList<Integer>(path));
+                }
+                
+            }
+            else {
+                if (root.left != null) {// if null,then path wont add more node, but still move the last in the path
+                    helper(root.left, curSum, sum, res, path);
+                    path.remove(path.size()-1);
+                }
+                if (root.right != null){
+                    helper(root.right, curSum, sum, res, path);
+                    path.remove(path.size()-1);
+                }
+            }
+            
+        }
+        
+    }
+}
