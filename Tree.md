@@ -428,8 +428,7 @@ Given the below binary tree and sum = 22,
 
 **Code2: ** RecursiveII
 
-class Solution {
-    //cannot pass it to helper as a parameter, otherwise when its value updated, 
+//unlike a linkedList, we cannot pass it to helper as a parameter, otherwise when its value updated, 
     //it wont affect the following recursive call.
     public boolean found = false;
     public boolean hasPathSum(TreeNode root, int sum) {
@@ -457,7 +456,7 @@ class Solution {
         }
         
    }
-}
+
 
 
 **113. Path Sum II**
