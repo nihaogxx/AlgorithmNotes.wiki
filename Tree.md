@@ -487,8 +487,6 @@ Return:
 **Code:** BackTracking (compare with 131)
 
 
-
-class Solution {
     public List<List<Integer>> pathSum(TreeNode root, int sum) {
         List<List<Integer>> res = new LinkedList<List<Integer>>();
         List<Integer> path = new LinkedList<Integer>();
@@ -521,5 +519,5 @@ class Solution {
         }
         
     }
-}
+
 
