@@ -626,7 +626,7 @@ Explanation: Reads 01 from right to left. Therefore it is not a palindrome.
     }
 
 
-**131. 131. Palindrome Partitioning**
+**131. Palindrome Partitioning**
 
 Given a string s, partition s such that every substring of the partition is a palindrome.
 
@@ -648,41 +648,52 @@ Output:
 
 **Code:**
 
-  public static List<List<String>> partition(String s) {
-
+class Solution {
+    
     List<List<String>> result = new ArrayList<>();
-    List<String> aux = new ArrayList();  // to store the current partitioning
-    helper(s, 0, aux, result);
-
-    return result;
-  }
-
-  public static void helper(String s, int l, List<String> aux, List<List<String>> result ) {
-    if (l == s.length()) { when hit the end of the s
-      result.add(new ArrayList<>(aux)); //add the entire aux list to res
-      return;
+    
+    public List<List<String>> partition(String s) {
+        helper(s, 0, new ArrayList<>());
+        return result;
     }
+    
+    public void helper(String s, int index, List<String> combination){
+        
+        if (index == s.length()) { //when hit the end of s
+            //add the entire aux list to res
+            result.add(new ArrayList<>(combination));
+            return;
+        }
 
-    for (int i = l; i < s.length(); i++) {
+        for (int i = index; i < s.length(); i++) {
 
-      if (isPalin(s, l, i)) {
-        aux.add(s.substring(l, i + 1)); // the list is edited
-        helper(s, i + 1, aux, result);
-        aux.remove(aux.size() - 1); //after adding the aux list, remove all the elements in it one by one 
+            if (isValid(s.substring(index, i + 1))) {
+                combination.add(s.substring(index, i + 1));
+                helper(s, i + 1, combination);
+                combination.remove(combination.size() - 1);
+            }
 
-      }
-
+        }
     }
-  }
-
-  public static boolean isPalin(String s, int l, int r) {
-
-    while(l < r && s.charAt(l) == s.charAt(r)) {
-      l++;
-      r--;
+    
+    public boolean isValid(String s){
+        if(s.length() == 1){
+            return true;
+        }
+        int left  = 0;
+        int right = s.length() - 1;
+        
+        while(left < right){
+            if(s.charAt(left) != s.charAt(right)){
+                return false;
+            }
+            left++;
+            right--;
+        }
+        
+        return true;
     }
-    return r <= l;
-  }
+}
 
 **20. Valid Parentheses**
 
