@@ -321,17 +321,35 @@ Output:
     
     }
 
+**257. Binary Tree Paths**
+
+Given a binary tree, return all root-to-leaf paths.
+
+Note: A leaf is a node with no children.
+
+Example:
+
+Input:
+
+   1
+ /   \
+2     3
+ \
+  5
+
+Output: ["1->2->5", "1->3"]
+
 **Code:** Recursive1 O(n）- O(n) 
 
 Space complexity : O(N). Here we use the space for a stack call and for a paths list to store the answer. paths contains as many elements as leafs in the tree and hence couldn't be larger than logN for the trees containing more than one element. Hence the space complexity is determined by a stack call. In the worst case, when the tree is completely unbalanced, e.g. each node has only one child node, the recursion call would occur N times (the height of the tree), therefore the storage to keep the call stack would be O(N). But in the best case (the tree is balanced), the height of the tree would be \log(N)log(N). Therefore, the space complexity in the best case would be O(log(N)).
 
-class Solution {
   public void construct_paths(TreeNode root, String path, LinkedList<String> paths) {
     if (root != null) {
       path += Integer.toString(root.val);
       if ((root.left == null) && (root.right == null))  // if reach a leaf
+      {
         paths.add(path);  // update paths
-      else {
+      } else {
         path += "->";  // extend the current path
         construct_paths(root.left, path, paths);
         construct_paths(root.right, path, paths);
@@ -344,7 +362,6 @@ class Solution {
     construct_paths(root, "", paths);
     return paths;
   }
-}
 
 **Code:** Recursive2  O(n^2) - O(n)
 
@@ -412,8 +429,9 @@ Given the below binary tree and sum = 22,
 **Code2: ** RecursiveII
 
 class Solution {
-    //cannot pass it to helper as a parameter, otherwise when its value updated, it wont affect the following recursive call.
-    public boolean found = false; 
+    //cannot pass it to helper as a parameter, otherwise when its value updated, 
+    //it wont affect the following recursive call.
+    public boolean found = false;
     public boolean hasPathSum(TreeNode root, int sum) {
         
         helper(root, 0, sum);
