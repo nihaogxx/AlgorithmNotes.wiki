@@ -519,4 +519,44 @@ Return:
         
     }
 
+**298. Binary Tree Longest Consecutive Sequence**
 
+Given a binary tree, find the length of the longest consecutive sequence path.
+
+The path refers to any sequence of nodes from some starting node to any node in the tree along the parent-child connections. The longest consecutive path need to be from parent to child (cannot be the reverse).
+
+Example 1:
+
+Input:
+
+   1
+    \
+     3
+    / \
+   2   4
+        \
+         5
+
+Output: 3
+
+Explanation: Longest consecutive sequence path is 3-4-5, so return 3.
+
+**Code:** Top Down Depth-first Search    O(n) - O(n)(recursive call on stack)
+
+    public int max = 0;
+    public int longestConsecutive(TreeNode root) {
+        helper(root, null, 0);
+        return max;
+    }
+    
+    public void helper(TreeNode p, TreeNode parent, int len){
+        
+      if (p != null){
+          len = (parent != null && parent.val + 1 == p.val) ? len + 1 : 1; // not len++ !!!
+          max = Math.max(max, len); 
+          helper(p.left, p, len);
+          helper(p.right, p, len);
+        
+      }
+        
+    }
