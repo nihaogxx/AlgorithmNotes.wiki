@@ -202,6 +202,16 @@ return its level order traversal as:
         list.clear();
         
         while (!q.isEmpty()){
+            //  Or two while loops
+            //  int size = q.size();
+            //  List<Integer> list = new ArrayList<>();
+            //  while(size-- > 0) {
+            //    TreeNode node = q.poll();
+            //    list.add(node.val);
+            //    if(node.left != null)
+            //      q.add(node.left);
+            //    if(node.right != null)
+            //      q.add(node.right);
             
             TreeNode n = q.remove();
             count--;
@@ -262,6 +272,8 @@ return its level order traversal as:
         return levels;
     }
 
+**[PreOrder]**
+
 **100. Same Tree**
 
 Given two binary trees, write a function to check if they are the same or not.
@@ -317,9 +329,8 @@ Space complexity : The number of recursive calls is bound by the height of the t
         
     }
 
-226. Invert Binary Tree
+226. Invert Binary Tree 
 
-Invert a binary tree.
 
 Example:
 
@@ -347,7 +358,7 @@ Output:
 
     public TreeNode invertTree(TreeNode root) {
         if (root == null) return root;
-        
+        // if is a leaf, return root (work without it)
         TreeNode left = invertTree(root.left);
         TreeNode right = invertTree(root.right);
         root.left = right;
@@ -382,7 +393,7 @@ Output: ["1->2->5", "1->3"]
 
 **Code:** 
 
-Space complexity : O(N). Here we use the space for a stack call and for a paths list to store the answer. paths contains as many elements as leafs in the tree and hence couldn't be larger than logN for the trees containing more than one element. Hence the space complexity is determined by a stack call. In the worst case, when the tree is completely unbalanced, e.g. each node has only one child node, the recursion call would occur N times (the height of the tree), therefore the storage to keep the call stack would be O(N). But in the best case (the tree is balanced), the height of the tree would be \log(N)log(N). Therefore, the space complexity in the best case would be O(log(N)).
+Space complexity : O(N). Here we use the space for a stack call and for a paths list to store the answer. paths contains as many elements as leafs in the tree and hence couldn't be larger than logN for the trees containing more than one element. Hence the space complexity is determined by a stack call. In the worst case, when the tree is completely unbalanced, e.g. each node has only one child node, the recursion call would occur N times (the height of the tree), therefore the storage to keep the call stack would be O(N). But in the best case (the tree is balanced), the height of the tree would be log(N). Therefore, the space complexity in the best case would be O(log(N)).
 
   public void construct_paths(TreeNode root, String path, LinkedList<String> paths) {
     if (root != null) {
@@ -637,11 +648,11 @@ Given binary tree [3,9,20,null,null,15,7],
 
     public int minDepth(TreeNode root) {
         // base case
-        if (root == null) return -1;
+        if (root == null) return 0;
         
         // work without this line but slower
         if (root.left == null && root.right == null) {// leaf
-            return 0;
+            return 1;
         }
         
         // only has one child
@@ -690,6 +701,7 @@ Space complexity : is the same as time complexity here O(N).
     return current_depth;
   }
 
+**[PostOrder]**
 
 104. Maximum Depth of Binary Tree (height)
 
@@ -710,20 +722,47 @@ Given binary tree [3,9,20,null,null,15,7],
    15   7
 return its depth = 3.
 
-**Code:** O(n) - O(n): O(height) on stack, in worst case height = n
+**Approach1:** Bottom -> Top   O(n) - O(n): O(height) on stack, in worst case height = n
+
+**Code:** 
 
     public int maxDepth(TreeNode root) {
         
-        if (root == null) return -1;
+        if (root == null) return 0;
         
         if (root.left == null && root.right == null){// work without this line but slower
             
-            return 0;
+            return 1;
         }
         
         return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
         
     }
+
+**Approach2:** Top -> Bottom
+
+**Code:**
+
+class Solution {
+    int maxD = 0;
+    public int maxDepth(TreeNode root) {
+        
+        getD(root, 1);
+        
+        return maxD;
+    }
+    
+    public void getD(TreeNode p, int depth){
+        
+        if (p != null){
+            
+            maxD = Math.max(maxD, depth);
+            getD(p.left, depth + 1);
+            getD(p.right, depth +1);
+        }
+        
+    }
+}
 
 **110. Balanced Binary Tree**
 
@@ -914,6 +953,200 @@ Given a binary tree, collect a tree's nodes as if you were doing this: Collect a
 
 4- in the main function: call height(root) to get the maxH updated. traverse the map and add each layer of the map to the res.
 
+**107. Binary Tree Level Order Traversal II** (compare to 102)
 
+Given a binary tree, return the bottom-up level order traversal of its nodes' values. (ie, from left to right, level by level from leaf to root).
+
+For example:
+Given binary tree [3,9,20,null,null,15,7],
+    3
+   / \
+  9  20
+    /  \
+   15   7
+
+return its bottom-up level order traversal as:
+[
+  [15,7],
+  [9,20],
+  [3]
+]
+
+**Approach1:** BFS with queue(same as 102)
+
+**Code:**
+
+    public List<List<Integer>> levelOrderBottom(TreeNode root) {
+        List<List<Integer>> res = new LinkedList<>();
+        if (root == null) return res;
+        Queue<TreeNode> q = new LinkedList<>();
+        q.add(root);
+        
+        while(!q.isEmpty()){
+            int size = q.size();
+            List<Integer> list = new LinkedList<>();
+            while(size-- > 0) {
+                TreeNode n = q.remove();
+                list.add(n.val);
+                if (n.left != null) {
+                    q.add(n.left);
+                }
+                if (n.right != null){
+                    q.add(n.right);
+                }
+            }
+            res.add(0,list); // add at the head
+        }
+        
+        return res;
+    }
  
 
+Approach2: DFS + recurssion
+
+1- get the max height while creating a new list for each level
+
+2- traverse the tree and add nodes to their corresponding list by their level
+
+**Code:**
+
+class Solution {
+    
+    public int maxH = -1; // height: -1    depth: 0
+    public List<List<Integer>> levelOrderBottom(TreeNode root) {
+        List<List<Integer>> res = new LinkedList<>();
+        if (root == null) return res;
+        getHeight(root, 0, res);
+        addNodes(root, res, 0);
+        return res;
+    }
+    
+    public void getHeight(TreeNode p, int height, List<List<Integer>> res) { // top -> bottom
+        
+        if (p != null) {
+            
+            if (height > maxH) {
+                res.add(new LinkedList<>());
+                maxH = height;
+            }
+            
+            getHeight(p.left, height + 1, res);
+            getHeight(p.right, height + 1, res);
+        }
+        
+    }
+    public void addNodes(TreeNode p, List<List<Integer>> res, int level) {
+        
+        if (p != null){
+            
+            List<Integer> list = res.get(maxH - level);
+            list.add(p.val);
+            addNodes(p.left, res, level+1);
+            addNodes(p.right, res, level + 1);
+        }
+    }
+    
+}
+
+
+**103. Binary Tree Zigzag Level Order Traversal**
+
+Given a binary tree, return the zigzag level order traversal of its nodes' values. (ie, from left to right, then right to left for the next level and alternate between).
+
+For example:
+Given binary tree [3,9,20,null,null,15,7],
+    3
+   / \
+  9  20
+    /  \
+   15   7
+return its zigzag level order traversal as:
+[
+  [3],
+  [20,9],
+  [15,7]
+]
+
+**Approach:** BFS  same as 102, 107
+
+1- use a boolean to track if the current level should be reversed
+
+2- if yes, add the nodes at the head of the list
+
+**Code:**
+
+    public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
+        
+        List<List<Integer>> res = new LinkedList<>();
+        if (root == null) return res;
+        boolean reverse = false;
+        Queue<TreeNode> q = new LinkedList<>();
+        q.add(root);
+        
+        while(!q.isEmpty()){
+            int size = q.size();
+            List<Integer> list = new LinkedList<>();
+            while(size-- > 0) {
+                TreeNode n = q.remove();
+                if (reverse){
+                    list.add(0, n.val);// adding at the head. the only change here
+                }
+                else list.add(n.val);
+                if (n.left != null) {
+                        q.add(n.left);
+                    }
+                    if (n.right != null){
+                        q.add(n.right);
+                    }
+            }
+            reverse = !reverse;
+            res.add(list); 
+        }
+        
+        return res;
+        
+    }
+
+199. Binary Tree Right Side View
+
+Given a binary tree, imagine yourself standing on the right side of it, return the values of the nodes you can see ordered from top to bottom.
+
+Example:
+
+Input: [1,2,3,null,5,null,4]
+Output: [1, 3, 4]
+Explanation:
+
+   1            <---
+ /   \
+2     3         <---
+ \     \
+  5     4       <---
+
+**Code:**
+
+    public List<Integer> rightSideView(TreeNode root) {
+        
+        List<Integer> res = new LinkedList<>();
+        if (root == null) return res;
+        LinkedList<TreeNode> q = new LinkedList<>(); // Queue doesnt support get()
+        q.add(root);
+
+        
+        while (!q.isEmpty()){
+            int size = q.size();
+            TreeNode farRightNode = q.getLast();
+            res.add(farRightNode.val); 
+            
+            while(size-- > 0){
+                TreeNode n = q.remove();
+                if (n.left != null) {
+                    q.add(n.left);
+                }
+                if (n.right != null){
+                    q.add(n.right);
+                }
+            }
+        }
+        return res;
+    }
