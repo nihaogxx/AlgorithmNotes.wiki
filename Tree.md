@@ -395,25 +395,25 @@ Output: ["1->2->5", "1->3"]
 
 Space complexity : O(N). Here we use the space for a stack call and for a paths list to store the answer. paths contains as many elements as leafs in the tree and hence couldn't be larger than logN for the trees containing more than one element. Hence the space complexity is determined by a stack call. In the worst case, when the tree is completely unbalanced, e.g. each node has only one child node, the recursion call would occur N times (the height of the tree), therefore the storage to keep the call stack would be O(N). But in the best case (the tree is balanced), the height of the tree would be log(N). Therefore, the space complexity in the best case would be O(log(N)).
 
-  public void construct_paths(TreeNode root, String path, LinkedList<String> paths) {
-    if (root != null) {
-      path += Integer.toString(root.val);
-      if ((root.left == null) && (root.right == null))  // if reach a leaf
-      {
-        paths.add(path);  // update paths
-      } else {
-        path += "->";  // extend the current path
-        construct_paths(root.left, path, paths);// if path is a list, need to remove nodes from it after return
-        construct_paths(root.right, path, paths);
-      }
-    }
-  }
+    
+      public void construct_paths(TreeNode root, String path, LinkedList<String> paths) {
+        if (root != null) {
+            path += Integer.toString(root.val);
+            if ((root.left == null) && (root.right == null))  // if reach a leaf
+                paths.add(path);  // update paths
+            else {
+                path += "->";  // extend the current path
+                construct_paths(root.left, path, paths);
+                construct_paths(root.right, path, paths);
+            }
+        }
+     }
 
-  public List<String> binaryTreePaths(TreeNode root) {
-    LinkedList<String> paths = new LinkedList();
-    construct_paths(root, "", paths);
-    return paths;
-  }
+    public List<String> binaryTreePaths(TreeNode root) {
+        LinkedList<String> paths = new LinkedList();
+        construct_paths(root, "", paths);
+        return paths;
+    }
 
 **Approach 2:** Not Preferable  O(n^2) - O(n)
 
