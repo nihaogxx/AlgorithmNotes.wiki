@@ -1150,3 +1150,118 @@ Explanation:
         }
         return res;
     }
+
+**98. Validate Binary Search Tree**
+
+Given a binary tree, determine if it is a valid binary search tree (BST).
+
+Assume a BST is defined as follows:
+
+The left subtree of a node contains only nodes with keys less than the node's key.
+The right subtree of a node contains only nodes with keys greater than the node's key.
+Both the left and right subtrees must also be binary search trees.
+ 
+
+Example 1:
+
+    2
+   / \
+  1   3
+
+Input: [2,1,3]
+Output: true
+
+**Approach:**
+
+1- if left subtree is valid then get its biggest node(the far right one), and see if it's smaller than root
+
+2- if yes, then check if right subtree is valid(recursion) and if its smallest number if bigger than root
+
+3- if still yes, return true.
+
+
+**Code: **
+
+    public boolean isValidBST(TreeNode root) {
+        boolean valid = false;
+        if (root == null) return true;
+        
+        // even the biggest node of left subtree is smaller than the root, 
+        //then all nodes on left subtree must be smaller than the root.
+        if (root.left == null || (isValidBST(root.left) && getFarRight(root.left).val < root.val)) {
+            valid = true;
+        }
+        
+        if (valid && root.right != null) {
+            // even the smallest node the right subtree is bigger than the root,
+            // then all nodes on the right subtree must be bigger than the root.
+            if (!isValidBST(root.right) || getFarLeft(root.right).val <= root.val){
+                valid = false;
+            }
+        }
+        
+        return valid;
+    }
+    
+    public TreeNode getFarLeft(TreeNode root) {
+        if (root == null) return root;
+        
+        while(root.left != null) {
+            root = root.left;
+        }
+        
+        return root;
+    }
+    
+    public TreeNode getFarRight(TreeNode root){
+        if (root == null) return root;
+        
+        while (root.right != null) {
+            root = root.right;
+        }
+        return root;
+    }
+
+
+**235. Lowest Common Ancestor of a Binary Search Tree**
+
+Given a binary search tree (BST), find the lowest common ancestor (LCA) of two given nodes in the BST.
+
+According to the definition of LCA on Wikipedia: “The lowest common ancestor is defined between two nodes p and q as the lowest node in T that has both p and q as descendants (where we allow a node to be a descendant of itself).”
+
+
+Example 1:
+
+Input: root = [6,2,8,0,4,7,9,null,null,3,5], p = 2, q = 8
+Output: 6
+Explanation: The LCA of nodes 2 and 8 is 6.
+
+**Approach:**
+
+1- base case: if p, q are on the different subtrees of root, or if one of them is the root, then their lowestCommonAncestor is the root
+
+2- if they are on the same subtree of root, then call recursively on the root's left/right child 
+
+**Code:**
+
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null) return root;
+        if(q == p) return q;
+        // p and q are on different subtrees of root
+        if ((q.val > root.val && p.val < root.val) || (p.val > root.val && q.val < root.val) 
+            || q.val == root.val || p.val == root.val){ // or at least one of them is root
+            return root;
+        }
+        else{
+            if ((q.val > root.val && p.val > root.val)) {// both on right subtree
+                TreeNode node = lowestCommonAncestor(root.right, p, q);
+                return node;
+            }
+            if ((q.val < root.val && p.val < root.val)) {// both on left subtree
+                TreeNode node = lowestCommonAncestor(root.left, p, q);
+                return node;
+            }
+        }
+        return root;
+    }
+
