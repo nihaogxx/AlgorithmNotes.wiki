@@ -1265,3 +1265,169 @@ Explanation: The LCA of nodes 2 and 8 is 6.
         return root;
     }
 
+
+**236. Lowest Common Ancestor of a Binary Tree**
+
+Given a binary tree, find the lowest common ancestor (LCA) of two given nodes in the tree.
+
+According to the definition of LCA on Wikipedia: “The lowest common ancestor is defined between two nodes p and q as the lowest node in T that has both p and q as descendants (where we allow a node to be a descendant of itself).”
+
+Given the following binary tree:  root = [3,5,1,6,2,0,8,null,null,7,4]
+
+Example 1:
+
+Input: root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1
+Output: 3
+Explanation: The LCA of nodes 5 and 1 is 3.
+
+**Approach 1: Recursive Approach**
+
+Intuition
+
+The approach is pretty intuitive. Traverse the tree in a depth first manner. The moment you encounter either of the nodes p or q, return some boolean flag. The flag helps to determine if we found the required nodes in any of the paths. The least common ancestor would then be the node for which both the subtree recursions return a True flag. It can also be the node which itself is one of p or q and for which one of the subtree recursions returns a True flag.
+
+Algorithm
+
+Start traversing the tree from the root node.
+If the current node itself is one of p or q, we would mark a variable mid as True and continue the search for the other node in the left and right branches.
+If either of the left or the right branch returns True, this means one of the two nodes was found below.
+If at any point in the traversal, any two of the three flags left, right or mid become True, this means we have found the lowest common ancestor for the nodes p and q.
+
+**Code:**
+
+class Solution {
+    public TreeNode res;
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        
+        findNodes(root, p, q);
+        return res;
+    }
+    
+    public boolean findNodes(TreeNode root, TreeNode p, TreeNode q){
+        if (root == null) return false;
+        // base case: find one of them
+        int mid = (root == p || root == q) ? 1:0;
+        
+        int left = findNodes(root.left, p, q) ? 1:0;
+        int right = findNodes(root.right, p, q) ? 1:0;
+        if (mid + left + right >= 2) {
+            res = root;
+        }
+        return (mid + left + right > 0);
+        
+    }
+}
+
+**Approach 2: Iterative using parent pointers**
+
+Intuition
+
+If we have parent pointers for each node we can traverse back from p and q to get their ancestors. The first common node we get during this traversal would be the LCA node. We can save the parent pointers in a dictionary as we traverse the tree.
+
+Algorithm
+
+Start from the root node and traverse the tree.
+Until we find p and q both, keep storing the parent pointers in a dictionary.
+Once we have found both p and q, we get all the ancestors for p using the parent dictionary and add to a set called ancestors.
+Similarly, we traverse through ancestors for node q. If the ancestor is present in the ancestors set for p, this means this is the first ancestor common between p and q (while traversing upwards) and hence this is the LCA node.
+
+**Code:**
+
+class Solution {
+
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+
+        // Stack for tree traversal
+        Deque<TreeNode> stack = new ArrayDeque<>();
+
+        // HashMap for parent pointers
+        Map<TreeNode, TreeNode> parent = new HashMap<>();
+
+        parent.put(root, null);
+        stack.push(root);
+
+        // Iterate until we find both the nodes p and q
+        while (!parent.containsKey(p) || !parent.containsKey(q)) {
+
+            TreeNode node = stack.pop();
+
+            // While traversing the tree, keep saving the parent pointers.
+            if (node.left != null) {
+                parent.put(node.left, node);
+                stack.push(node.left);
+            }
+            if (node.right != null) {
+                parent.put(node.right, node);
+                stack.push(node.right);
+            }
+        }
+
+        // Ancestors set() for node p.
+        Set<TreeNode> ancestors = new HashSet<>();
+
+        // Process all ancestors for node p using parent pointers.
+        while (p != null) {
+            ancestors.add(p);
+            p = parent.get(p);
+        }
+
+        // The first ancestor of q which appears in
+        // p's ancestor set() is their lowest common ancestor.
+        while (!ancestors.contains(q))
+            q = parent.get(q);
+        return q;
+    }
+
+}
+
+**108. Convert Sorted Array to Binary Search Tree**
+
+Given an array where elements are sorted in ascending order, convert it to a height balanced BST.
+
+For this problem, a height-balanced binary tree is defined as a binary tree in which the depth of the two subtrees of every node never differ by more than 1.
+
+Example:
+
+Given the sorted array: [-10,-3,0,5,9],
+
+One possible answer is: [0,-3,9,-10,null,5], which represents the following height balanced BST:
+
+      0
+     / \
+   -3   9
+   /   /
+ -10  5
+
+**Code:**
+
+class Solution {
+    public TreeNode sortedArrayToBST(int[] nums) {
+        if (nums.length == 0) return null;
+        if (nums.length == 1) return new TreeNode(nums[0]);
+        return constructTree(nums, 0, nums.length - 1);
+    }
+    
+    public TreeNode constructTree(int[] nums, int start, int end) {
+        
+        int mid = (start + end)/2;
+        TreeNode root = new TreeNode(nums[mid]);
+        TreeNode left;
+        TreeNode right;
+        int len = end - start + 1;
+        if (len > 2){
+            left = constructTree(nums, start, mid - 1);
+        } else {
+            left = null;
+        }
+        if (len >= 2) {
+            right = constructTree(nums, mid + 1, end);
+        } else {
+            right = null;
+        }
+
+        root.left = left;
+        root.right = right;
+        return root;
+    }
+    
+}
