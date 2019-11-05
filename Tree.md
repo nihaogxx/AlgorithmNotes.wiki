@@ -1203,7 +1203,7 @@ Output: true
         return valid;
     }
     
-    public TreeNode getFarLeft(TreeNode root) {
+    public TreeNode getFarLeft(TreeNode root) {// smallest
         if (root == null) return root;
         
         while(root.left != null) {
@@ -1213,7 +1213,7 @@ Output: true
         return root;
     }
     
-    public TreeNode getFarRight(TreeNode root){
+    public TreeNode getFarRight(TreeNode root){// biggest
         if (root == null) return root;
         
         while (root.right != null) {
@@ -1398,6 +1398,15 @@ One possible answer is: [0,-3,9,-10,null,5], which represents the following heig
    /   /
  -10  5
 
+
+**Approach**
+
+1- since the array is sorted, so we get the mid number as the root, so that all the numbers on the left is smaller than it and on the right are bigger than it.
+
+2- then we call recursively on the left part and right part to get the root of the left subtree and of the right subtree.
+
+3- connect the root with its children
+
 **Code:**
 
 class Solution {
@@ -1416,12 +1425,12 @@ class Solution {
         int len = end - start + 1;
         if (len > 2){
             left = constructTree(nums, start, mid - 1);
-        } else {
+        } else {// mid-1 < 0
             left = null;
         }
         if (len >= 2) {
             right = constructTree(nums, mid + 1, end);
-        } else {
+        } else {// mid + 1 = len
             right = null;
         }
 
@@ -1430,4 +1439,953 @@ class Solution {
         return root;
     }
     
+}
+
+**109. Convert Sorted List to Binary Search Tree**
+
+Given a singly linked list where elements are sorted in ascending order, convert it to a height balanced BST.
+
+For this problem, a height-balanced binary tree is defined as a binary tree in which the depth of the two subtrees of every node never differ by more than 1.
+
+Example:
+
+Given the sorted linked list: [-10,-3,0,5,9],
+
+One possible answer is: [0,-3,9,-10,null,5], which represents the following height balanced BST:
+
+      0
+     / \
+   -3   9
+   /   /
+ -10  5
+
+**Code: **
+
+    public TreeNode sortedListToBST(ListNode head) {
+        if (head == null) return null;
+        if (head.next == null) {
+            return new TreeNode(head.val);
+        }
+        
+        ListNode slow = head;
+        ListNode fast = head;
+        ListNode prev = null;
+        
+        while (fast != null && fast.next != null){
+            prev = slow;
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        
+        // slow is the mid
+        TreeNode root = new TreeNode(slow.val);
+        ListNode l1 = null;
+        ListNode l2 = null;
+        if (prev != null) {
+            prev.next = null;
+            l1 = head;
+        } // else l1 remains null
+        
+        l2 = slow.next;
+        
+        TreeNode left = sortedListToBST(l1);
+        TreeNode right = sortedListToBST(l2);
+        
+        root.left = left;
+        root.right = right;
+        
+        return root;
+    }
+
+
+**173. Binary Search Tree Iterator**
+
+Implement an iterator over a binary search tree (BST). Your iterator will be initialized with the root node of a BST.
+
+Calling next() will return the next smallest number in the BST.
+
+BSTIterator iterator = new BSTIterator(root);
+iterator.next();    // return 3
+iterator.next();    // return 7
+iterator.hasNext(); // return true
+iterator.next();    // return 9
+iterator.hasNext(); // return true
+iterator.next();    // return 15
+iterator.hasNext(); // return true
+iterator.next();    // return 20
+iterator.hasNext(); // return false
+ 
+
+Note:
+
+next() and hasNext() should run in average O(1) time and uses O(h) memory, where h is the height of the tree.
+You may assume that next() call will always be valid, that is, there will be at least a next smallest number in the BST when next() is called.
+
+**Approach1:**
+
+1- it's the same with in-order iteration (using a stack) without recursion
+
+**Code:**
+
+class BSTIterator {
+
+    Stack<TreeNode> s;
+    
+    public BSTIterator(TreeNode root) {
+        this.s = new Stack<>();
+        addLeftChildren(root);
+        
+    }
+    public void addLeftChildren(TreeNode root){
+        while (root != null) {
+            s.push(root);
+            root = root.left; 
+        }
+    } 
+    
+    /** @return the next smallest number */
+    public int next() {
+        
+        TreeNode n = s.pop();
+        if (n.right != null) {
+            addLeftChildren(n.right);
+        }
+        return n.val; 
+    }
+    
+    /** @return whether we have a next smallest number */
+    public boolean hasNext() {
+        return !isEmpty(); // faster than size()
+    }
+}
+
+
+
+****Approach2：****
+
+1- in-order traverse the tree to add each node in ascending order to a list
+
+2- next() returns the next element in the list.
+
+3- check the current index to see if there is a next number
+
+**Code:**
+
+class BSTIterator {
+
+    ArrayList<Integer> arr;
+    int index;
+    public BSTIterator(TreeNode root) {
+        this.arr = new ArrayList<>();
+        index = -1;
+        inOrderSort(root);
+    }
+    
+    public void inOrderSort(TreeNode root) {
+        if (root != null) {
+            inOrderSort(root.left);
+            arr.add(root.val);
+            inOrderSort(root.right);
+        }
+        
+        
+    }
+    
+    /** @return the next smallest number */
+    public int next() {
+        
+        return arr.get(++index);
+    }
+    
+    /** @return whether we have a next smallest number */
+    public boolean hasNext() {
+        return (index+1) < arr.size();
+    }
+}
+
+**230. Kth Smallest Element in a BST**
+
+Given a binary search tree, write a function kthSmallest to find the kth smallest element in it.
+
+Note:
+You may assume k is always valid, 1 ≤ k ≤ BST's total elements.
+
+Example 1:
+
+Input: root = [3,1,4,null,2], k = 1
+   3
+  / \
+ 1   4
+  \
+   2
+Output: 1
+Example 2:
+
+Input: root = [5,3,6,2,4,null,null,1], k = 3
+       5
+      / \
+     3   6
+    / \
+   2   4
+  /
+ 1
+Output: 3
+
+Follow up:
+What if the BST is modified (insert/delete operations) often and you need to find the kth smallest frequently? How would you optimize the kthSmallest routine?
+
+**Approach:** O(n) - O(n)
+
+1- same as in-order iteration with a stack, but use an int to count the smallest numbers, and a boolean to track if the kth smallest number is found
+
+**Code:**
+
+class Solution {
+    int count = 0;
+    int res;
+    boolean found = false;
+    public int kthSmallest(TreeNode root, int k) {
+        Stack<TreeNode> s = new Stack<>();
+        helper(root, s, k);
+        return res;
+    }
+    
+    public boolean helper(TreeNode root, Stack<TreeNode> s, int k){
+        if (found == true) return true;
+        if (root != null) {
+            
+            s.push(root);
+            helper(root.left, s, k);
+            
+            TreeNode n = s.pop();
+            count++;
+            if (count == k) {
+                res = n.val;
+                found = true;
+            }
+            
+            if (n.right != null) {
+                helper(root.right, s, k);
+            }
+        }
+        return false;
+    }
+    
+}
+
+**Follow-up:**
+
+1- use an arrayList to store numbers in ascending order as a dictionary
+
+2- when inset/delete a node(which takes O(h) time) in the tree, we get the index of its parent in the list, and insert/delete it in the list. total time is O(h + k)
+
+3- without the list, each time we would use O(h) time to insert/delete + O(h + k) time to find the kth smallest number, total is O(2h + k)
+
+
+**297. Serialize and Deserialize Binary Tree** Hard/Freq
+
+Serialization is the process of converting a data structure or object into a sequence of bits so that it can be stored in a file or memory buffer, or transmitted across a network connection link to be reconstructed later in the same or another computer environment.
+
+Design an algorithm to serialize and deserialize a binary tree. There is no restriction on how your serialization/deserialization algorithm should work. You just need to ensure that a binary tree can be serialized to a string and this string can be deserialized to the original tree structure.
+
+Example: 
+
+You may serialize the following tree:
+
+    1
+   / \
+  2   3
+     / \
+    4   5
+
+as "[1,2,3,null,null,4,5]"
+Clarification: The above format is the same as how LeetCode serializes a binary tree. You do not necessarily need to follow this format, so please be creative and come up with different approaches yourself.
+
+Note: Do not use class member/global/static variables to store states. Your serialize and deserialize algorithms should be stateless.
+
+**Approach:**
+
+the following code is following the format mentioned above, but a more efficient way is to preorder traverse the tree as in "1,2,null,null,3,4,null,null,5,null,null," (See Code2)
+
+**Code1:**
+
+public class Codec {
+
+    
+    // Encodes a tree to a single string.
+    public String serialize(TreeNode root) {
+        if (root == null) return "[]";
+        Queue<TreeNode> q = new LinkedList<>();
+        List<String> list = new ArrayList<>();
+        q.add(root);
+        list.add(root.val + "");
+        while(!q.isEmpty()){
+            //int size = q.size();
+           // while (size-- > 0) {
+                TreeNode n = q.remove();
+                if (n.left != null) {
+                    q.add(n.left);
+                    list.add(n.left.val + "");
+                } else {
+                    list.add("null");
+                }
+                if (n.right != null) {
+                    q.add(n.right);
+                    list.add(n.right.val + "");
+                }else {
+                    list.add("null");
+                }
+          //  }    
+        }
+        // remove the "null" children of the leaves at the bottom level
+        while (list.get(list.size() - 1).equals("null")){
+            list.remove(list.size() - 1);
+        }
+        String s = "[";
+        for (String str : list){
+            s += str + ",";
+        }
+        s = s.substring(0, s.length() - 1); // cut off the last ","
+        s += "]";
+        return s;
+    }
+
+    // Decodes your encoded data to tree.
+    public TreeNode deserialize(String data) {
+        data = data.substring(1, data.length()-1);// cut off "[]";
+        if (data.isEmpty()) return null;
+        
+        String[] arr = data.split(",");
+        
+        TreeNode root = new TreeNode(Integer.valueOf(arr[0]));
+        Queue<TreeNode> q = new LinkedList<>();
+        q.add(root);
+        
+        for (int i = 1; i < arr.length; i++) {
+            if (!q.isEmpty()){
+                TreeNode n = q.remove();
+                // left child
+                if (!arr[i].equals("null")){
+                    n.left = new TreeNode(Integer.valueOf(arr[i]));
+                    q.add(n.left);
+                } else n.left = null;
+                
+                i++; // right child
+                if (i < arr.length && !arr[i].equals("null")) {
+                    n.right = new TreeNode(Integer.valueOf(arr[i]));
+                    q.add(n.right);
+                }
+                // tree finishes at its left child (i = arr.length) OR arr[i].equals("null")
+                else n.right = null;
+                
+            }
+        }
+        // update the children's data of the leaves at the bottom level
+        while (!q.isEmpty()) {
+            TreeNode n = q.remove();
+            n.left = null;
+            n.right = null;
+        }
+        return root;
+    }
+}
+
+**Code2:**
+
+// Serialization
+public class Codec {
+  public String rserialize(TreeNode root, String str) {
+    // Recursive serialization.
+    if (root == null) {
+      str += "null,";
+    } else {
+      str += str.valueOf(root.val) + ",";
+      str = rserialize(root.left, str);
+      str = rserialize(root.right, str);
+    }
+    return str;
+  }
+
+  // Encodes a tree to a single string.
+  public String serialize(TreeNode root) {
+    return rserialize(root, "");
+  }
+}
+
+public class Codec {
+  public TreeNode rdeserialize(List<String> l) {
+    // Recursive deserialization.
+    if (l.get(0).equals("null")) {
+      l.remove(0);
+      return null;
+    }
+
+    TreeNode root = new TreeNode(Integer.valueOf(l.get(0)));
+    l.remove(0);
+    root.left = rdeserialize(l);
+    root.right = rdeserialize(l);
+
+    return root;
+  }
+
+  // Decodes your encoded data to tree.
+  public TreeNode deserialize(String data) {
+    String[] data_array = data.split(",");
+    List<String> data_list = new LinkedList<String>(Arrays.asList(data_array));
+    return rdeserialize(data_list);
+  }
+};
+
+**285. Inorder Successor in BST** Medium
+
+Given a binary search tree and a node in it, find the in-order successor of that node in the BST.
+
+The successor of a node p is the node with the smallest key greater than p.val.
+
+Example 1:
+
+Input: root = [2,1,3], p = 1
+Output: 2
+Explanation: 1's in-order successor node is 2. Note that both p and the return value is of TreeNode type.
+
+Example 2:
+
+
+Input: root = [5,3,6,2,4,null,null,1], p = 6
+Output: null
+Explanation: There is no in-order successor of the current node, so the answer is null.
+ 
+
+Note:
+
+If the given node has no in-order successor in the tree, return null.
+It's guaranteed that the values of the tree are unique.
+
+**Approach:**
+
+1- if node p has a right child, then the successor of node p is the smallest node on its right subtree
+
+2- if it has no right child, then its successor is the parent of its lowest ancestor who is a left child. so we need a variable to track that parent.
+
+3- while looking for node p, if p is smaller than current node, then the next node we are visiting should be its left child. so we set the variable parent to the current node, and call recursively on its left child.
+
+4- if p is bigger than current node, then no need to update parent, just call recursively on its right child.
+
+5- once we found node p, return its successor(res) according to above cases. 
+
+6- since we need to pass res all the way back upwards, we need to make it global so each recursive call returns the same value. 
+
+**Code:**
+
+class Solution {
+    public TreeNode parent = null;
+    public TreeNode res = null;
+    public TreeNode inorderSuccessor(TreeNode root, TreeNode p) {
+        
+        if (root == null) return null;
+        
+        if (p.val == root.val) {
+            if (root.right != null) {// if has right child, return the smallest node on the right subtree
+                res = getSmallest(root.right);
+            }
+            else res = parent;
+            return res;// if no right child, return the parent of its lowest ancestor who is a left child.
+        }
+        if (p.val < root.val) {
+            parent = root;
+            inorderSuccessor(root.left, p);
+        }
+        else if (p.val > root.val){
+            inorderSuccessor(root.right, p);
+        }
+        
+        return res;
+    }
+    
+    public TreeNode getSmallest(TreeNode root) {
+        if (root == null) return root;
+        
+        while(root.left != null) {
+            root = root.left;
+        }
+        
+        return root;
+    }
+    
+}
+
+**270. Closest Binary Search Tree Value **Easy
+
+Given a non-empty binary search tree and a target value, find the value in the BST that is closest to the target.
+
+Note:
+
+Given target value is a floating point.
+You are guaranteed to have only one unique value in the BST that is closest to the target.
+
+Example:
+
+Input: root = [4,2,5,1,3], target = 3.714286
+
+    4
+   / \
+  2   5
+ / \
+1   3
+
+Output: 4
+
+**Approach:**  O(n) O(1)
+
+1- we create three variables: 1. parent to track the parent of the current node, so that when we go beyond the tree, we still have the access to the last visited node; 2. parentL to store the parent of the current node's lowest ancestor who is a left child, we need that if the target is greater than the last visited node; 3. parentR to store the parent of the current node's lowest ancestor who is a right child, we need that if the target is smaller than the last visited node.
+
+2- if the target is greater than the last visited node(parent), then we get the difference between its value and parent's value, also we get the diff between its value and parentL's value, then compare the two diffs. Because parentL is the smallest node greater than parent.
+
+3- if the target is smaller than the last visited node(parent), then we get the difference between its value and parent's value, also we get the diff between its value and parentR's value, then compare the two diffs. Because parentR is the greatest node smaller than parent.
+
+**Code:**
+
+    public int closestValue(TreeNode root, double target) {
+        if (root == null) return -1;
+        
+        TreeNode parentL = null;
+        TreeNode parentR = null;
+        TreeNode parent = null;
+        
+        while (root != null) {
+            if (target > root.val){
+                parentR = root;
+                parent = root;
+                root = root.right;
+                
+            }
+            else if (target < root.val) {
+                parentL = root;
+                parent = root;
+                root = root.left;
+            }
+            else {//  if (target == root.val)
+                return root.val;
+            }
+        }
+        if (target < parent.val) {
+            
+            if (parentR == null) return parent.val;
+            
+            double diff1 = Math.abs((double)parent.val - target);
+            double diff2 = Math.abs((double)parentR.val - target);
+            return diff1 < diff2 ? parent.val : parentR.val;
+        }
+        
+        if (target > parent.val) {
+            if (parentL == null) return parent.val;
+            double diff1 = Math.abs((double)parent.val - target);
+            double diff2 = Math.abs((double)parentL.val - target);
+            return diff1 < diff2 ? parent.val : parentL.val;
+        }
+        return -1;
+    }
+
+**Approach2:**  Slower  O(n), O(n)
+
+1- Build an inorder traversal array.
+
+2- Find the closest to target element in that array.
+
+**Code:**
+
+class Solution {
+  public void inorder(TreeNode root, List<Integer> nums) {
+    if (root == null) return;
+    inorder(root.left, nums);
+    nums.add(root.val);
+    inorder(root.right, nums);
+  }
+
+  public int closestValue(TreeNode root, double target) {
+    List<Integer> nums = new ArrayList();
+    inorder(root, nums);
+    return Collections.min(nums, new Comparator<Integer>() {
+      @Override
+      public int compare(Integer o1, Integer o2) {
+        return Math.abs(o1 - target) < Math.abs(o2 - target) ? -1 : 1;
+      }
+    });
+  }
+}
+
+**116. Populating Next Right Pointers in Each Node** Medium
+
+You are given a perfect binary tree where all leaves are on the same level, and every parent has two children. The binary tree has the following definition:
+
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+  Node *next;
+}
+
+Populate each next pointer to point to its next right node. If there is no next right node, the next pointer should be set to NULL.
+
+Initially, all next pointers are set to NULL.
+
+**Approach:** Recursive O(n) O(1)
+
+1- make use of the variable .next to connect two nodes of different parents.
+
+2- if the current root has no next node, then its right child has no next node
+
+3- else, its right child's next node is its next node's left child.
+
+**Code:**
+
+/*
+// Definition for a Node.
+class Node {
+    public int val;
+    public Node left;
+    public Node right;
+    public Node next;
+
+    public Node() {}
+
+    public Node(int _val,Node _left,Node _right,Node _next) {
+        val = _val;
+        left = _left;
+        right = _right;
+        next = _next;
+    }
+};
+*/
+class Solution {
+    
+    public Node connect(Node root) {
+        
+        return helper(root);
+    }
+    
+    public Node helper(Node root){
+        if (root == null) return root;
+        if(root.left == null && root.right == null) return root;// leaf
+        
+        root.left.next = root.right;
+        if (root.next == null) {
+            root.right.next = null;
+        }
+        else {
+            root.right.next = root.next.left;
+        }
+        helper(root.left);
+        helper(root.right);
+        
+        return root;
+    }
+}
+
+**117. Populating Next Right Pointers in Each Node II** Medium
+
+Given a binary tree
+
+struct Node {
+  int val;
+  Node *left;
+  Node *right;
+  Node *next;
+}
+Populate each next pointer to point to its next right node. If there is no next right node, the next pointer should be set to NULL.
+
+Initially, all next pointers are set to NULL.
+
+**Approach:** O(n) - O(1)
+
+1- We can make use of the next pointers that we already computed to traverse the tree breadth-first.
+
+2- When going from right to left on a given level (instead of left to right), we can just keep track of the next right neighbor for the nodes to the left while updating the next pointers. Since the pointers are going from left to right, this is easiest done using recursion.
+
+3- The left-most child node on a level is the entry point to the next level.
+
+**Code:**
+
+class Solution {
+    public Node connect(Node root) {
+        visit(root);
+        return root;
+    }
+  
+    private void visit(Node node) {
+        while (node != null) {
+            node = visitLevel(node);
+        }
+    }
+  
+  /**
+   * Takes the entry node (i. e. left-most node) to a level that already
+   * has all next pointers populated, populates the next pointers of its
+   * children, and returns the entry node to the children's level.
+   */
+  private Node visitLevel(Node node) {
+    if (node == null)
+      return null;
+    
+    Node nextChild = visitLevel(node.next);    
+    if (node.right != null) {
+      node.right.next = nextChild;
+      nextChild = node.right;
+    }
+    if (node.left != null) {
+      node.left.next = nextChild;
+      nextChild = node.left;
+    }
+    
+    return nextChild;
+  }
+
+}
+
+**Approach2:** O(n) O(n)
+
+1- use a queue to store visited nodes. 
+
+2- while !q.isEmpty(), get the size of the queue. Then within this while loop, while size > 0, remove the head, and add its children to the queue if any. Out of the inner while loop, if size > 1, that means there is a next node on this level, then currentNode.next = q.get(0), then size--.
+
+
+**314. Binary Tree Vertical Order Traversal** Medium
+
+Given a binary tree, return the vertical order traversal of its nodes' values. (ie, from top to bottom, column by column).
+
+If two nodes are in the same row and column, the order should be from left to right.
+
+Examples 1:
+
+Input: [3,9,20,null,null,15,7]
+
+   3
+  /\
+ /  \
+ 9  20
+    /\
+   /  \
+  15   7 
+
+Output:
+
+[
+  [9],
+  [3,15],
+  [20],
+  [7]
+]
+
+**Approach:** BFS O(n) O(n)
+1- At first I used DFS, however, since the order should be vertical, which means for the same column nodes at a higher level should be processed first, thus we should go with BFS instead of DFS
+
+2- use two queues, one to store nodes to be visited, one to store their column number. since this is no recursion where we can just pass pos+1/pos-1 to next recursive call, so we need a queue for the column number. 
+
+**Code:**
+
+class Solution {
+    int min = 0;
+    int max = 0;
+    public List<List<Integer>> verticalOrder(TreeNode root) {
+        List<List<Integer>> res = new ArrayList<>();
+        if (root == null) return res;
+        // construct res
+        calculateMinMax(root, 0);
+        for (int i = min; i <= max; i++) {
+            res.add(new ArrayList<>());
+        }
+        // BFS 
+        Queue<TreeNode> queue = new LinkedList<>();
+        Queue<Integer> level = new LinkedList<>();
+        queue.add(root);
+        level.add(-min);
+        while (!queue.isEmpty()) {
+            TreeNode curr = queue.poll();
+            int lv = level.poll();
+            res.get(lv).add(curr.val);
+            if (curr.left != null) {
+                queue.add(curr.left);
+                level.add(lv - 1);
+            }
+            if (curr.right != null) {
+                queue.add(curr.right);
+                level.add(lv + 1);
+            }
+        }
+        return res;
+    }
+    
+    private void calculateMinMax(TreeNode root, int index) {
+        if (root == null) return ;
+        min = Math.min(min, index);
+        max = Math.max(max, index);
+        calculateMinMax(root.left, index - 1);
+        calculateMinMax(root.right, index + 1);
+    }
+}
+
+**6. Unique Binary Search Trees** Medium
+
+Given n, how many structurally unique BST's (binary search trees) that store values 1 ... n?
+
+Example:
+
+Input: 3
+Output: 5
+
+Explanation:
+Given n = 3, there are a total of 5 unique BST's:
+
+   1         3     3      2      1
+    \       /     /      / \      \
+     3     2     1      1   3      2
+    /     /       \                 \
+   2     1         2                 3
+
+**Approach:**
+
+Given a sequence 1 ... n, we pick a number i out of the sequence as the root, then the number of unique BST with the specified root defined as F(i, n)F(i,n), is the cartesian product of the number of BST for its left and right subtrees.
+
+For example, F(3, 7)F(3,7), the number of unique BST tree with the number 3 as its root. To construct an unique BST out of the entire sequence [1, 2, 3, 4, 5, 6, 7] with 3 as the root, which is to say, we need to construct a subtree out of its left subsequence [1, 2] and another subtree out of the right subsequence [4, 5, 6, 7], and then combine them together (i.e. cartesian product). Now the tricky part is that we could consider the number of unique BST out of sequence [1,2] as G(2)G(2), and the number of of unique BST out of sequence [4, 5, 6, 7] as G(4)G(4). For G(n)G(n), it does not matter the content of the sequence, but the length of the sequence. Therefore, F(3,7)=G(2)⋅G(4). 
+
+**Code1:** O(n^n)
+
+    public int numTrees(int n) {
+        if (n == 0) return 1;// not 0, otherwise 0 * any number will be 0
+        if (n == 1) return 1;
+        int res = 0;
+        for (int i = 1; i <= n; i++){
+            res += numTrees(i-1) * numTrees(n-i); // call itself n times at each loop.
+        }
+        return res;
+    }
+
+**Code2:** O(n^2) to avoid recursive call on same length n, we use dp to store the result of numTrees(int n) when n is 1, 2,...n
+
+    public int numTrees(int n) {
+        int[] dp = new int[n+1]; // one more for 0
+        dp[0] = 1; 
+        dp[1] = 1;
+        
+        for (int i = 2; i <= n; i++){// when length is 1, 2,..., n
+            for (int j = 1; j <= i; j++){ // j is the root
+                dp[i] += dp[j-1] * dp[i-j];
+            }
+        }
+        return dp[n];
+    }
+
+**155. Min Stack** Easy
+
+Design a stack that supports push, pop, top, and retrieving the minimum element in constant time.
+
+push(x) -- Push element x onto stack.
+pop() -- Removes the element on top of the stack.
+top() -- Get the top element.
+getMin() -- Retrieve the minimum element in the stack.
+ 
+Example:
+
+MinStack minStack = new MinStack();
+minStack.push(-2);
+minStack.push(0);
+minStack.push(-3);
+minStack.getMin();   --> Returns -3.
+minStack.pop();
+minStack.top();      --> Returns 0.
+minStack.getMin();   --> Returns -2.
+
+**Code:**
+
+class MinStack {
+
+    /** initialize your data structure here. */
+    LinkedList<Integer> list;
+    PriorityQueue<Integer> pq;
+    public MinStack() {
+        this.list = new LinkedList<>();
+        this.pq = new PriorityQueue<>();
+    }
+    
+    public void push(int x) {
+        list.add(x);
+        pq.add(x);
+    }
+    
+    public void pop() {
+        int i = top();
+        pq.remove(i);
+        list.remove(list.size()-1);
+        
+    }
+    
+    public int top() {
+        return list.get(list.size()-1);
+    }
+    
+    public int getMin() {
+        return pq.peek();
+    }
+}
+
+**232. Implement Queue using Stacks** Easy
+
+Implement the following operations of a queue using stacks.
+
+push(x) -- Push element x to the back of queue.
+pop() -- Removes the element from in front of queue.
+peek() -- Get the front element.
+empty() -- Return whether the queue is empty.
+
+**Code:**
+
+class MyQueue {
+
+    /** Initialize your data structure here. */
+    Stack<Integer> s; // true
+    Stack<Integer> revS;
+    boolean flag = true;
+    public MyQueue() {
+        this.s = new Stack<>();
+        this.revS = new Stack<>();
+    }
+    
+    /** Push element x to the back of queue. */
+    public void push(int x) {
+        if (!flag) {
+            while(!revS.isEmpty()){
+                s.push(revS.pop());
+            }
+            flag = true;
+        }
+        s.push(x);
+    }
+    
+    /** Removes the element from in front of queue and returns that element. */
+    public int pop() {
+        if (flag){
+            while(!s.isEmpty()){
+                revS.push(s.pop());
+            }
+            flag = false;
+        }
+        return revS.pop();
+    }
+    
+    /** Get the front element. */
+    public int peek() {
+       if (flag){
+            while(!s.isEmpty()){
+                revS.push(s.pop());
+            }
+            flag = false;
+        }
+        return revS.peek();    
+    }
+    
+    /** Returns whether the queue is empty. */
+    public boolean empty() {
+        if(flag) return s.isEmpty();
+        return revS.isEmpty();
+    }
 }
