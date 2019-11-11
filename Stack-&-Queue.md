@@ -624,6 +624,7 @@ e.g.4: 14/2*7 (must be processed from left to right)
 **Code:**
 
 public int calculate(String s) {
+
     Stack<Integer> st = new Stack<>();
     s = s.trim();
     s = "+" + s;
@@ -693,7 +694,9 @@ We're trying to make each operator followed by a digit, so we need to prefix a "
 **Code:**
 
  import java.util.StringTokenizer;
+
  public int calculate(String s) {
+
         Stack<Integer> stack = new Stack<>();
         StringTokenizer st = new StringTokenizer("+" + s, "+-*/", true);
         int res = 0;
