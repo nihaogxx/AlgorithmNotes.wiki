@@ -1223,10 +1223,13 @@ public class NestedIterator implements Iterator<Integer> {
 **Code:**
 
 public class NestedIterator implements Iterator<Integer> {
+
     private Queue<Integer> queue = new LinkedList<>();
+
     public NestedIterator(List<NestedInteger> nestedList) {
         build(nestedList);
     }
+
     public void build(List<NestedInteger> nestedList){
         if(nestedList==null || nestedList.size()==0) return ;
         for(NestedInteger nestedInteger : nestedList){
