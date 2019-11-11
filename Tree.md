@@ -675,6 +675,7 @@ Space complexity : is the same as time complexity here O(N).
 **Code:**
 
   public int minDepth(TreeNode root) {
+
     LinkedList<Pair<TreeNode, Integer>> stack = new LinkedList<>();
     if (root == null) {
       return 0;
@@ -1296,6 +1297,7 @@ If at any point in the traversal, any two of the three flags left, right or mid 
 **Code:**
 
 class Solution {
+
     public TreeNode res;
     public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
         
@@ -1710,7 +1712,6 @@ the following code is following the format mentioned above, but a more efficient
 **Code1:**
 
 public class Codec {
-
     
     // Encodes a tree to a single string.
     public String serialize(TreeNode root) {
@@ -1793,7 +1794,9 @@ public class Codec {
 **Code2:**
 
 // Serialization
+
 public class Codec {
+
   public String rserialize(TreeNode root, String str) {
     // Recursive serialization.
     if (root == null) {
@@ -1807,6 +1810,7 @@ public class Codec {
   }
 
   // Encodes a tree to a single string.
+
   public String serialize(TreeNode root) {
     return rserialize(root, "");
   }
@@ -1830,6 +1834,7 @@ public class Codec {
 
   // Decodes your encoded data to tree.
   public TreeNode deserialize(String data) {
+
     String[] data_array = data.split(",");
     List<String> data_list = new LinkedList<String>(Arrays.asList(data_array));
     return rdeserialize(data_list);
@@ -1878,6 +1883,7 @@ It's guaranteed that the values of the tree are unique.
 **Code:**
 
 class Solution {
+
     public TreeNode parent = null;
     public TreeNode res = null;
     public TreeNode inorderSuccessor(TreeNode root, TreeNode p) {
@@ -1914,7 +1920,7 @@ class Solution {
     
 }
 
-**270. Closest Binary Search Tree Value **Easy
+**270. Closest Binary Search Tree Value** Easy
 
 Given a non-empty binary search tree and a target value, find the value in the BST that is closest to the target.
 
@@ -1946,6 +1952,7 @@ Output: 4
 **Code:**
 
     public int closestValue(TreeNode root, double target) {
+
         if (root == null) return -1;
         
         TreeNode parentL = null;
@@ -1995,6 +2002,7 @@ Output: 4
 **Code:**
 
 class Solution {
+
   public void inorder(TreeNode root, List<Integer> nums) {
     if (root == null) return;
     inorder(root.left, nums);
@@ -2019,6 +2027,7 @@ class Solution {
 You are given a perfect binary tree where all leaves are on the same level, and every parent has two children. The binary tree has the following definition:
 
 struct Node {
+
   int val;
   Node *left;
   Node *right;
@@ -2042,6 +2051,7 @@ Initially, all next pointers are set to NULL.
 /*
 // Definition for a Node.
 class Node {
+
     public int val;
     public Node left;
     public Node right;
@@ -2087,11 +2097,13 @@ class Solution {
 Given a binary tree
 
 struct Node {
+
   int val;
   Node *left;
   Node *right;
   Node *next;
 }
+
 Populate each next pointer to point to its next right node. If there is no next right node, the next pointer should be set to NULL.
 
 Initially, all next pointers are set to NULL.
@@ -2107,6 +2119,7 @@ Initially, all next pointers are set to NULL.
 **Code:**
 
 class Solution {
+
     public Node connect(Node root) {
         visit(root);
         return root;
@@ -2123,7 +2136,9 @@ class Solution {
    * has all next pointers populated, populates the next pointers of its
    * children, and returns the entry node to the children's level.
    */
+
   private Node visitLevel(Node node) {
+
     if (node == null)
       return null;
     
@@ -2177,6 +2192,7 @@ Output:
 ]
 
 **Approach:** BFS O(n) O(n)
+
 1- At first I used DFS, however, since the order should be vertical, which means for the same column nodes at a higher level should be processed first, thus we should go with BFS instead of DFS
 
 2- use two queues, one to store nodes to be visited, one to store their column number. since this is no recursion where we can just pass pos+1/pos-1 to next recursive call, so we need a queue for the column number. 
@@ -2184,6 +2200,7 @@ Output:
 **Code:**
 
 class Solution {
+
     int min = 0;
     int max = 0;
     public List<List<Integer>> verticalOrder(TreeNode root) {
