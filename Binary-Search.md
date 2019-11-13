@@ -29,7 +29,7 @@ public class Solution extends VersionControl {
     
     
     public int helper(int start, int end){
-        while(start < end){
+        while(start < end){ // cannot = here, may lead to ETL when start overflows, start always = end 
             int mid = start + (end - start) / 2; // (start + end)/2 may lead to int overflow, e.g. start = end = 2147483647
             
             if (!isBadVersion(mid)){
@@ -39,12 +39,12 @@ public class Solution extends VersionControl {
                 end = mid;
             }
         }
-        // start = end
+        // start = end. return -1 when there is no bad version
         return (isBadVersion(start)) ? start : -1;
     }
 }
 
-**Code2:**  Cleaner
+**Code2:**  Code is cleaner 
 
 public int firstBadVersion(int n) {
 
@@ -58,5 +58,5 @@ public int firstBadVersion(int n) {
             left = mid + 1;
         }
     }
-    return left;
+    return left; // this is to assume there must be a bad version.
 }
