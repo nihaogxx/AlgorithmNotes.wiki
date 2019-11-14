@@ -121,7 +121,7 @@ Example 2:
 Input: nums = [4,5,6,7,0,1,2], target = 3
 Output: -1
 
-**Approach1** Binary Search O(lg(n) O(1)
+**Approach 1**  Binary Search O(lg(n) O(1)
 
 1- Find a rotation index rotation_index, i.e. index of the smallest element in the array. Binary search works just perfect here.
 
@@ -198,7 +198,7 @@ class Solution {
     }
 }
 
-Approach 2: One pass
+**Approach 2**: One pass
 
 Instead of two passes, all this could be done in one pass. 
 
@@ -229,6 +229,7 @@ We're here because the target is not found. Return -1.
 **Code:**
 
   public int search(int[] nums, int target) {
+
     int start = 0, end = nums.length - 1;
     while (start <= end) {
       int mid = start + (end - start) / 2;
