@@ -98,3 +98,149 @@ class Solution {
         return start; // or end+1, cuz when the while breaks, start = end + 1
     }
 }
+
+**33. Search in Rotated Sorted Array** Medium
+
+Suppose an array sorted in ascending order is rotated at some pivot unknown to you beforehand.
+
+(i.e., [0,1,2,4,5,6,7] might become [4,5,6,7,0,1,2]).
+
+You are given a target value to search. If found in the array return its index, otherwise return -1.
+
+You may assume no duplicate exists in the array.
+
+Your algorithm's runtime complexity must be in the order of O(log n).
+
+Example 1:
+
+Input: nums = [4,5,6,7,0,1,2], target = 0
+Output: 4
+
+Example 2:
+
+Input: nums = [4,5,6,7,0,1,2], target = 3
+Output: -1
+
+**Approach1** Binary Search O(lg(n) O(1)
+
+1- Find a rotation index rotation_index, i.e. index of the smallest element in the array. Binary search works just perfect here.
+
+2- rotation_index splits array in two parts. Compare nums[0] and target to identify in which part one has to look for target.
+
+3- Perform a binary search in the chosen part of the array.
+
+**Code:**
+
+class Solution {
+
+    public int search(int[] nums, int target) {
+        if (nums.length == 0) return -1;
+        if (nums.length == 1) {
+            return (nums[0] == target) ? 0 : -1;
+        }
+        
+        int pivot = findPivot(0, nums.length-1, nums);
+        int start = 0;
+        int end = nums.length - 1;
+        
+        if (nums[pivot] == target) return pivot;
+        
+        // no rotation
+        if (pivot == 0){
+            return binarySearch(start, end, target, nums);
+        }
+        
+        // compare the ORIGINAL number at the pivot 
+        if (nums[0] > target){
+            start = pivot;
+        }
+        else end = pivot;
+        
+        return binarySearch(start, end, target, nums);
+        
+    }
+    
+    public int findPivot(int start, int end, int[] nums){
+        
+        if (nums[start] < nums[end]) {// no rotation or rotate at 0
+            return 0;
+        }
+        
+        while (start <= end) {
+            int pivot = (start + end) / 2;
+            // when there are only two elements, the second one must be the pivot cuz we have 
+            //ruled out the possibility that there is no rotation (pivot is at the first position) 
+            //at the first line of code. so we actually will never hit the case where start = end.
+            if (nums[pivot] > nums[pivot + 1])
+                return pivot + 1;
+            
+            else {
+                if (nums[pivot] < nums[start]) //pivot is at left part
+                end = pivot - 1;
+                else start = pivot + 1;    //pivot is at right part
+            }
+        }
+        return 0;
+    }
+    
+    public int binarySearch(int start, int end, int target, int[] nums){
+        while (start <= end){
+            int mid = (start + end)/2;
+            if (nums[mid] == target) {
+                return mid;
+            }
+            if (nums[mid] > target) {
+                end = mid - 1;
+            }
+            else start = mid + 1;
+        }
+        return -1;
+    }
+}
+
+Approach 2: One pass
+
+Instead of two passes, all this could be done in one pass. 
+
+1- Initiate start to be equal to 0, and end to be equal to n - 1.
+
+2- Perform standard binary search. While start <= end:
+ 
+   Take an index in the middle mid as a pivot.
+
+   If nums[mid] == target, the job is done, return mid.
+
+   Now there could be two situations:
+
+      - Pivot element is larger than the first element in the array, i.e. the part of array from the first element to the pivot one is non-rotated.
+
+        If the target is in that non-rotated part as well: go left: end = mid - 1.
+
+        Otherwise: go right: start = mid + 1.
+
+      - Pivot element is smaller than the first element of the array, i.e. the rotation index is somewhere between 0 and mid. That means that the part of array from the pivot element to the last one is non-rotated.
+
+        If target is in that non-rotated part as well: go right: end = mid + 1.
+
+        Otherwise: go left: start = mid - 1.
+
+We're here because the target is not found. Return -1.
+
+**Code:**
+
+  public int search(int[] nums, int target) {
+    int start = 0, end = nums.length - 1;
+    while (start <= end) {
+      int mid = start + (end - start) / 2;
+      if (nums[mid] == target) return mid;
+      else if (nums[mid] >= nums[start]) {
+        if (target >= nums[start] && target < nums[mid]) end = mid - 1;
+        else start = mid + 1;
+      }
+      else {
+        if (target <= nums[end] && target > nums[mid]) start = mid + 1;
+        else end = mid - 1;
+      }
+    }
+    return -1;
+  }
