@@ -182,6 +182,8 @@ class Solution {
         }
         return 0;
     }
+
+
     
     public int binarySearch(int start, int end, int target, int[] nums){
         while (start <= end){
@@ -234,14 +236,188 @@ We're here because the target is not found. Return -1.
     while (start <= end) {
       int mid = start + (end - start) / 2;
       if (nums[mid] == target) return mid;
-      else if (nums[mid] >= nums[start]) {
-        if (target >= nums[start] && target < nums[mid]) end = mid - 1;
+      else if (nums[mid] >= nums[start]) { // left part is unrotated
+        if (target >= nums[start] && target < nums[mid]) end = mid - 1; 
         else start = mid + 1;
       }
-      else {
+      else {// right part is unrotated
         if (target <= nums[end] && target > nums[mid]) start = mid + 1;
         else end = mid - 1;
       }
     }
     return -1;
   }
+
+**81. Search in Rotated Sorted Array II** Medium
+
+Suppose an array sorted in ascending order is rotated at some pivot unknown to you beforehand.
+
+(i.e., [0,0,1,2,2,5,6] might become [2,5,6,0,0,1,2]).
+
+You are given a target value to search. If found in the array return true, otherwise return false.
+
+Example 1:
+
+Input: nums = [2,5,6,0,0,1,2], target = 0
+Output: true
+Example 2:
+
+Input: nums = [2,5,6,0,0,1,2], target = 3
+Output: false
+Follow up:
+
+This is a follow up problem to Search in Rotated Sorted Array, where nums may contain duplicates.
+Would this affect the run-time complexity? How and why?
+
+Run-time complexity is O(n) because in the worst case all the numbers are the same so we are cutting all elements one by one.
+
+**Code:**
+
+class Solution {
+
+    // {1, 1, 1, 1, 3}, 3
+    public boolean search(int[] nums, int target) {
+        if (nums == null || nums.length == 0) return false;
+        int left = 0, right = nums.length - 1;
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] == target)  return true;
+            if (nums[mid] > nums[left]) {
+                if (nums[left] <= target && nums[mid] > target)  right = mid - 1;
+                else left = mid + 1;                   
+            } else if (nums[mid] < nums[left]) {
+                if (nums[mid] < target && nums[right] >= target) left = mid + 1;
+                else right = mid - 1;
+            } else { 
+                // cut left off cuz nums[left] = nums[mid] and nums[mid] was checked not = taget 
+                // so no need to check nums[left]
+                left++;
+            }
+        }
+        return false;
+    }   
+}
+
+
+**153. Find Minimum in Rotated Sorted Array** Medium
+
+Suppose an array sorted in ascending order is rotated at some pivot unknown to you beforehand.
+
+(i.e.,  [0,1,2,4,5,6,7] might become  [4,5,6,7,0,1,2]).
+
+Find the minimum element.
+
+You may assume no duplicate exists in the array.
+
+Example 1:
+
+Input: [3,4,5,1,2] 
+Output: 1
+Example 2:
+
+Input: [4,5,6,7,0,1,2]
+Output: 0
+
+**Code:**
+
+class Solution {
+
+    public int findMin(int[] nums) {
+        
+        if (nums.length == 0 || nums == null) return -1;
+        if (nums.length == 1) return nums[0];
+        int pivot = findPivot(nums, 0, nums.length-1);
+        System.out.println(pivot + "");
+        return nums[pivot];
+    }
+    
+    public int findPivot(int[] nums, int start, int end) {
+        // [4,5,1,2,3]
+        // rule out the case where there is no rotation, 
+        // otherwise cause indexOutOfBounds exception on (nums[mid] > nums[mid+1])
+        if (nums[start] < nums[end]) return 0; 
+        
+        while (start <= end) {
+            int mid = start + (end - start)/2;
+            if (nums[mid] > nums[mid+1]){
+                return mid+1;
+            }
+            else {
+                if (nums[mid] < nums[start]){ // pivot is in left part
+                    end = mid - 1; 
+                    
+                }
+                //when end - start = 1, then mid = start, and nums[mid] = nums[start], we handle it same way we handle (nums[mid] > nums[start])
+                // pivot is in left part 
+                else start = mid + 1; 
+            }
+        }
+        return 0;// no rotation
+    }
+    
+}
+
+**162. Find Peak Element** Medium
+
+A peak element is an element that is greater than its neighbors.
+
+Given an input array nums, where nums[i] ≠ nums[i+1], find a peak element and return its index.
+
+The array may contain multiple peaks, in that case return the index to any one of the peaks is fine.
+
+You may imagine that nums[-1] = nums[n] = -∞.
+
+Example 1:
+
+Input: nums = [1,2,3,1]
+Output: 2
+Explanation: 3 is a peak element and your function should return the index number 2.
+
+Example 2:
+
+Input: nums = [1,2,1,3,5,6,4]
+Output: 1 or 5 
+Explanation: Your function can return either index number 1 where the peak element is 2, 
+             or index number 5 where the peak element is 6.
+
+Note:
+
+Your solution should be in logarithmic complexity.
+
+
+**Approach1:**  Binary Search  O(lgn)
+
+1- since the num[0] and nums[n] can be a peak too, so the peak of a descending array is its head and the peak of an ascending array is its end.
+
+2- we find the mid point and see weather it's on a descending or ascending array by comparing nums[mid] to nums[mid+1]. 
+
+3- if ascending (nums[mid+1] > nums[mid]), then peak must be on the right, else on the left.
+
+**Code:**
+
+    public int findPeakElement(int[] nums) {
+        
+        return helper(nums, 0, nums.length-1);
+        
+    }
+    
+    public int helper(int[] nums, int start, int end){
+        if (start == end) return start;
+        
+        int mid = (start + end)/2;
+        if (nums[mid] > nums[mid+1]){
+            return helper(nums, start, mid);
+        }
+        return helper(nums, mid+1, end);
+    }
+
+**Approach 2:** Linear Scan   O(n)
+
+    public int findPeakElement(int[] nums) {
+
+        for (int i = 0; i < nums.length - 1; i++) {
+            if (nums[i] > nums[i + 1])
+                return i;
+        }
+        return nums.length - 1;
+    }
