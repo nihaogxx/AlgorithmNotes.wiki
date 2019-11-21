@@ -608,11 +608,21 @@ The result can be in any order.
 
 Follow up:
 
-What if the given array is already sorted? How would you optimize your algorithm? (approach2)
+What if the given array is already sorted? How would you optimize your algorithm? (approach2: O(m+n) if sorted - O(1))
 
-What if nums1's size is small compared to nums2's size? Which algorithm is better? (approach1 cuz we save memory by use a hashmap for only the smaller array
+What if nums1's size is small compared to nums2's size? Which algorithm is better? (approach1 cuz we save memory by use a hashmap for only the smaller array)
 
-What if elements of nums2 are stored on disk, and the memory is limited such that you cannot load all elements into the memory at once? (use hashmap cuz we can load 
+What if elements of nums2 are stored on disk, and the memory is limited such that you cannot load all elements into the memory at once:
+
+- If nums1 fits into the memory, we can use Approach 1 to collect counts for nums1 into a hash map. Then, we can sequentially load and process nums2.
+
+- If neither of the arrays fit into the memory, we can apply some partial processing strategies:
+
+     - Split the numeric range into subranges that fits into the memory. Modify Approach 1 to collect counts 
+       only within a given subrange, and call the method multiple times (for each subrange).
+
+     - Use an external sort for both arrays. Modify Approach 2 to load and process arrays sequentially.
+
 
 **Approach1:** HashMap  O(m+n) - O(min(m+n))
 
