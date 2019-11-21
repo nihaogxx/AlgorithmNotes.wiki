@@ -230,23 +230,27 @@ We're here because the target is not found. Return -1.
 
 **Code:**
 
-  public int search(int[] nums, int target) {
+public int search(int[] nums, int target) {
 
+    if (nums == null || nums.length == 0) return -1;
     int start = 0, end = nums.length - 1;
-    while (start <= end) {
+    while (start + 1 < end) {
       int mid = start + (end - start) / 2;
       if (nums[mid] == target) return mid;
-      else if (nums[mid] >= nums[start]) { // left part is unrotated
-        if (target >= nums[start] && target < nums[mid]) end = mid - 1; 
+      else if (nums[mid] > nums[start]) { // left part is unrotated
+        if (target >= nums[start] && target <= nums[mid]) end = mid-1; 
         else start = mid + 1;
       }
       else {// right part is unrotated
-        if (target <= nums[end] && target > nums[mid]) start = mid + 1;
+        if (target <= nums[end] && target >= nums[mid]) start = mid+1;
         else end = mid - 1;
       }
     }
+
+    if (nums[start] == target) return start;
+    if (nums[end] == target) return end;
     return -1;
-  }
+}
 
 **81. Search in Rotated Sorted Array II** Medium
 
@@ -279,22 +283,22 @@ class Solution {
     public boolean search(int[] nums, int target) {
         if (nums == null || nums.length == 0) return false;
         int left = 0, right = nums.length - 1;
-        while (left <= right) {
+        while (left + 1 < right) {
             int mid = left + (right - left) / 2;
             if (nums[mid] == target)  return true;
             if (nums[mid] > nums[left]) {
-                if (nums[left] <= target && nums[mid] > target)  right = mid - 1;
+                if (nums[left] <= target && nums[mid] >= target)  right = mid - 1;
                 else left = mid + 1;                   
             } else if (nums[mid] < nums[left]) {
-                if (nums[mid] < target && nums[right] >= target) left = mid + 1;
+                if (nums[mid] <= target && nums[right] >= target) left = mid + 1;
                 else right = mid - 1;
-            } else { 
+            } else {
                 // cut left off cuz nums[left] = nums[mid] and nums[mid] was checked not = taget 
                 // so no need to check nums[left]
                 left++;
             }
         }
-        return false;
+        return nums[left] == target || nums[right] == target;
     }   
 }
 
@@ -421,3 +425,268 @@ Your solution should be in logarithmic complexity.
         }
         return nums.length - 1;
     }
+
+**374. Guess Number Higher or Lower** Easy
+
+the Guess Game. The game is as follows:
+
+I pick a number from 1 to n. You have to guess which number I picked.
+
+Every time you guess wrong, I'll tell you whether the number is higher or lower.
+
+You call a pre-defined API guess(int num) which returns 3 possible results (-1, 1, or 0):
+
+-1 : My number is lower
+ 1 : My number is higher
+ 0 : Congrats! You got it!
+
+Example :
+
+Input: n = 10, pick = 6
+Output: 6
+
+**Code:**
+
+    public int guessNumber(int n) {
+        
+        int l = 1;
+        int r = n;
+        while (l <= r) {
+            int mid = l + (r - l)/2;
+            if (guess(mid) == 0) return mid;
+            if (guess(mid) < 0) {
+                r = mid - 1;
+            }
+            else l = mid + 1;
+        }
+        return -1;
+        
+    }
+
+**34. Find First and Last Position of Element in Sorted Array** Medium
+
+Given an array of integers nums sorted in ascending order, find the starting and ending position of a given target value.
+
+Your algorithm's runtime complexity must be in the order of O(log n).
+
+If the target is not found in the array, return [-1, -1].
+
+Example 1:
+
+Input: nums = [5,7,7,8,8,10], target = 8
+Output: [3,4]
+
+Example 2:
+
+Input: nums = [5,7,7,8,8,10], target = 6
+Output: [-1,-1]
+
+**Approach:** Binary Search
+
+1- we run binary search twice, first time to find the start point, second time to find the right point
+
+2- the start and end pointers move the same way as in normal binary search when nums[mid] > target or < target
+
+3- when nums[mid] = target and we are to find the start point, we move the end pointer to mid because the start point cannot be on the right side of mid
+
+4- when nums[mid] = target, and we r to find the end point, we move the start pointer to mid because the end point cannot be on the left side of mid.
+
+**Code:**
+
+    public int[] searchRange(int[] nums, int target) {
+
+        int[] res = {-1, -1};
+        if (nums == null || nums.length == 0) return res;
+        int st_point = -1, end_point = -1;
+        int start = 0, end = nums.length-1;
+        
+        // find the start point
+        while (start + 1 < end) {
+            int mid = start + (end - start)/2;
+            if (nums[mid] >= target){
+                end = mid;
+            }
+            else start = mid;
+        }
+        if (nums[start] == target) st_point = start;
+        else if (nums[end] == target) st_point = end;
+        if (st_point == -1) return res;
+        
+        start = 0;
+        end = nums.length-1;
+        // find the end point
+        while (start+1 < end){
+            int mid = start + (end - start)/2;
+            if (nums[mid] <= target) {
+                start = mid;
+            }
+            else end =  mid;
+        }
+        if (nums[end] == target) end_point = end;
+        else if (nums[start] == target) end_point =  start;
+        res[0] = st_point;
+        res[1] = end_point;
+        
+        return res;
+        
+    }
+
+**349. Intersection of Two Arrays** Easy
+
+Given two arrays, write a function to compute their intersection.
+
+Example 1:
+
+Input: nums1 = [1,2,2,1], nums2 = [2,2]
+Output: [2]
+
+Example 2:
+
+Input: nums1 = [4,9,5], nums2 = [9,4,9,8,4]
+Output: [9,4]
+Note:
+
+Each element in the result must be unique.
+The result can be in any order.
+
+**Approach1:** Sorting  O(nlogn + mlgm) - O(1)  Time Complexity O(n) if the array are already sorted
+
+**Code:**
+
+    public int[] intersection(int[] nums1, int[] nums2) {
+
+            public int[] intersection(int[] nums1, int[] nums2) {
+        if (nums1.length == 0 || nums2.length == 0) return new int[0];
+        
+        Arrays.sort(nums1);
+        Arrays.sort(nums2);
+        
+        List<Integer> list = new ArrayList<>();
+        int i = 0, j = 0;
+        
+        while (i < nums1.length && j < nums2.length){
+            if (nums1[i] == nums2[j]){
+                if (!list.contains(nums1[i])){
+                    list.add(nums1[i]);
+                }
+                i++;
+                j++;
+            }
+            else if(nums1[i] < nums2[j]){
+                i++;
+            }
+            else j++;
+        }
+
+        int[] res = new int[list.size()]; // can use nums1 to store result. see next problem
+        for (int x = 0; x < res.length; x++) {
+            res[x] = list.get(x);           
+        }
+        return res;
+    }
+
+
+**Approach2:** Two Sets O(m+n) - O(m+n) 
+
+**350. Intersection of Two Arrays II**
+
+Given two arrays, write a function to compute their intersection.
+
+Example 1:
+
+Input: nums1 = [1,2,2,1], nums2 = [2,2]
+Output: [2,2]
+
+Example 2:
+
+Input: nums1 = [4,9,5], nums2 = [9,4,9,8,4]
+Output: [4,9]
+Note:
+
+Each element in the result should appear as many times as it shows in both arrays.
+The result can be in any order.
+
+Follow up:
+
+What if the given array is already sorted? How would you optimize your algorithm? (approach2)
+
+What if nums1's size is small compared to nums2's size? Which algorithm is better? (approach1 cuz we save memory by use a hashmap for only the smaller array
+
+What if elements of nums2 are stored on disk, and the memory is limited such that you cannot load all elements into the memory at once? (use hashmap cuz we can load 
+
+**Approach1:** HashMap  O(m+n) - O(min(m+n))
+
+For the previous problem, we used a hash set to achieve a linear time complexity. Here, we need to use a hash map to track the count for each number.
+
+We collect numbers and their counts from one of the arrays into a hash map. Then, we iterate along the second array, and check if the number exists in the hash map and its count is positive. If so - add the number to the result and decrease its count in the hash map.
+
+It's a good idea to check array sizes and use a hash map for the smaller array. It will reduce memory usage when one of the arrays is very large.
+
+Algorithm
+
+If nums1 is larger than nums2, swap the arrays.
+
+For each element in nums1:
+
+Add it to the hash map m.
+
+Increment the count if the element is already there.
+Initialize the insertion pointer (k) with zero.
+
+Iterate along nums2:
+
+If the current number is in the hash map and count is positive:
+
+Copy the number into nums1[k], and increment k.
+
+Decrement the count in the hash map.
+
+Return first k elements of nums1.
+
+For our solutions here, we use one of the arrays to store the result. As we find common numbers, we copy them to the first array starting from the beginning. 
+
+**Code:**
+
+public int[] intersect(int[] nums1, int[] nums2) {
+
+    if (nums1.length > nums2.length) {
+        return intersect(nums2, nums1);
+    }
+    HashMap<Integer, Integer> m = new HashMap<>();
+    for (int n : nums1) {
+        m.put(n, m.getOrDefault(n, 0) + 1);
+    }
+    int k = 0;
+    for (int n : nums2) {
+        int cnt = m.getOrDefault(n, 0);
+        if (cnt > 0) {
+            nums1[k++] = n;
+            m.put(n, cnt - 1);
+        }
+    }
+    return Arrays.copyOfRange(nums1, 0, k);
+}
+
+**Approach2:** Sorting (faster)   O(nlogn+mlogm) - O(1)
+
+same as last problem. one way to optimize memory complexity is to use nums1 to store result.
+
+**Code:**
+
+public int[] intersect(int[] nums1, int[] nums2) {
+
+    Arrays.sort(nums1);
+    Arrays.sort(nums2);
+    int i = 0, j = 0, k = 0;
+    while (i < nums1.length && j < nums2.length) {
+        if (nums1[i] < nums2[j]) {
+            ++i;
+        } else if (nums1[i] > nums2[j]) {
+            ++j;
+        } else {
+            nums1[k++] = nums1[i++];
+            ++j;
+        }
+    }
+    return Arrays.copyOfRange(nums1, 0, k);
+}
