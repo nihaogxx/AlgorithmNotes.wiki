@@ -745,6 +745,7 @@ return its depth = 3.
 **Code:**
 
 class Solution {
+
     int maxD = 0;
     public int maxDepth(TreeNode root) {
         
@@ -794,6 +795,7 @@ Given the following tree [3,9,20,null,null,15,7]:
 **Code:**
 
     public boolean isBalanced(TreeNode root) {
+
         if (root == null) return true;
         
         return isBalanced(root.left) && isBalanced(root.right) && (Math.abs(height(root.left) - height(root.right))) <= 1;
@@ -946,13 +948,36 @@ Given a binary tree, collect a tree's nodes as if you were doing this: Collect a
 
 **Approach2:**
 
-1- use a global hash map to store <height, nodes of this height>
+    public List<List<Integer>> findLeaves(TreeNode root) {
 
-2- use an global int maxH to track the max height
+        List<List<Integer>> result = new ArrayList<List<Integer>>();
+        findLeaves(root, result);
+        
+        return result;
+    }
+    
+    public int findLeaves(TreeNode root, List<List<Integer>> result){
+        if(root == null){
 
-3- in the height function: get the height of each node (maxDepth), if the map contains this height, get the list and add the node to it, if not, create a new list. then compare maxH to current height and update maxH.
-
-4- in the main function: call height(root) to get the maxH updated. traverse the map and add each layer of the map to the res.
+            return -1;
+        }
+        
+        int lHeight = findLeaves(root.left, result);
+        int rHeight = findLeaves(root.right, result);
+        
+        int nodeHeight = Math.max(lHeight, rHeight) + 1;
+        List<Integer> list;
+        
+        if(nodeHeight <= result.size() - 1){
+            list = result.get(nodeHeight);
+        } else {
+            list = new ArrayList<Integer>();
+            result.add(list);
+        }
+        list.add(root.val);
+        
+        return nodeHeight;
+    }
 
 **107. Binary Tree Level Order Traversal II** (compare to 102)
 
