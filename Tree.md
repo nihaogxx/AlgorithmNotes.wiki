@@ -1030,7 +1030,7 @@ return its bottom-up level order traversal as:
 
 Approach2: DFS + recurssion
 
-1- get the max height while creating a new list for each level
+1- build the List<List<Integer>> res by adding a new empty list when the current level >= res.size()
 
 2- traverse the tree and add nodes to their corresponding list by their level
 
@@ -1038,8 +1038,7 @@ Approach2: DFS + recurssion
 
 class Solution {
     
-    public int maxH = -1; // height: -1    depth: 0
-    public List<List<Integer>> levelOrderBottom(TreeNode root) {
+       public List<List<Integer>> levelOrderBottom(TreeNode root) {
         List<List<Integer>> res = new LinkedList<>();
         if (root == null) return res;
         getHeight(root, 0, res);
@@ -1051,9 +1050,9 @@ class Solution {
         
         if (p != null) {
             
-            if (height > maxH) {
+            if (height >= res.size()) {
                 res.add(new LinkedList<>());
-                maxH = height;
+            
             }
             
             getHeight(p.left, height + 1, res);
@@ -1065,7 +1064,7 @@ class Solution {
         
         if (p != null){
             
-            List<Integer> list = res.get(maxH - level);
+            List<Integer> list = res.get(res.size()-1 - level);
             list.add(p.val);
             addNodes(p.left, res, level+1);
             addNodes(p.right, res, level + 1);
@@ -1271,6 +1270,7 @@ Explanation: The LCA of nodes 2 and 8 is 6.
 **Code:**
 
     public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+
         if (root == null) return root;
         if(q == p) return q;
         // p and q are on different subtrees of root
@@ -1329,8 +1329,10 @@ class Solution {
         findNodes(root, p, q);
         return res;
     }
-    
-    public boolean findNodes(TreeNode root, TreeNode p, TreeNode q){
+    // we get the res when flags from two subtrees both return true at one node, not when we find both nodes
+    // so we need a helper function returning a boolean
+    public boolean findNodes(TreeNode root, TreeNode p, TreeNode q){ 
+
         if (root == null) return false;
         // base case: find one of them
         int mid = (root == p || root == q) ? 1:0;
@@ -1824,6 +1826,7 @@ public class Codec {
 public class Codec {
 
   public String rserialize(TreeNode root, String str) {
+
     // Recursive serialization.
     if (root == null) {
       str += "null,";
@@ -1843,7 +1846,9 @@ public class Codec {
 }
 
 public class Codec {
-  public TreeNode rdeserialize(List<String> l) {
+
+  public TreeNode rDeserialize(List<String> l) {
+
     // Recursive deserialization.
     if (l.get(0).equals("null")) {
       l.remove(0);
@@ -1967,7 +1972,7 @@ Input: root = [4,2,5,1,3], target = 3.714286
 
 Output: 4
 
-**Approach:**  O(n) O(1)
+**Approach:**  O(h) O(1)
 
 1- we create three variables: 1. parent to track the parent of the current node, so that when we go beyond the tree, we still have the access to the last visited node; 2. parentL to store the parent of the current node's lowest ancestor who is a left child, we need that if the target is greater than the last visited node; 3. parentR to store the parent of the current node's lowest ancestor who is a right child, we need that if the target is smaller than the last visited node.
 
@@ -2191,7 +2196,33 @@ class Solution {
 
 1- use a queue to store visited nodes. 
 
-2- while !q.isEmpty(), get the size of the queue. Then within this while loop, while size > 0, remove the head, and add its children to the queue if any. Out of the inner while loop, if size > 1, that means there is a next node on this level, then currentNode.next = q.get(0), then size--.
+2- while !q.isEmpty(), get the size of the queue. Then within this while loop, while size > 0, remove the head, and add its children to the queue if any. Out of the inner while loop, if size > 1, that means there is a next node on this level, then currentNode.next = q.peek(), then size--.
+
+**Code:**
+
+    public Node connect(Node root) {
+        if (root == null) return null;
+        Queue<Node> q = new LinkedList<>();
+        q.add(root);
+        
+        while(!q.isEmpty()){
+            
+            int size = q.size();
+            while (size-- > 0){
+                Node node = q.poll();
+                if (node.left != null) {
+                    q.add(node.left);
+                }
+                if (node.right != null){
+                    q.add(node.right);
+                }
+                if (size > 0){ // has a next node
+                    node.next = q.peek(); // queue does have get()
+                }
+            }
+        }
+        return root;
+    }
 
 
 **314. Binary Tree Vertical Order Traversal** Medium
@@ -2271,7 +2302,7 @@ class Solution {
     }
 }
 
-**6. Unique Binary Search Trees** Medium
+**96. Unique Binary Search Trees** Medium
 
 Given n, how many structurally unique BST's (binary search trees) that store values 1 ... n?
 
