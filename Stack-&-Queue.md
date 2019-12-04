@@ -388,18 +388,20 @@ Notice that a/aa/aaa/file1.txt is not the longest file path, if there is another
     public int lengthLongestPath(String input) {
         int maxlen=0;
         Stack<Integer> stack=new Stack<>();
-        stack.push(0);
+        stack.push(0); // parent's length
 
         for(String s: input.split("\n")){
             //Find the number of \t
-            int lev = s.lastIndexOf("\t")+1; // e.g."\t\t\tfile2.ext", last index is 2, "\t" takes one position
+            int lev = s.lastIndexOf("\t")+1; // number of "\t". e.g."\t\t\tfile2.ext", last index is 2, "\t" takes one position, it has three "\t".
 
-            //lev+1 represents the number of parents of current level. And in stack, it may have the paths which are at the same level as the current. This step is aimed to find the parent directory of current level in stack (actually it is the length of parent) 
-            while(lev+1 < stack.size()) {// +1 because of the 0 we pushed in at the begining
+            //lev = the number of "\t" the current level has, since the first level has 0 "\t", so we actually have reached the (lev+1)th level, thus it has lev parents. since we pushed a "0" into the stack in the beginning, so there should be (lev + 1) elements in the stack if the top is the immediate parent level of current level. But in stack, it may have paths which are at the same level as the current. This step is aimed to find the immediate parent directory of current level in stack
+
+            while(lev+1 < stack.size()) {
                 stack.pop();
             }
-            //remove /t: s.length()-lev+1-1=s.length()-lev
-            //add /: +1
+
+            //remove /t: s.length()-lev  (length - number of "\t")
+            //add '/' at the end: +1
             //add previous parents' length: +stack.peek().
             int len = stack.peek() + s.length() - lev + 1;
             //push the length to the stack as the parent of next level.
@@ -427,38 +429,46 @@ s = "3[a]2[bc]", return "aaabcbc".
 s = "3[a2[c]]", return "accaccacc".
 s = "2[abc]3[cd]ef", return "abcabccdcdcdef".
 
+**Approach:**
+
+1- create a stack of string builder(or string), and a stack of counts. every time we encounter a '[', we do two things: a) A '[' means there is a substring at an inner level, so we push a new empty sb to the stack for this level; b) we push the number before '[' to the counts stack. 
+
+2- when encounter a letter, we append it to the sb for its level
+
+3- when encounter a digit, we update the current number
+
+4- when encounter a ']', it means the substring string within [] is completed, so we get its count, and add it to its outer level sb.
+
 **Code:**
 
     public String decodeString(String s) {
         char[] chs = s.toCharArray();
         
         Stack<StringBuffer> strs = new Stack<>(); 
-        strs.push(new StringBuffer()); // final res to be returned
+        strs.push(new StringBuffer()); //push a sb for the outermost level, which is where final res to be stored
 		
         Stack<Integer> cnts = new Stack<>();
-        int num = 0;
+        int num = 0;// current number
         
         for(int i=0;i<chs.length;i++) {
             char c = chs[i];
             if(c>=48 && c<=57) { // c is 0..9
-                num = num*10 + (c-48); 
+                num = num*10 + (c-48); // Or (c-'0')
                 continue;
             }
-          
+            if(c=='[') {
+                cnts.push(num);
+                num = 0; // reset current number
+                strs.push(new StringBuffer()); // start a new substring
+            }
+
             if(c==']') { // c is ']', make copies of top string and add to the next top one
                 int cnt = cnts.pop();
                 String str = strs.pop().toString();
-                StringBuffer nexttop = strs.peek();
+                StringBuffer nexttop = strs.peek();  // no need to pop and push back
                 for(int j=0;j<cnt;j++) nexttop.append(str);
                 
                 continue;
-            }
-            
-            if(c=='[') {
-                cnts.push(num);
-                num = 0;
-                
-                strs.push(new StringBuffer()); // start a new substring
             }
             
             else { // c is a..z
@@ -498,19 +508,19 @@ Note:
 You may assume that the given expression is always valid.
 Do not use the eval built-in library function.
 
-Algorithm
+Algorithm  O(2n）every char is pushed and popped   O(n)
 
-Iterate the expression string in reverse order one character at a time. Since we are reading the expression character by character, we need to be careful when we are reading digits and non-digits.
+Iterate the expression string in reverse order one character at a time because we are processing the expression from left to right. The existence of "()" only means we should process those within an () first but the general left-to-right processing order is not changed.
 
-The operands could be formed by multiple characters. A string "123" would mean a numeric 123, which could be formed as: 123 >> 120 + 3 >> 100 + 20 + 3. Thus, if the character read is a digit we need to form the operand by multiplying a power of 10 to the current digit and adding it to the overall operand. We do this since we are processing the string in the reverse order.
+Since we are reading the expression character by character, we need to be careful when we are reading digits and non-digits. The operands could be formed by multiple characters. A string "123" would mean a numeric 123, which could be formed as: 123 >> 120 + 3 >> 100 + 20 + 3. Thus, if the character read is a digit we need to form the operand by multiplying a power of 10 to the current digit and adding it to the overall operand. We do this since we are processing the string in the reverse order.
 
 The operands could be formed by multiple characters. We need to keep track of an on-going operand. This part is a bit tricky since in this case the string is reversed. Once we encounter a character which is not a digit, we push the operand onto the stack.
 
 When we encounter an opening parenthesis (, this means an expression just ended. Recall we have reversed the expression. So an opening bracket would signify the end of the an expression. This calls for evaluation of the expression by popping operands and operators off the stack till we pop corresponding closing parenthesis. The final result of the expression is pushed back onto the stack.
 
-Note: We are evaluating all the sub-expressions within the main expression. The sub-expressions on the right get evaluated first but the main expression itself is evaluated from left to right when all its components are resolved, which is very important for correct results.
+Note: We are evaluating all the sub-expressions within the main expression. The sub-expressions on the right get pushed first but the main expression itself is evaluated from left to right when all its components are resolved, which is very important for correct results.
 
-For eg. For expression A - (B+C) + (D+E-F)A−(B+C)+(D+E−F), D+E-FD+E−F is evaluated before B+CB+C. While evaluating D+E-FD+E−F the order is from left to right. Similarly for the parent expression, all the child components are evaluated and stored on the stack so that final evaluation is left to right.
+For eg. For expression A - (B+C) + (D+E-F), D+E-F is evaluated before B+C. While evaluating D+E-F the order is from left to right. Similarly for the parent expression, all the child components are evaluated and stored on the stack so that final evaluation is left to right.
 
 Push the other non-digits onto to the stack.
 
@@ -531,10 +541,10 @@ class Solution {
         }
 
         // Evaluate the expression till we get corresponding ')'
-        while (!stack.empty() && !((char) stack.peek() == ')')) {
-
+        while (!stack.empty()) {
+    
             char sign = (char) stack.pop();
-
+            if (sign == ')')  break;
             if (sign == '+') {
                 res += (int) stack.pop();
             } else {
@@ -547,7 +557,7 @@ class Solution {
     public int calculate(String s) {
 
         int operand = 0;
-        int n = 0;
+        int n = 0; // 10 to the power of n
         Stack<Object> stack = new Stack<Object>();
 
         for (int i = s.length() - 1; i >= 0; i--) {
@@ -556,13 +566,12 @@ class Solution {
 
             if (Character.isDigit(ch)) {
 
-                // Forming the operand - in reverse order.
+                // Forming the operand in reverse order.
                 operand = (int) Math.pow(10, n) * (int) (ch - '0') + operand;
-                n += 1;
+                n++;
 
-            } else if (ch != ' ') {
-                if (n != 0) {
-
+            } else if (ch != ' ') { // an operator
+                if (n != 0) { // has a suspended number
                     // Save the operand on the stack
                     // As we encounter some non-digit.
                     stack.push(operand);
@@ -572,11 +581,10 @@ class Solution {
                 }
                 if (ch == '(') {
 
-                    int res = evaluateExpr(stack);
-                    stack.pop();
+                    int res = evaluateExpr(stack); // evaluating the expression within the ()
 
                     // Append the evaluated result to the stack.
-                    // This result could be of a sub-expression within the parenthesis.
+                    // This result is a sub-expression within the parenthesis.
                     stack.push(res);
 
                 } else {
@@ -586,7 +594,7 @@ class Solution {
             }
         }
 
-        //Push the last operand to stack, if any.
+        //Push the last operand to stack cuz the expression doesn't start with an operator but we push a number only when encountering an operator.
         if (n != 0) {
             stack.push(operand);
         }
@@ -621,6 +629,12 @@ e.g.4: 14/2*7 (must be processed from left to right)
 
 **Approach1:** similar to appr 2
 
+1- remember a number can be multiple digit! so get the entire number before an operator
+
+2- by the moment we encounter an operator, we have collected the entire current number, and we check the **previous** operator (_sign_) and deal with the current number accordingly, then reset _sign_ to current operator. We initialize _sign_ to '+', so that when we get the first number, there is a valid previous operator '+' indicating we should push the first number to stack.
+
+3- when we finish traversing the string, the last number has not been pushed/processed to the stack yet cuz it only gets processed when encountering an operator, so we add an operator at the end of the string to get it processed within the loop.
+
 **Code:**
 
 public int calculate(String s) {
@@ -628,7 +642,7 @@ public int calculate(String s) {
     Stack<Integer> st = new Stack<>();
     s = s.trim();
     s = "+" + s;
-    char sign = 'x';
+    char sign = '+';
     int res = 0;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
@@ -652,13 +666,14 @@ public int calculate(String s) {
             res = st.pop() / res;
             st.push(res);
             break;
-          case 'x':
-            break;
+     
         }
         res = 0;
         sign = c;
       }
     }
+    // since the string doesn't end with an operator, the last number are not pushed in the stack yet
+    // we can add an operator and the end of the string to avoid this repeated piece of code
     switch (sign) {
       case '+':
         st.push(res);
