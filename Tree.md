@@ -494,32 +494,25 @@ Given the below binary tree and sum = 22,
 
 **Code2: ** 
 
-    //must be public so all recursive call share the same info 
-    public boolean found = false;
-    public boolean hasPathSum(TreeNode root, int sum) {
-        
-        helper(root, 0, sum);
-        return found;
-            
+    public boolean hasPathSum(TreeNode root, int sum) {     
+        return helper(root, 0, sum);       
     }
     
-    public void helper(TreeNode root, int curSum, int sum){
-        if (found) return;// every recursive call return true once found.
+    public boolean helper(TreeNode root, int curSum, int sum){
+        
         if (root != null) {
             curSum += root.val;
             
             if (root.left == null && root.right == null){// reach to a leaf
                 if (curSum == sum)  {
-                    found = true;
-                    return;
+                    return true;
                 }
             }
-            else {// if pass found as a parameter, found will always be false. 
-                helper(root.left, curSum, sum);
-                helper(root.right, curSum, sum);
+            else {
+                return helper(root.left, curSum, sum) || helper(root.right, curSum, sum);
             } 
         }
-        
+        return false;
    }
 
 
@@ -570,9 +563,9 @@ Return:
                 
             }
             else {
-                if (root.left != null) {// if null,then path wont add more node, but still move the last in the path
+                if (root.left != null) {// if null, then path wont add more node, but still move the last in the path
                     helper(root.left, curSum, sum, res, path);
-                    path.remove(path.size()-1); // list is not like boolean or string (compare with                                                                                                                  previous problem)
+                    path.remove(path.size()-1); // list is passed by reference
                 }
                 if (root.right != null){
                     helper(root.right, curSum, sum, res, path);
@@ -948,7 +941,7 @@ Given a binary tree, collect a tree's nodes as if you were doing this: Collect a
     return p;
   }
 
-**Approach2:**
+**Approach2:**  Bottom -> Top
 
     public List<List<Integer>> findLeaves(TreeNode root) {
 
@@ -966,7 +959,7 @@ Given a binary tree, collect a tree's nodes as if you were doing this: Collect a
         
         int lHeight = findLeaves(root.left, result);
         int rHeight = findLeaves(root.right, result);
-        
+        // get the level of current node
         int nodeHeight = Math.max(lHeight, rHeight) + 1;
         List<Integer> list;
         
@@ -1213,7 +1206,7 @@ Output: true
         boolean valid = false;
         if (root == null) return true;
         
-        // even the biggest node of left subtree is smaller than the root, 
+        // if the biggest node of left subtree is smaller than the root, 
         //then all nodes on left subtree must be smaller than the root.
         if (root.left == null || (isValidBST(root.left) && getFarRight(root.left).val < root.val)) {
             valid = true;
@@ -1672,9 +1665,9 @@ What if the BST is modified (insert/delete operations) often and you need to fin
 **Code:**
 
 class Solution {
+
     int count = 0;
-    int res;
-    boolean found = false;
+    int res = 0;
     public int kthSmallest(TreeNode root, int k) {
         Stack<TreeNode> s = new Stack<>();
         helper(root, s, k);
@@ -1682,7 +1675,6 @@ class Solution {
     }
     
     public boolean helper(TreeNode root, Stack<TreeNode> s, int k){
-        if (found == true) return true;
         if (root != null) {
             
             s.push(root);
@@ -1692,23 +1684,19 @@ class Solution {
             count++;
             if (count == k) {
                 res = n.val;
-                found = true;
+                return true;
             }
-            
-            if (n.right != null) {
-                helper(root.right, s, k);
-            }
+            return helper(root.right, s, k);
         }
         return false;
     }
-    
 }
 
 **Follow-up:**
 
 1- use an arrayList to store numbers in ascending order as a dictionary
 
-2- when inset/delete a node(which takes O(h) time) in the tree, we get the index of its parent in the list, and insert/delete it in the list. total time is O(h + k)
+2- when insert/delete a node(which takes O(h) time) in the tree, we get the index of its parent in the list, and insert/delete it in the list. total time is O(h + k)
 
 3- without the list, each time we would use O(h) time to insert/delete + O(h + k) time to find the kth smallest number, total is O(2h + k)
 
