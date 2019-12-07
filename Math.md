@@ -659,7 +659,7 @@ Explanation: The square root of 8 is 2.82842..., and since
 
 **Approach1:** Binary Search
 
-1- For x≥2 the square root is always <= x/2 and larger than 0 : 0 < a < x/2.
+1- For x≥2 the square root is always <= x/2 and larger than 0 : 0 < a <= x/2.
 
 **Code1：**
 
@@ -697,14 +697,38 @@ Explanation: The square root of 8 is 2.82842..., and since
         return (int)half-1;
     }
 
+**50. Pow(x, n)** Medium
 
+Implement pow(x, n), which calculates x raised to the power n (x^n).
+
+Example 1:
+
+Input: 2.00000, 10
+
+Output: 1024.00000
+
+Example 2:
+
+Input: 2.10000, 3
+Output: 9.26100
+
+Example 3:
+
+Input: 2.00000, -2
+Output: 0.25000
+Explanation: 2-2 = 1/22 = 1/4 = 0.25
+
+Note:
+
+-100.0 < x < 100.0
+n is a 32-bit signed integer, within the range [−2^31, 2^31 − 1]
 
 **Approach1:** Straightforward - Time Limit Exceeded
 
 **Code：**
     public double myPow(double x, int n) {
         
-        long N = n;
+        long N = n; // if n = -2^31, -n = 2^31 -> overflow
         if (N < 0) {
             x = 1 / x;
             N = -N;
@@ -716,7 +740,7 @@ Explanation: The square root of 8 is 2.82842..., and since
         
     }
 
-**Approach 2**: Fast Power Algorithm Recursive
+**Approach 2**: Fast Power Algorithm Recursive  O(lgn)
 
 
 Assuming we have got the result of x ^ n, how can we get x ^ {2 * n}? Obviously we do not need to multiply x for another n times. Using the formula (x ^ n) ^ 2 = x ^ {2 * n}, we can get x ^ {2 * n}at the cost of only one computation. Using this optimization, we can reduce the time complexity of our algorithm.
@@ -782,10 +806,11 @@ Output: false
         
         if (num < 2) return true;
         
-        long left = 1, right = num / 2, x, guessSquared;
+        int left = 1, right = num / 2, x;
+        long guessSquared;
         while (left <= right) {
             x = left + (right - left) / 2;
-            guessSquared = x * x;
+            guessSquared = (long)x * (long)x; // cast each x to long, long(x*x) overflows
             if (guessSquared == num) {
                 return true;
             }
@@ -801,16 +826,27 @@ Output: false
     }
 }
 
+**204. Count Primes** Easy
+
+Count the number of prime numbers less than a non-negative number, n.
+
+Example:
+
+Input: 10
+Output: 4
+Explanation: There are 4 prime numbers less than 10, they are 2, 3, 5, 7.
 
 **Approach:**
 
-1- As we all know, when we find a prime number the twice or triple of the number is a non-prime number, so we can use this to solve the problem.
+1- As we all know, when we find a prime number the twice or triple of the number is a non-prime number, so we can get all the prime numbers by taking out all the non-prime numbers.
 
 2- First, create a boolean array, and initialize all the element except 0 and 1 as true. And we start our for loop with index2, as we know 2 is the first prime number. 
 
-3- Then, we have j start with 2, and we make index 2 * 2, 2 * 3...as false. After the whole loop, we can get the isPrime array with result. 
+3- Then, we have j start with current number, and we make index 2 * 2, 2 * 3...as false. 
 
-4- At last, we write another for loop to count the number of prime numbers.
+4- the for loop runs till the sqrt of n, because if n is a non-prime number, it can be broken down to n = a * b, a <= b. so a <= sqrt(n). so we only need to check 2...sqrt(n) to see if n is a prime number, since n is the max number, then sqrt(n) is the max number we need to check. Thus, in order to pick out all the non-prime number, we need to pick all the multiples of 2...sqrt(n) within n.
+
+5- At last, we write another for loop to count the number of prime numbers.
 
 
 **Code:**
@@ -827,10 +863,11 @@ Output: false
         }
         
         for(int i = 2; i <= (int) Math.sqrt(n); i++){ // e.g. n = 16: when i = 4, i * j = 4 * 4 = n, so will not go into the inner for loop, so does any i > 4
-            if (!ps[i]){// already set to false
+            if (!ps[i]){// already set to false, that means its multiples are included in the multiplies of a smaller number. e.g. 4's are included in 2's
                 continue;
             }
-            for(int j = i; j*i < n; j++){
+            // no need to check those for j < i cuz there are included by a smaller number. e.g. when processing 3, 3 * 2 = 6, 6 has been set to false when processing 2 since 2 * 3 = 6.
+            for(int j = i; j*i < n; j++){ 
                 ps[j*i] = false;
                 
             }
@@ -864,7 +901,7 @@ return [0, 1]
 
 2- Iterate the array, if found the complement number we need in the map, check up its index, if not the same as the current position in the iteration (in case it's the same number, check if there is one more of it), then we found it.
 
-3- no need for another hash map to store each number's counts for duplicates
+3- no need for another hash map to store each number's counts for duplicates.
 
 **Code:**
 
@@ -882,8 +919,8 @@ public int[] twoSum(int[] nums, int target) {
         for (int i = 0; i< nums.length; i++){
             
             int num = target - nums[i];
-            
-            if (mapIndex.containsKey(num) && mapIndex.get(num) != i) {
+            // since there is a unique solution, so if target is 4, and the solution is 2 + 2, then there can be only two 2s, otherwise there exists more than one solution
+            if (mapIndex.containsKey(num) && mapIndex.get(num) != i) { 
                 
                 res[0] = i;
                 res[1] = mapIndex.get(num);
@@ -933,7 +970,6 @@ Explanation: The sum of 2 and 7 is 9. Therefore index1 = 1, index2 = 2.
 
     public int[] twoSum(int[] numbers, int target) {
         
-        
         int l = 0;
         int r = numbers.length - 1;
         
@@ -943,7 +979,7 @@ Explanation: The sum of 2 and 7 is 9. Therefore index1 = 1, index2 = 2.
             
             if (sum == target) {
                 
-                return new int[] {l+1, r+1};
+                return new int[] {l+1, r+1}; // index starts from 1 not 0
             }
             
             else if (sum > target) {
@@ -977,24 +1013,31 @@ A solution set is:
 
 **Approach:** Iteration + Two Sum  O(n^2)
 
+1- sort the array
+
+2- at each position in the array, assume the triplet starts with the current number, and try find the twoSum target among the following elements using two pointers
+
+3- when traversing the array, as well as when moving the two pointers, skip duplicates because "The solution set must not contain duplicate triplets."
+
 Code: 
 
     public List<List<Integer>> threeSum(int[] nums) {
-        
+        if (nums.length < 3 || nums == null) return list;
         Arrays.sort(nums);
-        List<List<Integer>> threeSums = new ArrayList<>();
+        List<List<Integer>> res = new ArrayList<>();
         
         for (int i = 0; i<nums.length-2; i++) {
             
-            if (i > 0 && nums[i] == nums[i-1]) {
+            if (i > 0 && nums[i] == nums[i-1]) { // skip if duplicate when traversing from left to right
                 continue;
             }
-            twoSum(nums, i+1, -nums[i], threeSums);
+            // i is the start of the triplet, try find the twoSum target among the elements after i
+            twoSum(nums, i+1, -nums[i], res);
         }
-        return threeSums;
+        return res;
     }
     
-    public void twoSum(int[] arr, int left, int targetSum, List<List<Integer>> threeSums) {
+    public void twoSum(int[] arr, int left, int targetSum, List<List<Integer>> res) {
         int right = arr.length -1;
         
         while (left<right) {
@@ -1002,7 +1045,7 @@ Code:
             int targetDiff = targetSum - arr[left];
             
             if (targetDiff == arr[right]) { // found the triplet
-                threeSums.add(Arrays.asList(-targetSum, arr[left], arr[right]));
+                res.add(Arrays.asList(-targetSum, arr[left], arr[right]));
                 left++;
                 right--;
                 while (left < right && arr[left] == arr[left - 1])
@@ -1015,6 +1058,50 @@ Code:
             else
                 right--; // we need a pair with a smaller sum
         }    
+    }
+
+**Code2:**
+
+    public List<List<Integer>> threeSum(int[] nums) {
+        
+        Arrays.sort(nums);
+        List<List<Integer>> res = new ArrayList<>();
+        
+        int i = 0;
+        int n = nums.length;
+        while (i < n-2) {
+            
+            int start = nums[i];
+            int left = i + 1;
+            int right = n - 1;
+            
+            while (left < right){
+                int twoSum = nums[left] + nums[right];
+                if (twoSum == - start) {
+                    res.add(Arrays.asList(start, nums[left], nums[right]));
+                    left = moveRight(nums, left+1);
+                    right = moveLeft(nums, right-1);
+                }
+                else if (twoSum > -start){
+                    right = moveLeft(nums, right-1);
+                }
+                else left = moveRight(nums, left+1);
+            }
+            i = moveRight(nums, i+1);
+        }
+        return res;
+    }
+    public int moveLeft(int[] nums, int right){
+        while (right == nums.length-1 || (right >= 0 && nums[right] == nums[right+1])){
+            right--;
+        }
+        return right;
+    }
+    public int moveRight(int[] nums, int left){
+        while (left == 0 || (left < nums.length && nums[left] == nums[left-1])){
+            left++;
+        }
+        return left;
     }
 
 
