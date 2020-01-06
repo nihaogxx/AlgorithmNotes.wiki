@@ -129,132 +129,73 @@ Explanation: Intervals [1,4] and [4,5] are considered overlapping.
 
 **Method:** Sorting
 
-1- create an Interval class implementing Comparable<> and override compareTo method. It has only one field of int[] type, thus we can compare int[]s the way we want(compare the first int of each array)
-
-2- make an new Interval array of the same length of input array. copy the data of input array to Interval array.
-
-3- sort the Interval array.
-
-4- use a map to store arrays cannot be merged any further.
-
-5- traverse the Interval array, compare the second int of the current array with the first and second int of next array. 
-
-6- if needs to merge, make the next array the new array after merging. if no need to merge, add current array to the map
-
-7- add the last array in Interval array to the map
-
-8- traverse the map and copy the data to a new array, then return that array.
-
-**Code:**
-
 class Solution {
+
     public int[][] merge(int[][] intervals) {
         
         int length = intervals.length;
         
         if(length < 2) return intervals;
-
-        Interval[] ins = new Interval[length];// make a new array of the type of Interval
-
-        for (int i  = 0; i < length; i++) {
-
-            int[] row = intervals[i];
-            Interval interval = new Interval(row);// pass the individual array data to create an Interval
-
-            ins[i] = interval;
-        }
-
-        Arrays.sort(ins);
         
-        HashMap<Integer, int[]> map = new HashMap<>();// <index, interval>
-        
-        int count = 0;
-
-        for (int i = 0; i < length - 1; i++) {
-
-            int[] arr = ins[i].arr;
-            int[] arrNext = ins[i+1].arr;
-
-            // merger needed. 
-            if(arr[1] >= arrNext[0]) {
-
-                if(arr[1] <= arrNext[1]) {
-
-                    int[] newArr = {arr[0], arrNext[1]};
-
-                    Interval interval = new Interval(newArr);
-
-                    ins[i+1] = interval;// set the next array the new array after merging.
-                }
-
-                else {
-
-                    int[] newArr = {arr[0], arr[1]};
-
-                    Interval interval = new Interval(newArr);
-
-                    ins[i+1] = interval;// set the next array the new array after merging.
-                }
+        Arrays.sort(intervals, new Comparator<int[]>(){
+            @Override
+            public int compare(int[] o1, int[] o2){
+                return o1[0] - o2[0];
             }
-
-            else {// no need to merge
-
-                // only ins[i].arr is added to map, and i never hits the last element (length-1)
-                map.put(count, ins[i].arr);
-                count++;
+        });
+        
+        List<int[]> res = new ArrayList<>();
+        res.add(intervals[0]);
+        
+        for (int i = 1; i < length; i++){
+            int[] prev = res.get(res.size() -1);
+            if (intervals[i][0] > prev[1]) { // not merge
+                res.add(intervals[i]);
             }
-
-
-        }
-
-        // it breaks out of the loop when i = length - 2. add the last array 
-        // no matter it is merged with the previous array or not
-        map.put(count, ins[length-1].arr);
-        
-        int size = map.size();
-        
-        int[][] res = new int[size][2]; // the result array
-        
-        for (Integer key : map.keySet()) {
-            
-            res[key] = map.get(key);;
+            else if (intervals[i][1] > prev[1]){ // merge
+                res.set(res.size()-1, new int[] {prev[0], intervals[i][1]});
+            }
             
         }
         
-        return res;
+        int[][] arr = new int[res.size()][2];
+        for (int i = 0; i < res.size(); i++){
+            arr[i] = res.get(i);
+        }
+        return arr;
+    
         
     }
     
-    public class Interval implements Comparable<Interval>{
+//     public class Interval implements Comparable<Interval>{
         
-        int[] arr;
+//         int[] arr;
 
-        public Interval(int[] arr) {
+//         public Interval(int[] arr) {
 
-            this.arr = arr;
-        }
+//             this.arr = arr;
+//         }
 
-        @Override
-        public String toString() {
+//         @Override
+//         public String toString() {
 
-            int i = this.arr[0];
-            int j = this.arr[1];
+//             int i = this.arr[0];
+//             int j = this.arr[1];
 
-            return "[" + i + "," + j + "]";
-        }
+//             return "[" + i + "," + j + "]";
+//         }
 
-        @Override
-        public int compareTo(Interval interval) {
+//         @Override
+//         public int compareTo(Interval interval) {
 
-            int i = this.arr[0];
-            int j = interval.arr[0];
+//             int i = this.arr[0];
+//             int j = interval.arr[0];
 
-            return i - j;
-        }
+//             return i - j;
+//         }
         
-    }
+//     }
 }
-
 **252. Meeting Rooms**
 
 Given an array of meeting time intervals consisting of start and end times [[s1,e1],[s2,e2],...] (si < ei), determine if a person could attend all meetings.
