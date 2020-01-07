@@ -138,63 +138,37 @@ Divide & Conquer O(nlg(n)):
 
 use array
 
-**Code**:
+**Code:**
 
-static int MATRIX[][] = { { 0, 0, 1, 0 },
-                            { 0, 0, 1, 0 },
-                            { 0, 0, 0, 0 },
-                            { 0, 0, 1, 0 } };
+/* The knows API is defined in the parent class Relation.
+      boolean knows(int a, int b); */
 
-  // Returns true if a knows b, false otherwise
-
-  static boolean knows(int a, int b)
-  {
-
-      boolean res = (MATRIX[a][b] == 1);
-      return res;
-
-  }
-
-public int findCelebrity(int n) {
-
-    if (n == 1) {
-
-      return 0;
+public class Solution extends Relation {
+    
+    public int findCelebrity(int n) {
+        
+        if (n == 0) return -1;
+        if (n == 1) return 0;
+        
+        int res = 0;
+        for (int i = 1; i < n; i++){
+            if (knows(res, i)){
+                res = i;
+            }
+        }
+        
+        for (int i = 0; i < n; i++){
+            if (i != res && (!knows(i, res) || knows(res,i))){
+                return -1;
+            }
+        }
+        
+        return res;
+        
     }
+}
 
-    int res = -1;
-
-    for (int i = 0; i < n; i++) {
-
-      if (res == -1) {
-
-        res = i;
-
-      }
-
-      else {
-
-        if (knows(res, i)) {
-
-        res = i;
-
-      }
-
-    }
-
-    for (int j = 0; j < n; j++){
-
-      if (j != res && (!knows(j, res) || knows(res, j))) {
-
-        return -1;
-      }
-    }
-
-    return res;
-
-  }
-
-
+**189. Rotate Array**
 
 Given an array, rotate the array to the right by k steps, where k is non-negative.
 
@@ -482,7 +456,7 @@ Therefore, return 3 as the starting index.
 
 3- int sum records the total amount of left gas after the entire journey. **If final sum >=0, there is a solution**
 
-**4-** to decide the start point, not check if gas[i]-cost[i] ?< 0, but check if tank < 0. If the left gas since current start point(tank) drops below 0 at the current node, then the left gas since (start+1/../current-1) must < 0, so start+1/.../current cannot be starting point, then we move to current+1 and reset tank to 0
+**4-** to decide the start point, not check if gas[i]-cost[i] ?< 0, but check if tank < 0. If the left gas since current start point(tank) drops below 0 at the current node, then the left gas since (start+1/../current-1) must < 0, so start+1/.../current cannot be starting point, because: since we cant reach current node from start, then total tank from start to current < total cost from start to current. since we can reach a node in between from start, then the total tank from start to it > total cost from start to it. therefore, the total tank from start to current - total tank from start to btw < total cost from start to current - total cost from start to btw (A < B, a > b, so A-a < B-b). then we move to current+1 and reset tank to 0.
 
 5- after traversing the array, if sum < 0, then there's no answer, otherwise return start
 
@@ -508,7 +482,7 @@ public int canCompleteCircuit(int[] gas, int[] cost) {
             }
         }
         
-        if (sum < 0){ // if i goes out of bounds, then gas[i] is always < cost[i], sum must be < 0
+        if (sum < 0){ // if i goes out of bounds, sum must be < 0
             
             return -1;
         } 
@@ -541,7 +515,7 @@ Output:
 
 **Code:**
 
-public List<List<Integer>> generate(int numRows) {
+    public List<List<Integer>> generate(int numRows) {
         
         List<List<Integer>> list = new ArrayList<List<Integer>>();
         
@@ -554,34 +528,23 @@ public List<List<Integer>> generate(int numRows) {
         }
         
         firstRow.add(1);
-        
         list.add(firstRow);
     
         for (int i = 1; i < numRows; i++) {
             
             List<Integer> currentRow = new ArrayList<Integer>(i+1);
+            currentRow.add(1);
             
-            for (int j = 0; j <= i; j++) {
-                
-                if (j == 0 || j == i) {
+            for (int j = 1; j < i; j++) {
                     
-                    currentRow.add(1);
-                }
-                
-                else {
+                int x = list.get(i-1).get(j) + list.get(i-1).get(j-1);
                     
-                    int x = list.get(i-1).get(j) + list.get(i-1).get(j-1);
-                    
-                    currentRow.add(x);
-                }
+                currentRow.add(x);
             }
-            
+            currentRow.add(1);
             list.add(currentRow);
-            
         }
-        
         return list;
-        
     }
 
 **274. H-Index**
@@ -848,7 +811,7 @@ public static int shortestWordDistanceIII(String[] words, String word1, String w
       if (isSame){
 
         if (words[x].equals(word1){ // or use a single value prev = -1 to indicate the position of the last 
-                                    appearance of word1/word2. min = Math.min(min, Math.abs(i - prev))
+appearance of word1/word2. min = Math.min(min, Math.abs(i - prev))
  
             if (i <= j)  i = x;
 
@@ -864,10 +827,7 @@ public static int shortestWordDistanceIII(String[] words, String word1, String w
 
       }
 
-        if ((i != -1) && (j != -1))   min = Math.min(min, Math.abs(i - j));
-
-
-
+      if ((i != -1) && (j != -1))   min = Math.min(min, Math.abs(i - j));
     }
 
     return min;
@@ -949,57 +909,7 @@ public boolean containsNearbyDuplicate(int[] nums, int k) {
 
 Given an array of integers, find out whether there are two distinct indices i and j in the array such that the absolute difference between nums[i] and nums[j] is at most t and the absolute difference between i and j is at most k.
 
-**Method1: O(n*k) Time** [NOT FAVORABLE]
-
-**Code: **
-
-public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
-        
-        if (t == 0) {//If t == 0, it's like "Contains Duplicate II" O(n) time.
-        
-            HashSet<Integer> window = new HashSet<Integer>(); // no need for a Queue
-        
-            for (int i = 0; i < nums.length; i++) {
-            
-                if (i > k)  window.remove(nums[i-k-1]);
-
-                int currNum = nums[i];
-                if (window.contains(currNum)) //Collision
-                    return true; 
-
-                //If we're here, there was no collision
-                window.add(currNum);
-            }
-
-            return false;
-        }
-        else { //Otherwise, we iterate over our window each time - checking if it maches. O(n * k) time.
-        
-            HashSet<Integer> window = new HashSet<Integer>();
-
-            for (int i = 0; i < nums.length; i++)
-            {
-                if (i > k) window.**remove**(nums[i-k-1]);
-
-                **long** currNum = nums[i];
-
-                for (long windowNum : window)
-                {
-                    boolean wasCollision = Math.abs(windowNum - currNum) <= t;
-                    if (wasCollision)
-                        return true;
-                }
-
-                //If we're here, there was no collision
-                window.add((int)currNum);
-            }
-
-            return false;
-        }
-        
-    }
-
-**Method2: TreeSet**  O(n)Time, O(n)Space
+**Method: TreeSet**  O(n)Time, O(n)Space
 
 1- traverse the array, if i > k, remove the element whose position is (k+1) away from i, so that there are only k+1 numbers in the set, and each number's index is between i-k and i.
 
@@ -1017,7 +927,7 @@ public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
         for(int i=0;i<n;i++){
 
             if(i>k) orderedMap.remove(nums[i-k-1]); // there r always k+1 numbers in the set, and each number's 
-                                                       index is between i-k and i.
+index is between i-k and i.
 
             Integer floor=orderedMap.floor(nums[i]); // the greatest number <= nums[i]
 
@@ -1320,44 +1230,8 @@ Design an algorithm to find the maximum profit. You may complete as many transac
 
 Note: You may not engage in multiple transactions at the same time (i.e., you must sell the stock before you buy again).
 
-**Method 1:** O(n)Time O(n)Space
 
-1- make a new array of the same length of the original array, and store the daily change in price
-
-2- traverse the new array, add up all the positive numbers, which means we only look at the days when we make money.
-
-**Code:**
-
-public int maxProfit(int[] prices) {
-        
-        if (prices.length == 0) return 0;
-        
-        int[] arr = new int[prices.length];
-
-        arr[0] = 0;
-        
-        int res = 0;
-
-        for (int i = 1; i < arr.length; i++) {
-
-            arr[i] = prices[i] - prices[i-1];
-
-        }
-        
-        for (int j = 1; j < arr.length; j++) {
-
-            if (arr[j] > 0) {
-                
-                res += arr[j];
-            }
-
-        }
-        
-        return res;
-        
-    }
-
-**Method 2: One Pass**
+**Method: One Pass**
 
 **Code:**
 
