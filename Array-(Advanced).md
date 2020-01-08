@@ -614,12 +614,12 @@ tips: division is not effective if the product is 0, there could be at least one
 
 **Code:**
 
-    public int[] productExceptSelf(int[] nums) {
+     public int[] productExceptSelf(int[] nums) {
         
         if (nums.length < 2) return new int[0];
         
-        HashMap<Integer, Integer> map = new HashMap<>();
-        HashMap<Integer, Integer> mapRev = new HashMap<>();
+        int[] map = new int[nums.length];
+        int[] mapRev = new int[nums.length];
         
         int[] res = new int[nums.length];
         
@@ -630,14 +630,14 @@ tips: division is not effective if the product is 0, there could be at least one
         for (int i = 0; i < nums.length; i++) {
             
             product *= nums[i];
-            map.put(i, product);
+            map[i] = product;
             
         }
         
         for (int i = nums.length-1; i >= 0; i--) {
             
             productRev *= nums[i];
-            mapRev.put(i, productRev);
+            mapRev[i] = productRev;
         }
         
         for (int i = 0; i < nums.length; i++) {
@@ -645,8 +645,8 @@ tips: division is not effective if the product is 0, there could be at least one
             int left = 1;
             int right = 1;
             
-            if (i != 0)  left = map.get(i-1);
-            if (i != nums.length-1)  right = mapRev.get(i+1);
+            if (i != 0)  left = map[i-1];
+            if (i != nums.length-1)  right = mapRev[i+1];
             
             res[i] = left * right;
             
@@ -842,66 +842,46 @@ Output: ["2", "4->49", "51->74", "76->99"]
 
 7- if we go beyond the upper before/when we reach the end of array, if there is a missing array, it should also be l -> upper, NOT l -> current number cuz the current number is beyond the upper bound.
 
-8- we can tell that the ending number r of a missing array varies in two situations, one is the regular case where r = current number - 1; the other is case 6 & 7 where r = upper. Thus at each node, we reinitialize r to current number or upper+1, and perform the same operation on it.
+8- deal with integer overflow!!! [2147483647] (0, 2147483647)
 
 **Code:**
 
-  public static List<String> findMissingRanges(int[] nums, int lower, int upper) {
-
-    List<String> list = new ArrayList<>();
-
-    if (nums.length == 1) {
-
-      if (lower != upper) {
-
-        if (nums[0] == lower)
-          if(upper-lower == 1) list.add("" + upper);
-          else list.add((lower + 1) + "->" + upper);
-
-        else if (nums[0] == upper)
-          if(upper-lower == 1) list.add("" + lower);
-          else list.add(lower + "->" + (upper - 1));
-
-        else if (nums[0] < upper && nums[0] > lower){
-
-          if (nums[0] -lower == 1) list.add("" + lower);
-          else list.add(lower + "->" + (nums[0]-1));
-          if (upper - nums[0] == 1) list.add("" + upper);
-          else list.add((nums[0]+1) + "->" + upper);
+      public List<String> findMissingRanges(int[] nums, int lower, int upper) {
+        
+        long left = (long)lower;
+        List<String> res = new ArrayList<>();
+        
+        for (int i = 0; i <= nums.length; i++) {
+            
+            if (i == nums.length){
+                if (left == upper) {
+                    res.add("" + upper);
+                }
+                else if (left < upper) {
+                    res.add(left + "->" + upper);
+                }
+            }
+            
+            else{
+                
+                if (left == nums[i]) {
+                    left++;
+                }
+                else if (left < nums[i]){
+                    if (left == nums[i]-1){
+                        res.add("" + left);
+                    } else {
+                        res.add(left + "->" + (nums[i]-1));
+                    }
+                    long right = (long)nums[i];
+                    left = right + 1;  // nums[i] = [2147483647]
+                }   
+            }
         }
-
-
-      }
-
-      return list;
+        
+        return res;
+        
     }
-
-    int l = lower;
-
-    for (int i = 0; i <= nums.length; i++) { //apply for length == 0
-
-      int r = (i < nums.length && nums[i] <= upper) ? nums[i] : upper+1;
-
-      if(r == l) l++;
-
-      else if (r > l) {
-
-        if (r - l == 1) list.add("" + l);
-        else list.add(l + "->" + (r-1));
-
-        l = r+1;
-
-      }
-
-      System.out.println(i);
-
-      if(nums[i] > upper) break; // break when go beyond upper bound before reach the end
-
-    }
-
-    return list;
-
-  }
 
 **88. Merge Sorted Array**
 
@@ -1110,7 +1090,7 @@ Output: 2
 
 3- down[i] refers to the length of the longest wiggle subsequence obtained so far considering ith element as the last element of the wiggle subsequence and ending with a falling wiggle
 
-4- up[i] will be updated every time we find a rising wiggle ending with the ith element. Now, to find up[i]up[i], we need to consider the maximum out of all the previous wiggle subsequences ending with a falling wiggle i.e. down[j]down[j], for every j<i and nums[i]>nums[j]. Similarly, down[i]down[i] will be updated.
+4- up[i] will be updated every time we find a rising wiggle ending with the ith element. Now, to find up[i], we need to consider the maximum out of all the previous wiggle subsequences ending with a falling wiggle i.e. down[j], for every j<i and nums[i]>nums[j]. Similarly, down[i] will be updated.
 
 **Code:**
 
