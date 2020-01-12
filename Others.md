@@ -56,6 +56,7 @@ The character '-' signifies an empty space on the screen.
 **Code:**
 
 public int wordsTyping(String[] sentence, int rows, int cols) {
+
         String str = "";
         for (String s : sentence){
             str += s;
