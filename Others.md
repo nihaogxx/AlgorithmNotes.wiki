@@ -272,3 +272,66 @@ Output:
         return res;
         
     }
+
+698. Partition to K Equal Sum Subsets  Medium
+
+Given an array of integers nums and a positive integer k, find whether it's possible to divide this array into k non-empty subsets whose sums are all equal.
+
+Example 1:
+
+Input: nums = [4, 3, 2, 3, 5, 2, 1], k = 4
+Output: True
+Explanation: It's possible to divide it into 4 subsets (5), (1, 4), (2,3), (2,3) with equal sums.
+ 
+Note:
+
+1 <= k <= len(nums) <= 16.
+0 < nums[i] < 10000.
+
+**Code:**  Time O(k^n) cuz for each number there are k buckets to try. Space O(k) if not consider space for stack on recursive calls, otherwise O(n+k)
+
+class Solution {
+
+    public boolean canPartitionKSubsets(int[] nums, int k) {
+        int sum = getSum(nums);
+        if (sum % k != 0){
+            return false;
+        }
+        int target = sum / k;
+        Arrays.sort(nums);
+        int begin = nums.length - 1;
+        if (nums[begin] > target) return false;
+        while (nums[begin] == target){ // itself alone is a subset
+            begin--;
+            k--;
+        }
+        return partition(nums, new int[k], begin, target);
+    }
+    
+    public boolean partition(int[] nums, int[] buckets, int begin, int target){
+        // every number has fit in
+        if (begin < 0) return true;
+        
+        int cur = nums[begin];
+        for (int i = 0; i < buckets.length; i++){
+            if (buckets[i] + cur <= target){
+                buckets[i] += cur; 
+                // check if the rest elements can fit in with the cur number in cur bucket
+                if (partition(nums, buckets, begin-1, target)) {
+                    return true;
+                }
+                buckets[i] -= cur;// backtrack to the prev state
+            }
+        }
+        return false;
+        
+    }
+    
+    public int getSum(int[] nums){
+        int res = 0;
+        for (int i : nums){
+            res += i;
+        }
+        return res;
+    }
+}
