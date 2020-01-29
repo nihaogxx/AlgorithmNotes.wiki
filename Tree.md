@@ -1554,7 +1554,7 @@ Note:
 next() and hasNext() should run in average O(1) time and uses O(h) memory, where h is the height of the tree.
 You may assume that next() call will always be valid, that is, there will be at least a next smallest number in the BST when next() is called.
 
-**Approach1:**
+**Approach1:** Time O(n)  Space O(n)
 
 1- it's the same with in-order iteration (using a stack) without recursion
 
@@ -1588,13 +1588,13 @@ class BSTIterator {
     
     /** @return whether we have a next smallest number */
     public boolean hasNext() {
-        return !isEmpty(); // faster than size()
+        return !s.isEmpty(); // faster than size()
     }
 }
 
 
 
-****Approach2：****
+****Approach2：**** Time O(n)  Space O(n)
 
 1- in-order traverse the tree to add each node in ascending order to a list
 
