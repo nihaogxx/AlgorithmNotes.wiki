@@ -725,7 +725,7 @@ Example:
 Input: 1->2->4, 1->3->4
 Output: 1->1->2->3->4->4
 
-**Approach 1: Recursive**
+**Approach 1: Recursive** . O(m+n) - O(m+n) if consider the space used for stack
 
 **Code:**
 
@@ -750,9 +750,32 @@ Output: 1->1->2->3->4->4
         
     }
 
-**Approach 2:**
+**Approach 2:** faster O(m+n) - O(1)
 
 1- traverse l1 and l2 together, compare their values, appending the smaller one to the new list and move its pointer to the next node, while the pointer to the larger node remains.
+
+**Code:**
+
+    public ListNode mergeTwoLists(ListNode l1, ListNode l2) {
+        ListNode dummy = new ListNode(0);
+        ListNode pre = dummy;
+        
+        while (l1 != null && l2 !=null){
+            if (l1.val <= l2.val){
+                pre.next = l1;
+                l1 = l1.next;
+            }
+            else {
+                pre.next = l2;
+                l2 = l2.next;
+            }
+            pre = pre.next;
+        }
+        
+        pre.next = (l1 == null) ? l2 : l1;
+        return dummy.next;
+        
+    }
 
 **234. Palindrome Linked List**
 
