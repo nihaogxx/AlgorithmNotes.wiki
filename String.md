@@ -1352,7 +1352,7 @@ Input: s = "ab", t = "acb"
 
 Output: true
 
-Example 2:
+Example 
 
 Input: s = "cab", t = "ad"
 
