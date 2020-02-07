@@ -148,9 +148,9 @@ Output: [3,2,1]
             // but before that we should set cur.right to null, otherwise infinite loop
             // since after adding its right part, it will check if it has right child again, we dont want it to add the right part again.
             else {
-                TreeNode temp = cur.right;
-                cur.right = null;
-                cur = temp;
+                TreeNode temp = cur;
+                cur = cur.right;
+                temp.right = null;
             }
              
             
@@ -180,60 +180,32 @@ return its level order traversal as:
 
 1- use a queue to store visited nodes
 
-2- use an int count for the number of nodes on current level
-
-3- start from the root and get into the while loop
-
-4- remove the head of the queue, and decrement count by 1. if has left child, add its value to list, and add the node to the queue. do the same with right child
-
-5- keep doing step 4 till count = 0, which means all the nodes on current level are processed(removed from queue), and all the nodes on next level are added to the queue with their values added to the list. Thus we add the list to res, reset the count value to the size of the list, and clear the list for the children of next level.
-
 **Code:** O(n) - O(n)
 
     public List<List<Integer>> levelOrder(TreeNode root) {
         
         List<List<Integer>> res = new LinkedList<>();
         if (root == null) return res;
-        List<Integer> list = new LinkedList<>();
-        //q stores visited nodes 
+        
+        //q stores the nodes on current level
         Queue<TreeNode> q = new LinkedList<>();
         q.add(root);
-        list.add(root.val);
-        res.add(new LinkedList(list)); // !!! must make a new copy of list !!!
-        int count = list.size(); // number of children on the current level
-        list.clear();
         
         while (!q.isEmpty()){
-            //  Or two while loops
-            //  int size = q.size();
-            //  List<Integer> list = new ArrayList<>();
-            //  while(size-- > 0) {
-            //    TreeNode node = q.poll();
-            //    list.add(node.val);
-            //    if(node.left != null)
-            //      q.add(node.left);
-            //    if(node.right != null)
-            //      q.add(node.right);
             
-            TreeNode n = q.remove();
-            count--;
-            if (n.left != null) {
-                list.add(n.left.val);// store children's values
-                q.add(n.left);
-            }
-            if (n.right != null){
-                list.add(n.right.val);
-                q.add(n.right);
-            }
-            //nodes on the current level are all removed/processed
-            if (count == 0){// now q and list are of the same length: q stores nodes, list stores corresponding values
-                if (!list.isEmpty()){
-                    res.add(new LinkedList(list));
-                    count = list.size();
-                    list.clear();
+            List<Integer> list = new LinkedList<>();
+            int size = q.size();
+            while (size-- > 0){
+                TreeNode n = q.remove();// poll()
+                list.add(n.val);
+                if (n.left != null) {
+                    q.add(n.left);
                 }
-                else break; // no children at the entire level
+                if (n.right != null){
+                    q.add(n.right);
+                }
             }
+            res.add(new LinkedList(list));
             
         }
         return res;
@@ -417,40 +389,6 @@ Space complexity : O(N). Here we use the space for a stack call and for a paths 
         return paths;
     }
 
-**Approach 2:** Not Preferable  O(n^2) - O(n)
-
-1- get the res of left subtree and right subtree
-
-2- for each path in these two trees, add the root to the head of it
-
-**Code:** 
-
-    public List<String> binaryTreePaths(TreeNode root) {
-        List<String> res = new LinkedList<String>();
-        if (root == null) {
-            return res;
-        }
-        // base case: is a leaf
-        if (root.right == null && root.left == null) {
-            res.add("" + root.val);
-            return res;
-        }
-        List<String> l1= binaryTreePaths(root.left);
-        List<String> l2 = binaryTreePaths(root.right);
-        for (int i = 0; i < l1.size(); i++){
-            String s = root.val + "->" + l1.get(i);
-            l1.set(i, s);
-        }
-        
-        for (int j = 0; j < l2.size(); j++){
-            String s = root.val + "->" + l2.get(j);
-            l2.set(j, s);
-        }
-        l1.addAll(l2); // return boolean, so cant return l1.addAll(l2) but l1
-        res = l1;
-        
-        return res;
-    }
 
 **112. Path Sum**
 
@@ -491,6 +429,22 @@ Given the below binary tree and sum = 22,
         return hasPathSum(root.left, sum) || hasPathSum(root.right, sum);
         
     } 
+
+**// similar code **
+
+    public boolean hasPathSum(TreeNode root, int sum) {
+        
+        if (root == null) return false;
+        
+        sum = sum - root.val;
+        
+        if (root.left == null && root.right == null) {
+            if (sum == 0) return true;
+        }
+        
+        return hasPathSum(root.left, sum) || hasPathSum(root.right, sum);
+        
+    }
 
 **Code2: ** 
 
@@ -740,24 +694,22 @@ return its depth = 3.
 **Code:**
 
 class Solution {
-
-    int maxD = 0;
+    int max = 0;
     public int maxDepth(TreeNode root) {
+        helper(root, 0);
+        return max;
         
-        getD(root, 1);
-        
-        return maxD;
     }
     
-    public void getD(TreeNode p, int depth){
+    public void helper(TreeNode p, int len){
         
         if (p != null){
             
-            maxD = Math.max(maxD, depth);
-            getD(p.left, depth + 1);
-            getD(p.right, depth +1);
+            len++;
+            max = Math.max(max, len);
+            helper(p.left, len);
+            helper(p.right, len);
         }
-        
     }
 }
 
@@ -882,97 +834,37 @@ case2: All of the node's children are univalue subtrees, and the node and its ch
 
 Given a binary tree, collect a tree's nodes as if you were doing this: Collect and remove all leaves, repeat until the tree is empty.
 
-**Approach1:**  O(nlogn) - O(n^2)
+**Code:**  Bottom -> Top
 
-1- use a helper to get all the current leaves, add them to a list, and remove them from the tree
-
-2- while the root is not null, keep calling the helper, and add the complete list to the res
-
-3- !!!when current node is root, update the root reference to null in the main function after removed it from the tree, otherwise root will always != null
-
-
-**Code:**  
-
-  public List<List<Integer>> findLeaves(TreeNode root) {
-
-    List<List<Integer>> res = new LinkedList<>();
-
-    while(root != null){
-      System.out.println(root.val);
-      List<Integer> list = new LinkedList<>();
-      TreeNode p = helper(root, null, list); // complete the list and remove the leaves
-      //check if the latest removed leaf is root
-      if (p == null) {
-        root = null;// without this line the while loop will go infinitely !!!
-      }
-      res.add(list);
-
-    }
-
-    return res;
-  }
-
-  public TreeNode helper(TreeNode p, TreeNode parent, List<Integer> list){
-
-    if (p != null) {
-
-      if (p.left == null && p.right == null) { // a leaf
-        // add to the list
-        list.add(p.val);
-        // remove from tree
-        if (parent == null) {// p is the root
-          p = null;
-
-        }
-        else {
-          if (p == parent.left) {
-            parent.left = null;
-          }
-          else parent.right = null;
-        }
-      }
-
-      else {
-        helper(p.left, p, list);
-        helper(p.right, p, list);
-
-      }
-    }
-    return p;
-  }
-
-**Approach2:**  Bottom -> Top
-
+class Solution {
+    
     public List<List<Integer>> findLeaves(TreeNode root) {
-
         List<List<Integer>> result = new ArrayList<List<Integer>>();
-        findLeaves(root, result);
+        getHeight(root, result);
         
         return result;
     }
     
-    public int findLeaves(TreeNode root, List<List<Integer>> result){
+    public int getHeight(TreeNode root, List<List<Integer>> result){
         if(root == null){
-
             return -1;
         }
         
-        int lHeight = findLeaves(root.left, result);
-        int rHeight = findLeaves(root.right, result);
-        // get the level of current node
-        int nodeHeight = Math.max(lHeight, rHeight) + 1;
-        List<Integer> list;
+        int lHeight = getHeight(root.left, result);
+        int rHeight = getHeight(root.right, result);
         
-        if(nodeHeight <= result.size() - 1){
-            list = result.get(nodeHeight);
-        } else {
-            list = new ArrayList<Integer>();
-            result.add(list);
-        }
-        list.add(root.val);
+        int nodeHeight = Math.max(lHeight, rHeight) + 1;
+        
+        if(nodeHeight >= result.size()){
+            result.add(new ArrayList<Integer>());
+            
+        } 
+        result.get(nodeHeight).add(root.val);
         
         return nodeHeight;
     }
+}
+
 
 **107. Binary Tree Level Order Traversal II** (compare to 102)
 
@@ -1036,12 +928,12 @@ class Solution {
        public List<List<Integer>> levelOrderBottom(TreeNode root) {
         List<List<Integer>> res = new LinkedList<>();
         if (root == null) return res;
-        getHeight(root, 0, res);
+        createList(root, 0, res);
         addNodes(root, res, 0);
         return res;
     }
     
-    public void getHeight(TreeNode p, int height, List<List<Integer>> res) { // top -> bottom
+    public void createList(TreeNode p, int height, List<List<Integer>> res) { // top -> bottom
         
         if (p != null) {
             
@@ -1050,8 +942,8 @@ class Solution {
             
             }
             
-            getHeight(p.left, height + 1, res);
-            getHeight(p.right, height + 1, res);
+            createList(p.left, height + 1, res);
+            createList(p.right, height + 1, res);
         }
         
     }
@@ -1435,34 +1327,30 @@ One possible answer is: [0,-3,9,-10,null,5], which represents the following heig
 
 class Solution {
     public TreeNode sortedArrayToBST(int[] nums) {
-        if (nums.length == 0) return null;
-        if (nums.length == 1) return new TreeNode(nums[0]);
-        return constructTree(nums, 0, nums.length - 1);
+        if (nums == null || nums.length == 0) return null;
+        return helper(nums, 0, nums.length-1);
     }
     
-    public TreeNode constructTree(int[] nums, int start, int end) {
+    public TreeNode helper(int[] nums, int start, int end){
         
-        int mid = (start + end)/2;
-        TreeNode root = new TreeNode(nums[mid]);
-        TreeNode left;
-        TreeNode right;
-        int len = end - start + 1;
-        if (len > 2){
-            left = constructTree(nums, start, mid - 1);
-        } else {// mid-1 < 0
-            left = null;
+        if (start == end) {
+            return new TreeNode(nums[start]);
         }
-        if (len >= 2) {
-            right = constructTree(nums, mid + 1, end);
-        } else {// mid + 1 = len
-            right = null;
+        
+        if (start + 1 == end) {
+            TreeNode node = new TreeNode(nums[start]);
+            TreeNode right = new TreeNode(nums[end]);
+            node.right = right;
+            return node;
         }
-
-        root.left = left;
-        root.right = right;
-        return root;
+        int mid = (start + end) / 2;
+        TreeNode n = new TreeNode(nums[mid]);
+        TreeNode left = helper(nums, start, mid-1);
+        TreeNode right = helper(nums, mid +1, end);
+        n.left = left;
+        n.right = right;
+        return n;
     }
-    
 }
 
 **109. Convert Sorted List to Binary Search Tree**
@@ -1486,41 +1374,37 @@ One possible answer is: [0,-3,9,-10,null,5], which represents the following heig
 **Code: **
 
     public TreeNode sortedListToBST(ListNode head) {
+
         if (head == null) return null;
         if (head.next == null) {
             return new TreeNode(head.val);
+        }
+        if (head.next.next == null){ // so that prev and slow.next will never be null 
+            TreeNode n = new TreeNode (head.val);
+            TreeNode right = new TreeNode(head.next.val);
+            n.right = right;
+            return n;
         }
         
         ListNode slow = head;
         ListNode fast = head;
         ListNode prev = null;
         
-        while (fast != null && fast.next != null){
+        // prev and slow.next will never be null 
+        while (fast != null && fast.next != null){ // when break: prev -> slow -> fast -> null
             prev = slow;
             slow = slow.next;
             fast = fast.next.next;
         }
-        
-        // slow is the mid
-        TreeNode root = new TreeNode(slow.val);
-        ListNode l1 = null;
-        ListNode l2 = null;
-        if (prev != null) {
-            prev.next = null;
-            l1 = head;
-        } // else l1 remains null
-        
-        l2 = slow.next;
-        
-        TreeNode left = sortedListToBST(l1);
-        TreeNode right = sortedListToBST(l2);
-        
-        root.left = left;
-        root.right = right;
-        
-        return root;
+        // slow is the mid node
+        TreeNode n = new TreeNode (slow.val);
+        prev.next = null;
+        TreeNode right = sortedListToBST(slow.next);
+        TreeNode left = sortedListToBST(head);
+        n.left = left;
+        n.right = right;
+        return n;
     }
-
 
 **173. Binary Search Tree Iterator**
 
@@ -1695,7 +1579,7 @@ class Solution {
                 res = n.val;
                 return true;
             }
-            return helper(root.right, s, k);
+            helper(root.right, s, k);
         }
         return false;
     }
@@ -1831,7 +1715,7 @@ public class Codec {
       str += "null,";
     } else {
       str += str.valueOf(root.val) + ",";
-      str = rserialize(root.left, str);
+      str = rserialize(root.left, str); // must reset str to pass the complete string, or use a list since list is passed by reference.
       str = rserialize(root.right, str);
     }
     return str;
@@ -1866,6 +1750,7 @@ public class Codec {
   public TreeNode deserialize(String data) {
 
     String[] data_array = data.split(",");
+    //since cannot use class member/global/static variables to store states, so we cannot use a global int to track index of the array, that's why we copy it to a linked list.
     List<String> data_list = new LinkedList<String>(Arrays.asList(data_array));
     return rdeserialize(data_list);
   }
@@ -2072,7 +1957,7 @@ Populate each next pointer to point to its next right node. If there is no next 
 
 Initially, all next pointers are set to NULL.
 
-**Approach:** Recursive O(n) O(1)
+**Approach1:** DFS Recursive O(n) O(1) 
 
 1- make use of the variable .next to connect two nodes of different parents.
 
@@ -2105,26 +1990,48 @@ class Solution {
     
     public Node connect(Node root) {
         
-        return helper(root);
-    }
-    
-    public Node helper(Node root){
-        if (root == null) return root;
-        if(root.left == null && root.right == null) return root;// leaf
+        if (root == null) return null;
         
-        root.left.next = root.right;
-        if (root.next == null) {
-            root.right.next = null;
+        if (root.left != null){
+            root.left.next = root.right;
+            connect(root.left);
         }
-        else {
-            root.right.next = root.next.left;
+        if (root.right != null) {
+            if (root.next != null) {
+                root.right.next = root.next.left;
+            }
+            connect(root.right);
         }
-        helper(root.left);
-        helper(root.right);
-        
         return root;
+        
     }
 }
+
+**Approach2** BFS
+
+    public Node connect(Node root) {
+        
+        if (root == null) return null;
+        LinkedList<Node> q = new LinkedList<>();
+        q.add(root);
+        
+        while (!q.isEmpty()){
+            Node n = q.remove(0);
+            if (n.left != null) {
+                n.left.next = n.right;
+                q.add(n.left);
+            }
+            if (n.right != null){
+                q.add(n.right);
+                if (n.next != null) {
+                    n.right.next = n.next.left;
+                }
+            }
+            
+        }
+        return root;
+        
+    }
 
 **117. Populating Next Right Pointers in Each Node II** Medium
 
