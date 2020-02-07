@@ -496,47 +496,7 @@ public String reverseWords(String s) {
         
     }
 
-**Method 2*: In Place [time expensive]
 
-1- trim the string, and swap the last word with the rest substring. 
-
-2- the new current string consists of the the head substring in-place, and the swapped two substrings.
-
-**Code:**
-
-public String reverseWords(String s) {
-        
-        s = s.trim(); // dont forget the reassignment! or else s.trim() doesn't work!
-
-        int l = 0; // the index of the substring need to be swapped
-        int r = s.length() - 1; // the index of the last word
-
-        while (l < r) {
-
-        while (r >= 0 && s.charAt(r) != ' ') {
-
-            r--; 
-        }
-
-        // found the the index of the last word: (r+1)
-        String head = s.substring(0, l); //the head substring that is already in the right place
-
-        String end = s.substring(r+1); // the last word
-
-        String rest = s.substring(l, r+1); // the rest part
-
-        s = head + end + " " + rest;
-
-        s = s.trim(); // trim again after swap in case there are tailing spaces
-
-        r = s.length() - 1; // update r
-
-        l += end.length() + 1; // update l (+1 cuz of the space between head and rest)
-    }
-
-    return s;
-        
-    }
 
 **186. Reverse Words in a String II**
 
