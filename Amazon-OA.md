@@ -277,6 +277,167 @@ class Solution {
     }
 }
 
+**994. Rotting Oranges**
 
+In a given grid, each cell can have one of three values:
 
+the value 0 representing an empty cell;
+the value 1 representing a fresh orange;
+the value 2 representing a rotten orange.
+Every minute, any fresh orange that is adjacent (4-directionally) to a rotten orange becomes rotten.
 
+Return the minimum number of minutes that must elapse until no cell has a fresh orange.  If this is impossible, return -1 instead.
+
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int[] dirR = {-1, 0, 1, 0};
+        int[] dirC = {0, 1, 0, -1};
+        
+        int fresh = 0;
+        int days = 0;
+        int R = grid.length;
+        int C = grid[0].length;
+        // store rotten oranges
+        Queue<Pair<Integer,Integer>> q = new LinkedList<>();
+        //traverse the grid
+        for (int i = 0; i < R; i++){
+            for (int j = 0; j < C; j++){
+                if (grid[i][j] == 2){// rotten
+                    // add to q
+                    q.add(new Pair(i, j));
+                }
+                else if (grid[i][j] == 1){ // fresh
+                    fresh++;
+                }
+            }
+        }
+        
+        while (!q.isEmpty() && fresh > 0) { // BFS
+            
+            int size = q.size();
+            while (size-- > 0){ // day by day
+                
+                Pair<Integer, Integer> p = q.poll();
+                int r = p.getKey();
+                int c = p.getValue();
+            
+                for (int i = 0; i < 4; i++){
+                    //get neighbors' location
+                    int neiR = r + dirR[i];
+                    int neiC = c + dirC[i];
+                    if (neiR >= 0 && neiR < R && neiC >= 0 && neiC < C && grid[neiR][neiC] == 1){
+                        grid[neiR][neiC] = 2;
+                        fresh--;
+                        q.add(new Pair(neiR, neiC));
+                    }
+                }
+            }
+            days++;
+            
+        }
+        return (fresh > 0) ? -1 : days;
+    }
+}
+
+**200. Number of Islands**
+
+Given a 2d grid map of '1's (land) and '0's (water), count the number of islands. An island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically. You may assume all four edges of the grid are all surrounded by water.
+
+Example 1:
+
+Input:
+
+11110
+
+11010
+
+11000
+
+00000
+
+Output: 1
+
+**Method1:** DFS Time O(M × N) - Space worst case O(M × N) on stack in case that the grid map is filled with lands where DFS goes by M × N deep.
+
+Linear scan the 2d grid map, if a node contains a '1', then it is a root node that triggers a Depth First Search. During DFS, every visited node should be set as '0' to mark as visited node. Count the number of root nodes that trigger DFS, this number would be the number of islands since each DFS starting at some root identifies an island.
+
+class Solution {
+    public int numIslands(char[][] grid) {
+        if (grid == null || grid.length == 0) return 0;
+        
+        int R = grid.length;
+        int C = grid[0].length;
+        int res = 0;
+        
+        for (int i = 0; i < R; i++){
+            for (int j = 0; j < C; j++){
+                if (grid[i][j] == '1'){
+                    res++;
+                    dfs(grid, i, j);
+                }
+            }
+        } 
+        return res;
+    }
+    
+    public void dfs(char[][] grid, int r, int c){
+        int R = grid.length;
+        int C = grid[0].length;
+        int[] dirR = {-1, 0, 1, 0};
+        int[] dirC = {0, 1, 0, -1};
+        
+        if (r >= 0 && r < R && c >= 0 && c < C && grid[r][c] == '1'){
+            grid[r][c] = '0';
+            for (int i = 0; i < 4; i++){
+                int neiR = r + dirR[i];
+                int neiC = c + dirC[i];
+                dfs(grid, neiR, neiC);
+            }
+        }
+        
+        
+    }
+}
+
+**Method2:** BFS O(M*N) - O(min(M,N))
+
+Linear scan the 2d grid map, if a node contains a '1', then it is a root node that triggers a Breadth First Search. Put it into a queue and set its value as '0' to mark as visited node. Iteratively search the neighbors of enqueued nodes until the queue becomes empty.
+
+**Time Limit Exceeded???**
+
+class Solution {
+    public int numIslands(char[][] grid) {
+        if (grid == null || grid.length == 0) return 0;
+        
+        int R = grid.length;
+        int C = grid[0].length;
+        int[] dirR = {-1, 0, 1, 0};
+        int[] dirC = {0, 1, 0, -1};
+        int res = 0;
+        
+        for (int i = 0; i < R; i++){
+            for (int j = 0; j < C; j++){
+                if (grid[i][j] == '1'){
+                    res++;
+                    Queue<Pair<Integer,Integer>> q = new LinkedList<>();
+                    q.add(new Pair(i,j));
+                    while (!q.isEmpty()){
+                        Pair<Integer,Integer> p = q.poll();
+                        int r = p.getKey();
+                        int c = p.getValue();
+                        grid[r][c] = '0';
+                        for (int x = 0; x < 4; x++){
+                            int neiR = r + dirR[x];
+                            int neiC = c + dirC[x];
+                            if (neiR >= 0 && neiR < R && neiC >= 0 && neiC < C && grid[neiR][neiC] == '1') {
+                                q.add(new Pair(neiR, neiC));
+                            }
+                        }
+                    }
+                }
+            }
+        } 
+        return res;
+    }
+    
+}
