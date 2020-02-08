@@ -767,3 +767,144 @@ public int findShortestSubArray(int[] nums) {
         return res * sign;
     }
 
+**Implement Binary search tree (using sorted or unsorted list)**
+
+   public static void main(String[] args) {
+
+        ListNode n0 = new ListNode(8);
+        ListNode n1 = new ListNode(2);
+        ListNode n2 = new ListNode(3);
+        ListNode n3 = new ListNode(4);
+        ListNode n4 = new ListNode(5);
+        ListNode n5 = new ListNode(6);
+
+        n0.next = n2;
+        n2.next = n4;
+        n4.next = n1;
+        n1.next = n3;
+        n3.next = n5;
+
+        BST bst = new BST(n0);
+        System.out.println("root value: " + bst.getRoot().val);
+   }
+
+   public static class TreeNode {
+        int val;
+        TreeNode left;
+        TreeNode right;
+
+        TreeNode(int x) {
+            val = x;
+        }
+    }
+
+    public static class ListNode {
+        int val;
+        ListNode next;
+
+        ListNode(int x) {
+            this.val = x;
+            this.next = null;
+        }
+    }
+
+
+    public static class BST {
+        private ListNode head;
+        private TreeNode root;
+
+        BST(ListNode head) {
+            this.head = sortList(head);
+            ListNode cur = this.head;
+            while (cur != null){
+                System.out.println("cur val: " + cur.val);
+                cur = cur.next;
+            }
+            root = null;
+        }
+
+        public TreeNode getRoot() {
+            root = listToBST(head);
+            return root;
+        }
+
+        private ListNode sortList(ListNode head){
+            if (head == null || head.next == null) return head;
+
+            ListNode middle = getMiddle(head);
+            ListNode next = middle.next;
+            middle.next = null;
+
+            ListNode l1 = sortList(head);
+            ListNode l2 = sortList(next);
+            head = merge(l1, l2);
+
+            return head;
+
+        }
+
+        private ListNode merge(ListNode l1, ListNode l2) {
+
+
+            ListNode dummy = new ListNode(0);
+            ListNode prev = dummy;
+            while (l1 != null && l2 != null){
+
+                if (l1.val < l2.val){
+                    prev.next = l1;
+                    l1 = l1.next;
+                }
+                else {
+                    prev.next = l2;
+                    l2 = l2.next;
+                }
+                prev = prev.next;
+            }
+            prev.next = (l1 != null) ? l1 : l2;
+
+            return dummy.next;
+        }
+
+        public ListNode getMiddle(ListNode head){
+            if (head == null)
+                return head;
+
+            ListNode slow = head, fast = head;
+
+            while (fast.next != null && fast.next.next != null) {
+                slow = slow.next;
+                fast = fast.next.next;
+            }
+            return slow;
+        }
+
+        private TreeNode listToBST(ListNode head) {
+            if (head == null) return null;
+            if (head.next == null) {
+                return new TreeNode(head.val);
+            }
+            else if (head.next.next == null) {
+                TreeNode n = new TreeNode(head.val);
+                n.right = new TreeNode(head.next.val);
+                return n;
+            }
+
+            ListNode slow = head;
+            ListNode fast = head;
+            ListNode prev = null;
+
+            // prev and slow.next will never be null
+            while (fast != null && fast.next != null){ // when size = 3 and break: prev -> slow -> fast -> null
+                prev = slow;
+                slow = slow.next;
+                fast = fast.next.next;
+            }
+            // slow is the mid node
+            TreeNode n  = new TreeNode (slow.val);
+            prev.next = null;
+            n.right = listToBST(slow.next);
+            n.left = listToBST(head);
+            System.out.println("n value: " + n.val);
+            return n;
+        }
+    }
