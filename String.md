@@ -1005,7 +1005,7 @@ Follow up:
 What if the inputs contain unicode characters? How would you adapt your solution to such case?
 
 
-**Method1:**  Sorting    O(nlgn)Time ; O(1)Space
+**Method1:**  Sorting    O(nlgn)Time ; O(n)Space
 
 Note that in Java, toCharArray() makes a copy of the string so it costs O(n)O(n) extra space, but we ignore this for complexity analysis because:
 
@@ -1026,7 +1026,7 @@ public boolean isAnagram(String s, String t) {
     return Arrays.equals(str1, str2);
 }
 
-**Method2:** Hash   O(n)Time ; O(1)Space
+**Method2:** Hash   O(n)Time ; O(n)Space
 
 1- similar to 383(Ransom Note)
 
