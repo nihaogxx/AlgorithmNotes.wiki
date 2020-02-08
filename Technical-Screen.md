@@ -908,3 +908,374 @@ public int findShortestSubArray(int[] nums) {
             return n;
         }
     }
+
+
+**543. Diameter of Binary Tree**
+Easy
+
+Given a binary tree, you need to compute the length of the diameter of the tree. The diameter of a binary tree is the length of the longest path between any two nodes in a tree. This path may or may not pass through the root.
+
+Example:
+
+Given a binary tree
+
+          1
+         / \
+        2   3
+       / \     
+      4   5    
+Return 3, which is the length of the path [4,2,1,3] or [5,2,1,3].
+
+Note: The length of path between two nodes is represented by the number of edges between them.
+
+
+**Method:** DFS  Time O(n) - Space O(h)  https://www.youtube.com/watch?v=3vZV-6qPDmE
+
+class Solution {
+
+    int max = 0;
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        helper(root);
+        return max;
+    }
+    
+    public int helper(TreeNode root){
+        //base case 
+        if (root == null) return 0; // there is no edge between this (null) node and its parent
+        int l = helper(root.left);
+        int r = helper(root.right);
+        
+        // when right child returns, we check the current node as a turning node 
+        //there is only one turning node in each longest path
+        max = Math.max(max, l+r);
+        
+        // current node returns to its parent the most edges it can contribute
+        return Math.max(l, r) + 1; 
+    }
+}
+
+**242. Valid Anagram**
+
+Given two strings s and t , write a function to determine if t is an anagram of s.
+
+Example 1:
+
+Input: s = "anagram", t = "nagaram"
+
+Output: true
+
+Example 2:
+
+Input: s = "rat", t = "car"
+
+Output: false
+
+Note:
+
+You may assume the string contains only lowercase alphabets.
+
+Follow up:
+
+What if the inputs contain unicode characters? How would you adapt your solution to such case?
+
+**Method2:** Hash   O(n)Time ; O(n)Space
+
+1- similar to 383(Ransom Note)
+
+
+**Code:**
+
+public boolean isAnagram(String s, String t) {
+        
+        if (s.length() != t.length()) return false;
+        
+        int[] letters = new int[26];
+        
+        for (int i = 0; i < s.length(); i++) {
+            
+            letters[s.charAt(i) - 'a']++;
+            letters[t.charAt(i) - 'a']--;
+        }
+        
+        for (int count : letters) {
+            
+            if (count != 0) return false;
+        }
+        
+        return true;
+    }
+
+**Follow up:**  inputs contain unicode characters 
+
+**Code:**
+
+public boolean isAnagram(String s, String t) {
+        
+        public boolean isAnagram(String s, String t) {
+        
+        if (s.length() != t.length()) return false;
+        
+        HashMap<Character, Integer> mapS = new HashMap<>();
+        
+        for (int i = 0; i < s.length(); i++) {
+            
+            int count = mapS.getOrDefault(s.charAt(i), 0) + 1;
+            
+            mapS.put(s.charAt(i), count);
+        }
+        
+        for (int i = 0; i < t.length(); i++) {
+            
+            int count = mapS.getOrDefault(t.charAt(i), 0) - 1;
+            
+            mapS.put(t.charAt(i), count);
+        }
+        
+        for (Character c : mapS.keySet()) {
+            
+            if (mapS.get(c) != 0) return false;
+        }
+        
+        return true;
+    }
+}
+
+**49. Group Anagrams**
+
+Given an array of strings, group anagrams together.
+
+Example:
+
+Input: ["eat", "tea", "tan", "ate", "nat", "bat"],
+
+Output:
+
+[
+  ["ate","eat","tea"],
+  ["nat","tan"],
+  ["bat"]
+]
+
+Note:
+
+All inputs will be in lowercase.
+
+The order of your output does not matter.
+
+**Method 1:** Categorize by Sorted String   O(NKlogK) Time :  O(NK) Space [K is the length of the longest String
+
+1- sort every string 
+
+2- use a hash map to record sorted strings and their corresponding anagrams
+
+**Code:**
+
+    public List<List<String>> groupAnagrams(String[] strs) {
+        
+        if (strs.length == 0)  return new ArrayList(); // no type is needed here
+        
+        HashMap<String, List> map = new HashMap<>(); // no type for List is needed here
+        
+        for (int i = 0; i < strs.length; i++) {
+            
+            char[] ch = strs[i].toCharArray();
+            Arrays.sort(ch);
+            String s = String.valueOf(ch);
+            
+            if (map.containsKey(s)) {
+                
+                map.get(s).add(strs[i]);
+            }
+            
+            else {
+                
+                ArrayList<String> list = new ArrayList<>();
+                list.add(strs[i]);
+                map.put(s, list);
+            }
+        }
+        
+        return new ArrayList(map.values()); //Constructs a list containing the elements 
+                                            //of the specified collection, in the order
+                                            //they are returned by the collection's iterator.
+    }
+
+**Method 2:** Categorize by Count       O(NK) Time :  O(NK) Space
+
+
+**Code:**
+
+    public List<List<String>> groupAnagrams(String[] strs) {
+        if (strs.length == 0) return new ArrayList();
+        Map<String, List> ans = new HashMap<String, List>();
+        int[] count = new int[26];
+        for (String s : strs) {
+            Arrays.fill(count, 0);// not necessary
+            for (char c : s.toCharArray()) count[c - 'a']++;
+
+            StringBuilder sb = new StringBuilder("");
+            for (int i = 0; i < 26; i++) {
+                sb.append('#');
+                sb.append(count[i]);
+            }
+            String key = sb.toString();
+            if (!ans.containsKey(key)) ans.put(key, new ArrayList());
+            ans.get(key).add(s);
+        }
+        return new ArrayList(ans.values());
+    }
+
+**438. Find All Anagrams in a String**
+
+Given a string s and a non-empty string p, find all the start indices of p's anagrams in s.
+
+Strings consists of lowercase English letters only and the length of both strings s and p will not be larger than 20,100.
+
+The order of output does not matter.
+
+Example 1:
+
+Input:
+s: "cbaebabacd" p: "abc"
+
+Output:
+[0, 6]
+
+Explanation:
+The substring with start index = 0 is "cba", which is an anagram of "abc".
+The substring with start index = 6 is "bac", which is an anagram of "abc".
+
+**Approach 1:** Time O(|s| - |p|)* P) -> O(n^2)
+
+1- get substrings and compare with p
+
+**Code:**
+
+    public List<Integer> findAnagrams(String s, String p) {
+        
+        List<Integer> res = new ArrayList<>();
+        
+        if (s.length() < p.length() || s.length() == 0 || p.length() == 0)    return res;
+         
+        int[] hash = new int[26];
+        
+        for (int i = 0; i < p.length(); i++){
+            
+            hash[p.charAt(i) - 'a']++;
+        }
+        
+        for (int i = 0; i <= s.length() - p.length(); i++) {
+            
+            String str = s.substring(i, p.length() + i);
+            
+            int[] arr = new int[26];
+            
+            for (int j = 0; j < str.length(); j++) {
+                
+                arr[str.charAt(j) - 'a']++;
+            }
+            
+            if (Arrays.equals(hash, arr)) {
+                
+                res.add(i);
+            }
+        }
+        
+        return res;
+    }
+
+**Approach 2:** Sliding Window - Time O(|s| * 26) -> O(n)
+
+1- use one hash to record the counts of characters in p, and another hash for characters in the window
+
+2- after move the window to the right by 1, remove the far left character by decreasing its count by 1
+
+3- compare the two hashes
+
+**Code 1:**
+
+    public List<Integer> findAnagrams(String s, String p) {
+        
+        List<Integer> res = new ArrayList<>();
+        
+        if (s.length() < p.length() || s.length() == 0 || p.length() == 0)    return res;
+         
+        int[] hash = new int[26];
+        int[] tempHash = new int[26];
+        
+        for (int i = 0; i < p.length(); i++){
+            
+            hash[p.charAt(i) - 'a']++;
+        }
+        
+        for (int i = 0; i < s.length() ; i++) {
+            
+            if (i >= p.length()) { // beyond the window
+                
+                tempHash[s.charAt(i-p.length()) - 'a']--; // move the far left of the window to right by 1 by decreasing its count by 1
+            }
+            
+            tempHash[s.charAt(i) - 'a']++; 
+            
+            
+            if (Arrays.equals(hash, tempHash)) {
+                
+                res.add(i - p.length() + 1);
+            }
+        }
+        
+        return res;
+    }
+
+
+**Code 2:**
+
+public List<Integer> findAnagrams(String s, String p) {
+        
+        if (s.length() < p.length()) {
+            return new ArrayList<Integer>();
+        }
+    
+        char[] sArr = s.toCharArray();
+        char[] pArr = p.toCharArray();
+    
+        int[] hash = new int[26];
+    
+        for (int i = 0; i < pArr.length; ++i) {
+            hash[pArr[i] - 'a']++;
+        }
+    
+        List<Integer> results = new ArrayList<>();
+    
+        int l = 0, count = 0, pLength = p.length();
+        
+        for (int r = 0; r < sArr.length; ++r) {
+            
+            hash[sArr[r] - 'a']--;
+        
+            if (hash[sArr[r] - 'a'] >= 0) {
+                count++;
+            }
+        
+            if (r > pLength - 1) { // beyond the window
+                
+                hash[sArr[l] - 'a']++; // remove the left by increasing its count by 1
+            
+                // if after adding one to the count of the character at l, there is left to use (>0), then it means it was counted as part of a anagram and the new character !equals it 
+
+                if (hash[sArr[l] - 'a'] > 0) { 
+                    count--;
+                }
+            
+                l++;
+            }
+        
+            if (count == pLength) {
+                results.add(l);
+            }
+        }
+    
+        return results;
+
+    }
