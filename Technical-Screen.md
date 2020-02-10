@@ -1114,46 +1114,7 @@ Explanation:
 The substring with start index = 0 is "cba", which is an anagram of "abc".
 The substring with start index = 6 is "bac", which is an anagram of "abc".
 
-**Approach 1:** Time O(|s| - |p|)* P) -> O(n^2)
-
-1- get substrings and compare with p
-
-**Code:**
-
-    public List<Integer> findAnagrams(String s, String p) {
-        
-        List<Integer> res = new ArrayList<>();
-        
-        if (s.length() < p.length() || s.length() == 0 || p.length() == 0)    return res;
-         
-        int[] hash = new int[26];
-        
-        for (int i = 0; i < p.length(); i++){
-            
-            hash[p.charAt(i) - 'a']++;
-        }
-        
-        for (int i = 0; i <= s.length() - p.length(); i++) {
-            
-            String str = s.substring(i, p.length() + i);
-            
-            int[] arr = new int[26];
-            
-            for (int j = 0; j < str.length(); j++) {
-                
-                arr[str.charAt(j) - 'a']++;
-            }
-            
-            if (Arrays.equals(hash, arr)) {
-                
-                res.add(i);
-            }
-        }
-        
-        return res;
-    }
-
-**Approach 2:** Sliding Window - Time O(|s| * 26) -> O(n)
+**Approach:** Sliding Window - Time O(|s| * 26) -> O(n)
 
 1- use one hash to record the counts of characters in p, and another hash for characters in the window
 
