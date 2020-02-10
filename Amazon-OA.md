@@ -153,10 +153,7 @@ public class Main {
         }
         
         // O(log N)
-        PriorityQueue<Map.Entry<String, Integer>> queue = new PriorityQueue<>((a, b) -> ( a.getValue() == b.getValue() 
-                                                                                                                                               ? b.getKey().compareTo(a.getKey())
-                                                                                                                                               : a.getValue() - b.getValue() ));
-        
+        PriorityQueue<Map.Entry<String, Integer>> queue = new PriorityQueue<>((a, b) -> ( a.getValue() == b.getValue()? b.getKey().compareTo(a.getKey()): a.getValue() - b.getValue() ));
         // O(N)
         for(Map.Entry entry: map.entrySet()) {
             queue.offer(entry);
