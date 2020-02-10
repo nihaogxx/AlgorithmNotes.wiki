@@ -106,7 +106,7 @@ public class Codec {
     }
 }
 
-**Code2:**
+**Code2:** PreOrder Traversal 
 
 // Serialization
 
@@ -118,7 +118,7 @@ public class Codec {
     if (root == null) {
       str += "null,";
     } else {
-      str += str.valueOf(root.val) + ",";
+      str += String.valueOf(root.val) + ",";
       str = rserialize(root.left, str); // must reset str to pass the complete string, or use a list since list is passed by reference.
       str = rserialize(root.right, str);
     }
@@ -321,7 +321,7 @@ Output: [1,3,2]
         Stack<TreeNode> stack = new Stack<>();
         TreeNode cur = root;
         while (cur != null || !stack.isEmpty()){
-            // if cur != null find the far left bottom and push all the left children alongside
+            // if cur != null find the bottom left and push all the left children alongside
             while (cur != null) {
                 stack.push(cur); 
                 cur = cur.left;
@@ -440,7 +440,7 @@ return its level order traversal as:
         return res;
     }
 
-**125. Valid Palindrome **Easy
+**125. Valid Palindrome **Easy Two Pointers
 
 Given a string, determine if it is a palindrome, considering only alphanumeric characters and ignoring cases.
 
@@ -484,7 +484,7 @@ Write a function that reverses a string. The input string is given as an array o
 
 Do not allocate extra space for another array, you must do this by modifying the input array in-place with O(1) extra memory.
 
-You may assume all the characters consist of printable ascii characters.
+You may assume all the characters consist of printable ascii characters.(128 printable ascii char, - 256 in total)
 
 **Code:**
 
@@ -515,59 +515,62 @@ pop() -- Removes the element from in front of queue.
 peek() -- Get the front element.
 empty() -- Return whether the queue is empty.
 
-**Code:** Push O(n) Pop/Peek O(n) - Space O(n)
+**Code:** Push O(1) Pop O(n) Peek O(1) - Space O(n)
 
 class MyQueue {
 
     /** Initialize your data structure here. */
-    Stack<Integer> s; // true
-    Stack<Integer> revS;
-    boolean flag = true;
+    Stack<Integer> s1;
+    Stack<Integer> s2;
+    int front;
     public MyQueue() {
-        this.s = new Stack<>();
-        this.revS = new Stack<>();
+        this.s1 = new Stack<>();
+        this.s2 = new Stack<>();
     }
     
     /** Push element x to the back of queue. */
     public void push(int x) {
-        if (!flag) {
-            while(!revS.isEmpty()){
-                s.push(revS.pop());
-            }
-            flag = true;
+        if (s1.isEmpty()){
+            front = x;
         }
-        s.push(x);
+        s1.push(x);
     }
     
     /** Removes the element from in front of queue and returns that element. */
     public int pop() {
-        if (flag){
-            while(!s.isEmpty()){
-                revS.push(s.pop());
-            }
-            flag = false;
+        int res = front;
+        while (s1.size() > 1) {
+            front = s1.pop();
+            s2.push(front);
         }
-        return revS.pop();
+        
+        s1.pop();
+        while (!s2.isEmpty()){
+            s1.push(s2.pop());
+        }
+        return res;
     }
     
     /** Get the front element. */
     public int peek() {
-       if (flag){
-            while(!s.isEmpty()){
-                revS.push(s.pop());
-            }
-            flag = false;
-        }
-        return revS.peek();    
+        return front;
+        
     }
     
     /** Returns whether the queue is empty. */
     public boolean empty() {
-        if(flag) return s.isEmpty();
-        return revS.isEmpty();
+        return s1.isEmpty();
     }
 }
 
+/**
+ * Your MyQueue object will be instantiated and called as such:
+ * MyQueue obj = new MyQueue();
+ * obj.push(x);
+ * int param_2 = obj.pop();
+ * int param_3 = obj.peek();
+ * boolean param_4 = obj.empty();
+ */
 **225. Implement Stack using Queues** Easy
 
 Implement the following operations of a stack using queues.
@@ -594,87 +597,58 @@ Depending on your language, queue may not be supported natively. You may simulat
 You may assume that all operations are valid (for example, no pop or top operations will be called on an empty stack).
 
 
-**Code:** Push O(1) Pop/Peek O(n) - Space O(n)
+**Code:** Push O(1) Pop O(n) Peek O（1） - Space O(n)
 
-class MyStack {// Queue is an interface
+class MyStack {
 
     /** Initialize your data structure here. */
-    Queue<Integer> q; // true
-    Queue<Integer> revQ;
-    boolean flag = true;
+    private Queue<Integer> q1;
+    private Queue<Integer> q2;
+    private int top; // returned for pop()/peek()
+    
     public MyStack() {
-        this.q = new LinkedList<>();
-        this.revQ = new LinkedList<>();
+        this.q1 = new LinkedList<>();
+        this.q2 = new LinkedList<>();
     }
     
     /** Push element x onto stack. */
-    public void push(int x) {
-        if (flag) {
-            q.add(x);
-        }
-        else revQ.add(x);
+    public void push(int x) { // O(1)
+        q1.add(x);
+        top = x;
     }
     
     /** Removes the element on top of the stack and returns that element. */
-    public int pop() {
-        if (flag) {
-            flag = false;// reset flag first, otherwise if return, flag wont be reset
-            while(!q.isEmpty()){
-                int i = q.poll();
-                if (q.isEmpty()){// last element
-                    return i;
-                }
-                revQ.add(i); 
-            }
-            
-        } else {
-            flag = true;
-            while(!revQ.isEmpty()){
-                int i = revQ.poll();
-                if (revQ.isEmpty()){// last element
-                    return i;
-                }
-                q.add(i); 
-            }
-            
+    public int pop() { // O(n)
+        while (q1.size() > 1){
+            top = q1.poll();
+            q2.add(top);
         }
-        return -1;
+        int res = q1.poll();
+        Queue<Integer> temp = q1;
+        q1 = q2;
+        q2 = temp;
+        return res;
     }
     
     /** Get the top element. */
-    public int top() {
-        if (flag) {
-            flag = false;
-            while(!q.isEmpty()){
-                int i = q.poll();
-                revQ.add(i); 
-                if (q.isEmpty()){// last element
-                    return i;
-                }
-                
-            }
-            
-        } else {
-            flag = true;
-            while(!revQ.isEmpty()){
-                int i = revQ.poll();
-                q.add(i); 
-                if (revQ.isEmpty()){// last element
-                    return i;
-                }
-            }
-            
-        }
-        return -1;
+    public int top() { // O(1)
+        return top;
     }
     
     /** Returns whether the stack is empty. */
-    public boolean empty() {
-        if(flag) return q.isEmpty();
-        return revQ.isEmpty();
-        
+    public boolean empty() { // O(1)
+        return q1.isEmpty();
     }
 }
+
+/**
+ * Your MyStack object will be instantiated and called as such:
+ * MyStack obj = new MyStack();
+ * obj.push(x);
+ * int param_2 = obj.pop();
+ * int param_3 = obj.top();
+ * boolean param_4 = obj.empty();
+ */
 
 **697. Degree of an Array**
 
@@ -751,7 +725,7 @@ public int findShortestSubArray(int[] nums) {
             if (sign == 1){
                 if (res > (Integer.MAX_VALUE - digit)/10){
                     //throw new ArithmeticException("int overflow: " + s);
-                    return Integer.MIN_VALUE;
+                    return Integer.MAX_VALUE;
                 }
             }
             else {
@@ -815,16 +789,11 @@ public int findShortestSubArray(int[] nums) {
 
         BST(ListNode head) {
             this.head = sortList(head);
-            ListNode cur = this.head;
-            while (cur != null){
-                System.out.println("cur val: " + cur.val);
-                cur = cur.next;
-            }
-            root = null;
+            root = listToBST(head);
         }
 
         public TreeNode getRoot() {
-            root = listToBST(head);
+
             return root;
         }
 
@@ -844,7 +813,6 @@ public int findShortestSubArray(int[] nums) {
         }
 
         private ListNode merge(ListNode l1, ListNode l2) {
-
 
             ListNode dummy = new ListNode(0);
             ListNode prev = dummy;
