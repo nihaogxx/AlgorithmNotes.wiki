@@ -1178,3 +1178,36 @@ A solution set is:
         
         return list;
     }
+
+**Implement Integer.parseInt(String)**
+
+    public static int parseInt(String s){
+        int sign = 1;
+        int res = 0;
+        if (s.charAt(0) == '-'){
+            sign = -1;
+        }
+        int i = 0;
+        if(!Character.isDigit(s.charAt(0))){
+            i = 1;
+        }
+        for (; i < s.length(); i++){
+            int digit = s.charAt(i)-'0';
+            if (sign == 1){
+                if (res > (Integer.MAX_VALUE - digit)/10){
+                    //throw new ArithmeticException("int overflow: " + s);
+                    return Integer.MAX_VALUE;
+                }
+            }
+            else {
+                if (res > (Integer.MAX_VALUE - digit)/10) {// res*sign < (Integer.MIN_VALUE - digit)/10 AND res > (Integer.MAX_VALUE - digit + 1)/10 will both OVERFLOW: "-2000" -> when digit=0, (Integer.MAX_VALUE - digit + 1) overflows
+                    //throw new ArithmeticException("int overflow: " + s); 
+                    return Integer.MIN_VALUE;
+                }
+            }
+
+            res = res*10 + digit;
+        }
+
+        return res * sign;
+    }
