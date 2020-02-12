@@ -1433,3 +1433,53 @@ Create a new sorted linked list and extend it with the new nodes.
         return newHead.next;
         
     }
+
+**138. Copy List with Random Pointer**
+
+A linked list is given such that each node contains an additional random pointer which could point to any node in the list or null.
+
+Return a deep copy of the list.
+
+The Linked List is represented in the input/output as a list of n nodes. Each node is represented as a pair of [val, random_index] where:
+
+val: an integer representing Node.val
+random_index: the index of the node (range from 0 to n-1) where random pointer points to, or null if it does not point to any node.
+
+**Approach:** 
+
+1- check if current node is copied, if not, make a deep copy and add it to hashmap
+
+2- insert it to the list: copy next pointer of cur node
+
+3- copy random pointer of the cur node
+
+4- repeat 1,2,3 with each node
+
+**Code:**
+
+    public Node copyRandomList(Node head) {
+        if (head == null) return null;
+        // head of the new list
+        Node dummy = new Node(0);
+        Node cur = dummy;
+        //mapping between the node in origial list and the corresponding node in new list
+        Map<Node, Node> map = new HashMap<>();
+        while (head != null){
+            // deep copy if needed
+            if (!map.containsKey(head)){
+                map.put(head, new Node(head.val));
+            }
+            //connect the copied node to the new list
+            cur.next = map.get(head);
+            // copy the random pointer
+            if (head.random != null){
+                if (!map.containsKey(head.random)){
+                    map.put(head.random, new Node(head.random.val));
+                }
+                cur.next.random = map.get(head.random);
+            }
+            head = head.next;
+            cur = cur.next;
+        }
+        return dummy.next;
+    }
