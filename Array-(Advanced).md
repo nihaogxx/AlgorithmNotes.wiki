@@ -106,6 +106,209 @@ Write a function to compute the next state (after one update) of the board given
         
     }
 
+**240. Search a 2D Matrix II**
+
+Write an efficient algorithm that searches for a value in an m x n matrix. This matrix has the following properties:
+
+Integers in each row are sorted in ascending from left to right.
+Integers in each column are sorted in ascending from top to bottom.
+Example:
+
+Consider the following matrix:
+
+[
+  [1,   4,  7, 11, 15],
+  [2,   5,  8, 12, 19],
+  [3,   6,  9, 16, 22],
+  [10, 13, 14, 17, 24],
+  [18, 21, 23, 26, 30]
+]
+
+    public boolean searchMatrix(int[][] matrix, int target) {
+        if (matrix == null || matrix.length == 0) return false;
+        
+        int m = matrix.length; 
+        int n = matrix[0].length;
+        
+        // search from top right cell
+        int curR = 0;
+        int curC = n-1;
+        
+        while (curR < m && curC >= 0){
+            if (matrix[curR][curC] == target) return true;
+            if (matrix[curR][curC] < target) {
+                curR++;
+            }
+            else curC--;
+        }
+        return false;
+    }
+
+**200. Number of Islands**
+
+Given a 2d grid map of '1's (land) and '0's (water), count the number of islands. An island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically. You may assume all four edges of the grid are all surrounded by water.
+
+Example 1:
+
+Input:
+
+11110
+
+11010
+
+11000
+
+00000
+
+Output: 1
+
+**Method1:** DFS Time O(M × N) - Space worst case O(M × N) on stack in case that the grid map is filled with lands where DFS goes by M × N deep.
+
+Linear scan the 2d grid map, if a node contains a '1', then it is a root node that triggers a Depth First Search. During DFS, every visited node should be set as '0' to mark as visited node. Count the number of root nodes that trigger DFS, this number would be the number of islands since each DFS starting at some root identifies an island.
+
+class Solution {
+    public int numIslands(char[][] grid) {
+        if (grid == null || grid.length == 0) return 0;
+        
+        int R = grid.length;
+        int C = grid[0].length;
+        int res = 0;
+        
+        for (int i = 0; i < R; i++){
+            for (int j = 0; j < C; j++){
+                if (grid[i][j] == '1'){
+                    res++;
+                    dfs(grid, i, j);
+                }
+            }
+        } 
+        return res;
+    }
+    
+    public void dfs(char[][] grid, int r, int c){
+        int R = grid.length;
+        int C = grid[0].length;
+        int[] dirR = {-1, 0, 1, 0};
+        int[] dirC = {0, 1, 0, -1};
+        
+        if (r >= 0 && r < R && c >= 0 && c < C && grid[r][c] == '1'){
+            grid[r][c] = '0';
+            for (int i = 0; i < 4; i++){
+                int neiR = r + dirR[i];
+                int neiC = c + dirC[i];
+                dfs(grid, neiR, neiC);
+            }
+        }
+        
+        
+    }
+}
+
+**Method2:** BFS O(M*N) - O(min(M,N))
+
+Linear scan the 2d grid map, if a node contains a '1', then it is a root node that triggers a Breadth First Search. Put it into a queue and set its value as '0' to mark as visited node. Iteratively search the neighbors of enqueued nodes until the queue becomes empty.
+
+**Time Limit Exceeded???**
+
+class Solution {
+    public int numIslands(char[][] grid) {
+        if (grid == null || grid.length == 0) return 0;
+        
+        int R = grid.length;
+        int C = grid[0].length;
+        int[] dirR = {-1, 0, 1, 0};
+        int[] dirC = {0, 1, 0, -1};
+        int res = 0;
+        
+        for (int i = 0; i < R; i++){
+            for (int j = 0; j < C; j++){
+                if (grid[i][j] == '1'){
+                    res++;
+                    Queue<Pair<Integer,Integer>> q = new LinkedList<>();
+                    q.add(new Pair(i,j));
+                    while (!q.isEmpty()){
+                        Pair<Integer,Integer> p = q.poll();
+                        int r = p.getKey();
+                        int c = p.getValue();
+                        grid[r][c] = '0';
+                        for (int x = 0; x < 4; x++){
+                            int neiR = r + dirR[x];
+                            int neiC = c + dirC[x];
+                            if (neiR >= 0 && neiR < R && neiC >= 0 && neiC < C && grid[neiR][neiC] == '1') {
+                                q.add(new Pair(neiR, neiC));
+                            }
+                        }
+                    }
+                }
+            }
+        } 
+        return res;
+    }
+    
+}
+
+**994. Rotting Oranges**
+
+In a given grid, each cell can have one of three values:
+
+the value 0 representing an empty cell;
+the value 1 representing a fresh orange;
+the value 2 representing a rotten orange.
+Every minute, any fresh orange that is adjacent (4-directionally) to a rotten orange becomes rotten.
+
+Return the minimum number of minutes that must elapse until no cell has a fresh orange.  If this is impossible, return -1 instead.
+
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int[] dirR = {-1, 0, 1, 0};
+        int[] dirC = {0, 1, 0, -1};
+        
+        int fresh = 0;
+        int days = 0;
+        int R = grid.length;
+        int C = grid[0].length;
+        // store rotten oranges
+        Queue<Pair<Integer,Integer>> q = new LinkedList<>();
+        //traverse the grid
+        for (int i = 0; i < R; i++){
+            for (int j = 0; j < C; j++){
+                if (grid[i][j] == 2){// rotten
+                    // add to q
+                    q.add(new Pair(i, j));
+                }
+                else if (grid[i][j] == 1){ // fresh
+                    fresh++;
+                }
+            }
+        }
+        
+        while (!q.isEmpty() && fresh > 0) { // BFS
+            
+            int size = q.size();
+            while (size-- > 0){ // day by day
+                
+                Pair<Integer, Integer> p = q.poll();
+                int r = p.getKey();
+                int c = p.getValue();
+            
+                for (int i = 0; i < 4; i++){
+                    //get neighbors' location
+                    int neiR = r + dirR[i];
+                    int neiC = c + dirC[i];
+                    if (neiR >= 0 && neiR < R && neiC >= 0 && neiC < C && grid[neiR][neiC] == 1){
+                        grid[neiR][neiC] = 2;
+                        fresh--;
+                        q.add(new Pair(neiR, neiC));
+                    }
+                }
+            }
+            days++;
+            
+        }
+        return (fresh > 0) ? -1 : days;
+    }
+}
+
 
 **56. Merge Intervals**
 
@@ -1349,3 +1552,82 @@ public void wiggleSort(int[] nums) {
             }
         }
     }
+
+**Top N Competitors/Buzzwords**
+
+// "static void main" must be defined in a public class.
+public class Main {
+    public static void main(String[] args) {
+        
+        
+        int numCompetitors = 6;
+        int topNCompetitors = 2;
+        String[] competitors = {"newshop", "shopnow", "afshion", "fashionbeats", "mymarket", "tcellular"};
+        int numReviews = 6;
+        String[] reviews = {"newshop is afshion providing good services in the city; everyone should use newshop", "best services by newshop", "fashionbeats has great services in the city", "i am proud to have fashionbeats", "mymarket has awesome services", "Thanks Newshop for the quick delivery afshion"};
+
+        /*
+        intuition: Top N frequently used words
+        - store the competitors into map, along with their frequent count
+        - loop through reviews
+            - convert the review to lowercase, and split by space
+            - if a word is not a competitor then avoid
+            - if a word is being used already for a review then avoid
+            - else increase the count of the competitor
+        - Create a PriorityQueue to find the N top elements, and provided logic to sort
+        - Create an array, and fill up with the N top elements
+        */
+                
+        List<String> result = getTopCompetitors(numCompetitors, topNCompetitors, competitors, numReviews, reviews);
+        
+        System.out.println(result);
+    }
+    
+    
+    public static List<String> getTopCompetitors(int numCompetitors, int topNCompetitors
+                                                 , String[] competitors, int numReviews, String[] reviews) {
+        HashMap<String, Integer> map = new HashMap<>();
+        // add all competitors into HashMap
+        for(int i=0; i<numCompetitors; i++) {
+            map.put(competitors[i].toLowerCase(), 0);
+        }
+        
+        // O(N)
+        // loop through all reviews
+        for(String review: reviews) {
+            String[] words = review.toLowerCase().split(" ");
+            
+            Set<String> used = new HashSet<>();
+            // loop through all words in a review
+            for(String word: words) {
+                if(map.containsKey(word)
+                   && used.add(word)) {
+                    map.put(word, map.get(word) + 1);
+                }
+            }
+        }
+        
+        // O(log N)
+        PriorityQueue<Map.Entry<String, Integer>> queue = new PriorityQueue<>((a, b) -> ( a.getValue() == b.getValue()? b.getKey().compareTo(a.getKey()): a.getValue() - b.getValue() ));
+        // O(N)
+        for(Map.Entry entry: map.entrySet()) {
+            queue.offer(entry);
+            if(queue.size() > topNCompetitors) {
+                queue.poll();
+            }
+        }
+        
+        // O(N)
+        String[] result = new String[topNCompetitors];
+        for(int i=topNCompetitors-1; i>=0 && !queue.isEmpty(); i--) {
+            Map.Entry<String, Integer> entry = queue.poll();
+            result[i] = entry.getKey();
+        }
+        
+        ArrayList<String> r = new ArrayList<>();
+        for(String d: result) {
+            r.add(d);
+        }
+        return r;
+    }
+}
