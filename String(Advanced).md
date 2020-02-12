@@ -454,6 +454,162 @@ Output: false
         return true;
     }
 
+**76. Minimum Window Substring** Hard
+
+Given a string S and a string T, find the minimum window in S which will contain all the characters in T in complexity O(n).
+
+Example:
+
+Input: S = "ADOBECODEBANC", T = "ABC"
+Output: "BANC"
+Note:
+
+If there is no such window in S that covers all characters in T, return the empty string "".
+If there is such window, you are guaranteed that there will always be only one unique minimum window in S.
+
+**Approach:** sliding window - two pointers   
+
+1- we keep track of the start and end of the window l and r = 0
+
+2- use a hashMap to store chars in target and their counts
+
+3- keep expand the window by moving r forward until all the chars in target are included in window
+
+4- now save current window and try contract the window by moving l forward. 
+
+5- we also need an int to keep track of how many unique chars in t are present in the current window in its desired frequency. we need to update it when necessary while expanding and contracting the window
+
+
+**Code:** two HashMaps  Time O(S + T) - Space O(T) 
+
+class Solution {
+    public String minWindow(String s, String t) {
+        //The Integer.intValue() is used to get the primitive int value of Integer. 
+        //The other test cases pass for you because the int values are low and the 
+        //auto-unboxing feature of java does the value comparison for you. 
+        //But for this one test case the int values are pretty large and hence it leads 
+        //to object comparison instead of the value comparison which is not what we want.
+        
+        if (s == null || s.length() == 0 || t == null || t.length() == 0) return ""; 
+        
+        HashMap<Character, Integer> map = new HashMap<>();// Character -> count in t
+        HashMap<Character, Integer> window = new HashMap<>(); // Character -> count in window
+        
+        int l = 0, r = 0, complete = 0;
+        // complete is used to keep track of how many unique characters in t
+        // are present in the current window in its desired frequency.
+       
+        int[] res = {Integer.MAX_VALUE, 0, 0}; // length of window, start, end.
+        
+        // store the chars in t and their counts
+        for (int i = 0; i < t.length(); i++){
+            char c = t.charAt(i);
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+        
+        while (r < s.length()){
+            char c = s.charAt(r);// get cur c
+            if (map.containsKey(c)){ // if appears in t
+                window.put(c, window.getOrDefault(c, 0) + 1); // add or update count in window
+                if (window.get(c).intValue() == map.get(c).intValue()){// found all its occurrences needed 
+            
+                    complete++;
+                }
+            }
+            
+            // while the window is desirable, try contract
+            while (l <= r && complete == map.size()){ 
+                // save cur state
+                int len = r - l + 1;
+                if ( len < res[0]){
+                    res[0] = len;
+                    res[1] = l;
+                    res[2] = r;
+                }
+                
+                if (window.containsKey(s.charAt(l))) { // since window only contains desirable chars
+                    window.put(s.charAt(l), window.get(s.charAt(l)) - 1);// update l's count in window
+                    if (window.get(s.charAt(l)).intValue() < map.get(s.charAt(l)).intValue()){
+                        complete--;
+                    }
+                }
+                
+                // contract
+                l++;
+                
+            }
+            
+            // expand 
+            r++;
+        }
+        
+        return (res[0] == Integer.MAX_VALUE) ? "" : s.substring(res[1], res[2]+1);
+    }
+}
+
+**Code2: Optimized**  One HashMap  Time O(S + T) - Space O(T)
+
+class Solution {
+    public String minWindow(String s, String t) {
+        
+        if (s == null || s.length() == 0 || t == null || t.length() == 0) return ""; 
+        
+        HashMap<Character, Integer> map = new HashMap<>();// Character -> count in t
+        
+        int l = 0, r = 0, complete = 0;
+        // complete is used to keep track of how many unique characters in t
+        // are present in the current window in its desired frequency.
+       
+        int[] res = {Integer.MAX_VALUE, 0, 0}; // length of window, start, end.
+        
+        // store the chars in t and their counts
+        for (int i = 0; i < t.length(); i++){
+            char c = t.charAt(i);
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+        
+        while (r < s.length()){
+            char c = s.charAt(r);// get cur c
+            if (map.containsKey(c)){ // if appears in t
+                map.put(c, map.get(c) - 1); // decrease the count by 1 when encounter one
+                if (map.get(c) == 0){// found all its occurrences desired 
+            
+                    complete++;
+                }
+            }
+            
+            // while the window is desirable, try contract
+            while (l <= r && complete == map.size()){ 
+                // save cur state
+                int len = r - l + 1;
+                if ( len < res[0]){
+                    res[0] = len;
+                    res[1] = l;
+                    res[2] = r;
+                }
+                char tc = s.charAt(l);
+                if (map.containsKey(tc)){
+                    map.put(tc, map.get(tc) + 1);
+                    if (map.get(tc) > 0){
+                        complete--;
+                    }
+                }
+                
+                // contract
+                l++;
+                
+            }
+            
+            // expand 
+            r++;
+        }
+        
+        return (res[0] == Integer.MAX_VALUE) ? "" : s.substring(res[1], res[2]+1);
+    }
+}
+
+
+
 266. Palindrome Permutation
 
 Given a string, determine if a permutation of the string could form a palindrome.
