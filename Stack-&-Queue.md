@@ -60,58 +60,63 @@ pop() -- Removes the element from in front of queue.
 peek() -- Get the front element.
 empty() -- Return whether the queue is empty.
 
-**Code:** Push O(n) Pop/Peek O(n) - Space O(n)
+**Code:** Push O(1) Pop O(n) Peek O(1) - Space O(n)
 
 class MyQueue {
 
     /** Initialize your data structure here. */
-    Stack<Integer> s; // true
-    Stack<Integer> revS;
-    boolean flag = true;
+    Stack<Integer> s1;
+    Stack<Integer> s2;
+    int front;
     public MyQueue() {
-        this.s = new Stack<>();
-        this.revS = new Stack<>();
+        this.s1 = new Stack<>();
+        this.s2 = new Stack<>();
     }
     
     /** Push element x to the back of queue. */
     public void push(int x) {
-        if (!flag) {
-            while(!revS.isEmpty()){
-                s.push(revS.pop());
-            }
-            flag = true;
+        if (s1.isEmpty()){
+            front = x;
         }
-        s.push(x);
+        s1.push(x);
     }
     
     /** Removes the element from in front of queue and returns that element. */
     public int pop() {
-        if (flag){
-            while(!s.isEmpty()){
-                revS.push(s.pop());
-            }
-            flag = false;
+        int res = front;
+        while (s1.size() > 1) {
+            front = s1.pop();
+            s2.push(front);
         }
-        return revS.pop();
+        
+        s1.pop();
+        while (!s2.isEmpty()){
+            s1.push(s2.pop());
+        }
+        return res;
     }
     
     /** Get the front element. */
     public int peek() {
-       if (flag){
-            while(!s.isEmpty()){
-                revS.push(s.pop());
-            }
-            flag = false;
-        }
-        return revS.peek();    
+        return front;
+        
     }
     
     /** Returns whether the queue is empty. */
     public boolean empty() {
-        if(flag) return s.isEmpty();
-        return revS.isEmpty();
+        return s1.isEmpty();
     }
 }
+
+/**
+ * Your MyQueue object will be instantiated and called as such:
+ * MyQueue obj = new MyQueue();
+ * obj.push(x);
+ * int param_2 = obj.pop();
+ * int param_3 = obj.peek();
+ * boolean param_4 = obj.empty();
+ */
+
 
 **225. Implement Stack using Queues** Easy
 
@@ -139,87 +144,58 @@ Depending on your language, queue may not be supported natively. You may simulat
 You may assume that all operations are valid (for example, no pop or top operations will be called on an empty stack).
 
 
-**Code:** Push O(1) Pop/Peek O(n) - Space O(n)
+**Code:** Push O(1) Pop O(n) Peek O（1） - Space O(n)
 
-class MyStack {// Queue is an interface
+class MyStack {
 
     /** Initialize your data structure here. */
-    Queue<Integer> q; // true
-    Queue<Integer> revQ;
-    boolean flag = true;
+    private Queue<Integer> q1;
+    private Queue<Integer> q2;
+    private int top; // returned for pop()/peek()
+    
     public MyStack() {
-        this.q = new LinkedList<>();
-        this.revQ = new LinkedList<>();
+        this.q1 = new LinkedList<>();
+        this.q2 = new LinkedList<>();
     }
     
     /** Push element x onto stack. */
-    public void push(int x) {
-        if (flag) {
-            q.add(x);
-        }
-        else revQ.add(x);
+    public void push(int x) { // O(1)
+        q1.add(x);
+        top = x;
     }
     
     /** Removes the element on top of the stack and returns that element. */
-    public int pop() {
-        if (flag) {
-            flag = false;// reset flag first, otherwise if return, flag wont be reset
-            while(!q.isEmpty()){
-                int i = q.poll();
-                if (q.isEmpty()){// last element
-                    return i;
-                }
-                revQ.add(i); 
-            }
-            
-        } else {
-            flag = true;
-            while(!revQ.isEmpty()){
-                int i = revQ.poll();
-                if (revQ.isEmpty()){// last element
-                    return i;
-                }
-                q.add(i); 
-            }
-            
+    public int pop() { // O(n)
+        while (q1.size() > 1){
+            top = q1.poll();
+            q2.add(top);
         }
-        return -1;
+        int res = q1.poll();
+        Queue<Integer> temp = q1;
+        q1 = q2;
+        q2 = temp;
+        return res;
     }
     
     /** Get the top element. */
-    public int top() {
-        if (flag) {
-            flag = false;
-            while(!q.isEmpty()){
-                int i = q.poll();
-                revQ.add(i); 
-                if (q.isEmpty()){// last element
-                    return i;
-                }
-                
-            }
-            
-        } else {
-            flag = true;
-            while(!revQ.isEmpty()){
-                int i = revQ.poll();
-                q.add(i); 
-                if (revQ.isEmpty()){// last element
-                    return i;
-                }
-            }
-            
-        }
-        return -1;
+    public int top() { // O(1)
+        return top;
     }
     
     /** Returns whether the stack is empty. */
-    public boolean empty() {
-        if(flag) return q.isEmpty();
-        return revQ.isEmpty();
-        
+    public boolean empty() { // O(1)
+        return q1.isEmpty();
     }
 }
+
+/**
+ * Your MyStack object will be instantiated and called as such:
+ * MyStack obj = new MyStack();
+ * obj.push(x);
+ * int param_2 = obj.pop();
+ * int param_3 = obj.top();
+ * boolean param_4 = obj.empty();
+ */
 
 **150. Evaluate Reverse Polish Notation** Medium
 
