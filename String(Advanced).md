@@ -211,7 +211,7 @@ The substring with start index = 6 is "bac", which is an anagram of "abc".
     }
 
 
-**Code 2:**
+**Code 2:** similar to 76
 
 public List<Integer> findAnagrams(String s, String p) {
         
@@ -236,7 +236,7 @@ public List<Integer> findAnagrams(String s, String p) {
             
             hash[sArr[r] - 'a']--;
         
-            if (hash[sArr[r] - 'a'] >= 0) {
+            if (hash[sArr[r] - 'a'] >= 0) { //desired char. otherwise = -1
                 count++;
             }
         
@@ -374,32 +374,46 @@ The longest substring is “aaa”, as ‘a’ is repeated 3 times.
 
 **Approach 1:** Recursion
 
-首先先遍历统计字符的数量，然后寻找第一个出现不超过k次的字符，从这个字符分成左右两个子串，递归判断，直至找到最大值
+1- base case: the full string is desirable
 
-可能是test case 更新了，所以递归做法会超时
+2- traverse the string with a sliding window, when encounter a char of less frequency, make a recursion call on its left part and update the res
+
+3-  then update the l, and r pointer
 
 **Code:**
 
-public int longestSubstring(String s, int k) {
-	    return longestSubstringSub(s, k, 0, s.length() - 1);
-	}
- 
-	private int longestSubstringSub(String s, int k, int start, int end){
-	    if(start > end) return 0;
-	    int[] count = new int[26];
-	    for(int i = start; i <= end; i++){
-	        count[s.charAt(i) - 'a']++;
-	    }
-	    for(int i = 0; i < 26; i++){
-	        if(count[i] > 0 && count[i] < k){
-	            int pos = s.indexOf((char)(i + 'a'), start);
-	            return Math.max(longestSubstringSub(s, k, start, pos - 1), longestSubstringSub(s, k, pos + 1, end));
-	        }
-	    }
-	    return end - start + 1;
-	}
+    public int longestSubstring(String s, int k) {
+        
+        if (s == null || s.length() == 0) return 0;
+        int[] hash = new int[26];
+        int len = 0, l = 0, r = 0;
+        boolean fullString = true;
+        // store the counts of each char
+        for (int i = 0; i < s.length(); i++){
+            int index = s.charAt(i) - 'a';
+            hash[index]++;
+        }
+        // base case: if the full string is desirable
+        for (int i = 0; i < 26; i++){
+            if (hash[i] > 0 && hash[i] < k){
+                fullString = false;
+                break;
+            }
+        }
+        if (fullString == true) return s.length();
+        
+        while (r < s.length()){
+            if (hash[s.charAt(r) - 'a'] < k) {
+                len = Math.max(len, longestSubstring(s.substring(l, r), k));
+                l = r + 1;
+            }
+            r++;
+        }
+        // in case we didn't reach an undesirable char 
+        len = Math.max(len, longestSubstring(s.substring(l), k));
+        return len;
+    }
 
-**Approach 2: Sliding Window**
 
 **125. Valid Palindrome**
 
@@ -547,14 +561,14 @@ class Solution {
     }
 }
 
-**Code2: Optimized**  One HashMap  Time O(S + T) - Space O(T)
+**Code2: Optimized**  One HashMap  Time O(S + T) - Space O(T) similar to 438
 
 class Solution {
     public String minWindow(String s, String t) {
         
         if (s == null || s.length() == 0 || t == null || t.length() == 0) return ""; 
         
-        HashMap<Character, Integer> map = new HashMap<>();// Character -> count in t
+        HashMap<Character, Integer> map = new HashMap<>();// Character -> count in t. can use int[26] too
         
         int l = 0, r = 0, complete = 0;
         // complete is used to keep track of how many unique characters in t
