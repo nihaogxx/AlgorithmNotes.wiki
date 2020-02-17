@@ -1133,3 +1133,114 @@ Explanation: "a" starts at index 0 in S, so it's replaced by "eee".
         }
         return ans.toString();
     }
+
+
+**68. Text Justification** Hard
+
+Given an array of words and a width maxWidth, format the text such that each line has exactly maxWidth characters and is fully (left and right) justified.
+
+You should pack your words in a greedy approach; that is, pack as many words as you can in each line. Pad extra spaces ' ' when necessary so that each line has exactly maxWidth characters.
+
+Extra spaces between words should be distributed as evenly as possible. If the number of spaces on a line do not divide evenly between words, the empty slots on the left will be assigned more spaces than the slots on the right.
+
+For the last line of text, it should be left justified and no extra space is inserted between words.
+
+Note:
+
+A word is defined as a character sequence consisting of non-space characters only.
+
+Each word's length is guaranteed to be greater than 0 and not exceed maxWidth.
+
+The input array words contains at least one word.
+
+Example 1:
+
+Input:
+words = ["This", "is", "an", "example", "of", "text", "justification."]
+maxWidth = 16
+
+Output:
+[
+   "This    is    an",
+   "example  of text",
+   "justification.  "
+]
+
+Example 2:
+
+Input:
+
+words = ["What","must","be","acknowledgment","shall","be"]
+maxWidth = 16
+
+Output:
+[
+  "What   must   be",
+  "acknowledgment  ",
+  "shall be        "
+]
+        
+**Code:**
+
+class Solution {
+    public List<String> fullJustify(String[] words, int maxWidth) {
+        //Rules:
+        // 1. greedy, put as many words as possible in each line
+        // 2. if last line or only one word, no space between words. extra spaces are all on the right
+        // 3. if not last line, gaps evenly split remaining spaces. no tailing spaces after last word
+        // 4. if can't evenly split, left gaps have more space than right ones
+        List<String> res = new ArrayList<>();
+        int n = words.length;
+        int begin = 0;
+        
+        while (begin < n){
+            // each line has at least one word
+            int totalChar = words[begin].length();
+            int last = begin + 1;
+            
+            while (last < n){
+                if (totalChar + 1 + words[last].length() > maxWidth)  break;
+                totalChar += 1 + words[last].length();
+                last++;
+            }
+            
+            StringBuilder sb = new StringBuilder();
+            
+            // if last line or only one word
+            if (last == n || begin == last - 1) {
+                for (int i = begin; i < last -1; i++){
+                    sb.append(words[i]);
+                    sb.append(' ');
+                }
+                // append last word without tailing spaces
+                sb.append(words[last-1]);
+                
+                while (sb.length() < maxWidth){
+                    sb.append(' ');
+                }
+            }
+            else {// not last line
+                
+                int gaps = last - 1 - begin;
+                // totalChar includes one ' ' between words already
+                int rest = (maxWidth - totalChar) % gaps;
+                int space = (maxWidth - totalChar) / gaps;
+                
+                for (int i = begin; i < last-1; i++){
+                    sb.append(words[i]);
+                    sb.append(' ');
+                    // (i-begin) < rest for the left ones
+                    for (int j = 0; j < space + (i - begin < rest ? 1 : 0); j++){
+                        sb.append(' ');
+                    }
+                }
+                // append the last word without tailing spaces
+                sb.append(words[last-1]);
+                
+            }
+            res.add(sb.toString());
+            begin = last;
+        }
+        return res;
+    }
+}
