@@ -1134,6 +1134,84 @@ Explanation: "a" starts at index 0 in S, so it's replaced by "eee".
         return ans.toString();
     }
 
+**418. Sentence Screen Fitting** Medium
+
+Given a rows x cols screen and a sentence represented by a list of non-empty words, find how many times the given sentence can be fitted on the screen.
+
+Note:
+
+A word cannot be split into two lines.
+The order of words in the sentence must remain unchanged.
+Two consecutive words in a line must be separated by a single space.
+Total words in the sentence won't exceed 100.
+Length of each word is greater than 0 and won't exceed 10.
+1 ≤ rows, cols ≤ 20,000.
+
+Example 1:
+
+Input:
+rows = 2, cols = 8, sentence = ["hello", "world"]
+
+Output: 
+1
+
+Explanation:
+hello---
+world---
+
+The character '-' signifies an empty space on the screen.
+
+**Code:**
+
+class Solution {
+    public int wordsTyping(String[] sentence, int rows, int cols) {
+        
+        int n = sentence.length;
+        int[] wordLens = new int[n];// the length of each word
+        int[] dp = new int[n]; //how many words can fit in one row starting at each word
+        
+        for (int i = 0; i < n; i++){
+            wordLens[i] = sentence[i].length();
+        }
+        
+        for (int i = 0; i < n; i++){
+            dp[i] = wordCountForRow(wordLens, i, cols);
+        }
+        int count = 0;
+        int startIndex = 0;
+        for (int i = 0; i < rows; i++){
+            count += dp[startIndex];
+            startIndex += dp[startIndex];
+            startIndex %= n;
+        }
+        
+        return count/n; // total number of words/length of the String[]
+        
+    }
+    
+    public int wordCountForRow(int[] wordLens, int start, int cols){
+        
+        int curLen = 0;
+        int i = start;
+        int res = 0; // number of words
+        while (curLen < cols){
+            curLen += wordLens[i];
+            if (curLen > cols){
+                return res;
+            }
+            curLen++; // space
+            i++;
+            res++;
+            
+            if (i == wordLens.length) {
+                i = 0;
+            }
+        }
+        return res;
+    }
+    
+}
+
 
 **68. Text Justification** Hard
 
