@@ -35,7 +35,7 @@ return its length 5.
 
 4- increment level by one for the next level.
 
-**Code:** 
+**Code:**  BFS
 
 class Solution {
     public int ladderLength(String beginWord, String endWord, List<String> wordList) {
@@ -62,7 +62,7 @@ class Solution {
                         String modifiedS = String.valueOf(wordUnit); // = new String(wordUnit)
                         if (set.contains(modifiedS)) {
                             q.add(modifiedS);
-                            set.remove(modifiedS);
+                            set.remove(modifiedS); // remember to remove!
                         }
                     }
                     wordUnit[i] = cur; // change it back to original char
@@ -73,3 +73,105 @@ class Solution {
         return 0;
     }
 }
+
+**773. Sliding Puzzle** Hard
+
+On a 2x3 board, there are 5 tiles represented by the integers 1 through 5, and an empty square represented by 0.
+
+A move consists of choosing 0 and a 4-directionally adjacent number and swapping it.
+
+The state of the board is solved if and only if the board is [[1,2,3],[4,5,0]].
+
+Given a puzzle board, return the least number of moves required so that the state of the board is solved. If it is impossible for the state of the board to be solved, return -1.
+
+Examples:
+
+Input: board = [[1,2,3],[4,0,5]]
+
+Output: 1
+
+Explanation: Swap the 0 and the 5 in one move.
+
+Input: board = [[1,2,3],[5,4,0]]
+
+Output: -1
+
+Explanation: No number of moves will make the board solved.
+
+**Code:** . BFS
+
+class Solution {
+    public int slidingPuzzle(int[][] board) {
+        // m * n version
+        int m = board.length;
+        int n = board[0].length;
+        //build target string
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i < m * n; i++){
+            sb.append((char)(i+'0'));
+        }
+        sb.append("0");
+        String target = sb.toString();
+        
+        //build start string
+        String start = "";
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board[0].length; j++) {
+                
+                start += (char)(board[i][j] + '0');
+                
+            }
+        }
+        
+        HashSet<String> visited = new HashSet<>();
+        Queue<String> queue = new LinkedList<>();
+        queue.offer(start);
+        visited.add(start);
+        
+        //int[][] dirs = new int[][] { { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 }};
+        int[] dirR = {0, 1, 0, -1};
+        int[] dirC = {1, 0, -1, 0};
+        int res = 0;
+        
+        //BFS
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                String cur = queue.poll();
+                if (cur.equals(target)) {
+                    return res;
+                }
+                int index = cur.indexOf('0');
+                int x = index / n;
+                int y = index % n;
+                for (int j = 0; j < 4; j++){
+                    int nx = x + dirR[j];
+                    int ny = y + dirC[j];
+                    if (nx >= 0 && nx <m && ny >= 0 && ny < n){
+                        int indexToSwap = nx * n + ny; 
+                        String next = swap(cur, index, indexToSwap);
+                        if (visited.contains(next)){
+                            continue;
+                        }
+                        visited.add(next);
+                        queue.offer(next);
+                    }
+                }
+            }
+            res++;
+        }
+        return -1;
+    }
+    
+    public String swap(String s, int i, int j){
+        
+        StringBuilder sb = new StringBuilder(s);
+        sb.setCharAt(i, s.charAt(j));
+        sb.setCharAt(j, s.charAt(i));
+        
+        return sb.toString();
+        
+    }
+}
+
+
