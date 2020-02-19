@@ -1614,6 +1614,7 @@ public void put(int key, int value) {
 }
 
 public void add(Node n) {  
+
          // a simple routine to add a node at the head
 	Node after = head.next;
 	head.next = n;
@@ -1623,6 +1624,7 @@ public void add(Node n) {
 }
 
 private void remove(Node n){   
+
 // a simple routine to remove a node from the tail
 	Node before = n.prev, after = n.next;
 	before.next = after;
