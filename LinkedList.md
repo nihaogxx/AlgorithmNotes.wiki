@@ -1553,8 +1553,9 @@ class LRUCache {
 
 **Code2:** double linked list
 
+class LRUCache {
+    
 // Create a Node Data Structure
-
 private class Node {
 	int key, value;                 // key, value pair
 	Node prev, next;                // point to prev and next node in Double Linked List                
@@ -1618,4 +1619,5 @@ private void remove(Node n){   // a simple routine to remove a node from the tai
 	Node before = n.prev, after = n.next;
 	before.next = after;
 	after.prev = before;
+}
 }
