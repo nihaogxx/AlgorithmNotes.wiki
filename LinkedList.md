@@ -1483,3 +1483,139 @@ random_index: the index of the node (range from 0 to n-1) where random pointer p
         }
         return dummy.next;
     }
+
+**146. LRU Cache** Medium
+
+Design and implement a data structure for Least Recently Used (LRU) cache. It should support the following operations: get and put.
+
+get(key) - Get the value (will always be positive) of the key if the key exists in the cache, otherwise return -1.
+put(key, value) - Set or insert the value if the key is not already present. When the cache reached its capacity, it should invalidate the least recently used item before inserting a new item.
+
+The cache is initialized with a positive capacity.
+
+Follow up:
+Could you do both operations in O(1) time complexity?
+
+Example:
+
+LRUCache cache = new LRUCache( 2 /* capacity */ );
+
+cache.put(1, 1);
+cache.put(2, 2);
+cache.get(1);       // returns 1
+cache.put(3, 3);    // evicts key 2
+cache.get(2);       // returns -1 (not found)
+cache.put(4, 4);    // evicts key 1
+cache.get(1);       // returns -1 (not found)
+cache.get(3);       // returns 3
+cache.get(4);       // returns 4
+
+**Code1:** Time Limit Exceeded, because LinkedList.remove() takes O(n) time: O(n) to find and O(1) to remove.
+
+class LRUCache {
+    
+    private int capacity;
+    private HashMap<Integer, Integer> map;
+    private LinkedList<Integer> LRUList; // store the keys
+
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        this.map = new HashMap<>();
+        this.LRUList = new LinkedList<>();
+        
+    }
+    
+    public int get(int key) {
+        int res = -1;
+        if (map.containsKey(key)){
+            res = map.get(key);
+            // remove the key and add it to the tail of the list
+            LRUList.remove(Integer.valueOf(key));
+            LRUList.add(key);
+            System.out.println(LRUList);
+        }
+        return res;
+    }
+    
+    public void put(int key, int value) {
+        
+        System.out.println(map.size());
+        if (map.size() == capacity && !map.containsKey(key)){ // check if it's a new key!!!
+            int first = LRUList.removeFirst(); // removes and returns the LRU element
+            map.remove(first);
+            System.out.println("removed key: " + first);
+        }
+        map.put(key, value);
+        LRUList.add(key);
+        
+    }
+}
+
+**Code2:** double linked list
+
+// Create a Node Data Structure
+
+private class Node {
+	int key, value;                 // key, value pair
+	Node prev, next;                // point to prev and next node in Double Linked List                
+	Node(int k, int v) {            // constructor
+		this.key = k;
+		this.value = v;
+	}
+}
+
+//Global variables
+private int capacity;
+private Map<Integer, Node> map;
+private Node head, tail;
+
+public LRUCache(int capacity) {     // initialise all the global vars here
+	this.capacity = capacity;
+	map = new HashMap<>();
+	head = new Node(0,0);           // head points to most recently used key
+	tail = new Node(0,0);           // tail points to least recently used key
+	head.next = tail;
+	tail.prev = head;
+}
+
+public int get(int key) {
+	Node n = map.get(key);
+	if(n == null) return -1;        // no such key exists, so return -1
+	remove(n);                      // else we remove the node from tail
+	add(n);                         // and add it add the head, because now it is most recently used
+	return n.value;     
+}
+
+public void put(int key, int value) {
+	Node n = map.get(key);
+	if(n == null) {                 // map does not contain key
+		n = new Node(key, value);   // create new node and put it in map
+		map.put(key, n);
+		add(n);
+		--capacity;                 // decrease the capacity by 1 because we have limited space
+	} else {                        // map contains the key, so we just update the value and DLL
+		n.value = value;
+		remove(n);                  // we remove the node from tail
+		add(n);                     // and add it add the head, because now it is most recently used
+	}
+	if(capacity < 0){               // if capacity is negative, we have to delete the least recently used
+		Node toDel = tail.prev;     // delete from the tail
+		remove(toDel);              
+		map.remove(toDel.key);      // removing from the map, improves space complexity
+		++capacity;                 // cause we regain 1 unit of capacity
+	}
+}
+
+public void add(Node n) {           // a simple routine to add a node at the head
+	Node after = head.next;
+	head.next = n;
+	n.prev = head;
+	n.next = after;
+	after.prev = n;
+}
+
+private void remove(Node n){   // a simple routine to remove a node from the tail
+	Node before = n.prev, after = n.next;
+	before.next = after;
+	after.prev = before;
+}
