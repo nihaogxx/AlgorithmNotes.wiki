@@ -246,6 +246,65 @@ return its level order traversal as:
         return levels;
     }
 
+**429. N-ary Tree Level Order Traversal** Medium
+
+Given an n-ary tree, return the level order traversal of its nodes' values.
+
+Nary-Tree input serialization is represented in their level order traversal, each group of children is separated by the null value (See examples).
+
+Example 1:
+
+Input: root = [1,null,3,2,4,null,5,6]
+Output: [[1],[3,2,4],[5,6]]
+
+**Code:**
+
+/*
+// Definition for a Node.
+class Node {
+    public int val;
+    public List<Node> children;
+
+    public Node() {}
+
+    public Node(int _val) {
+        val = _val;
+    }
+
+    public Node(int _val, List<Node> _children) {
+        val = _val;
+        children = _children;
+    }
+};
+*/
+class Solution {
+    public List<List<Integer>> levelOrder(Node root) {
+        
+        List<List<Integer>> res = new LinkedList<>();
+        if (root == null) return res;
+        
+        Queue<Node> q = new LinkedList<>();
+        q.add(root);
+        
+        while (!q.isEmpty()){
+            LinkedList<Integer> list = new LinkedList<>();
+            int size = q.size();
+            while (size-- > 0){
+                Node cur = q.poll();
+                list.add(cur.val);
+                for (Node child : cur.children){
+                    q.add(child);
+                }
+                
+            }
+            res.add(list);
+        }
+        
+        return res;
+    }
+} 
+
+
 **[PreOrder]**
 
 **100. Same Tree**
@@ -2438,5 +2497,66 @@ class Solution {
         
         // current node returns to its parent the most edges it can contribute
         return Math.max(l, r) + 1; 
+    }
+}
+
+**889. Construct Binary Tree from Preorder and Postorder Traversal** Medium
+
+Return any binary tree that matches the given preorder and postorder traversals.
+
+Values in the traversals pre and post are distinct positive integers.
+
+Example 1:
+
+Input: pre = [1,2,4,5,3,6,7], post = [4,5,2,6,7,3,1]
+Output: [1,2,3,4,5,6,7]
+ 
+Note:
+
+1 <= pre.length == post.length <= 30
+pre[] and post[] are both permutations of 1, 2, ..., pre.length.
+It is guaranteed an answer exists. If there exists multiple answers, you can return any of them.
+
+**Code:** Recursion
+
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) { val = x; }
+ * }
+ */
+class Solution {
+    public TreeNode constructFromPrePost(int[] pre, int[] post) {
+        
+        if (pre == null || pre.length == 0) return null;
+        
+        TreeNode root = new TreeNode(pre[0]);
+        int n = pre.length;
+        if (n == 1) return root;
+        
+        // pre: root - left subtree(starting with left child) - right subtree
+        // post: left subtree(ending with left child) - right subtree - root
+        // use recursion to find the left child and right child by finding the range 
+        // of left subtree and right subtree in the two arrays
+        
+        int l = 0;
+        for (int i = 0; i < n ; i++){
+            // since the val is unique to each node
+            // left child in pre is at position 1
+            if (post[i] == pre[1]){ // found the left child in post
+                l = i + 1; // the index of the last node in left subtree in pre
+            }
+        }
+        
+        root.left = constructFromPrePost(Arrays.copyOfRange(pre, 1, l+1),
+                                        Arrays.copyOfRange(post, 0, l));// exclusive
+        root.right = constructFromPrePost(Arrays.copyOfRange(pre, l+1, n),
+                                         Arrays.copyOfRange(post, l, n-1)); // root is at n-1 in post
+        
+        return root;
+        
     }
 }
