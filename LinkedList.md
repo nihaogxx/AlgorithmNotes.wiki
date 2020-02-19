@@ -1513,12 +1513,13 @@ cache.get(4);       // returns 4
 **Code1:** Time Limit Exceeded, because LinkedList.remove() takes O(n) time: O(n) to find and O(1) to remove.
 
 class LRUCache {
-    
+
     private int capacity;
     private HashMap<Integer, Integer> map;
     private LinkedList<Integer> LRUList; // store the keys
 
     public LRUCache(int capacity) {
+
         this.capacity = capacity;
         this.map = new HashMap<>();
         this.LRUList = new LinkedList<>();
@@ -1526,6 +1527,7 @@ class LRUCache {
     }
     
     public int get(int key) {
+
         int res = -1;
         if (map.containsKey(key)){
             res = map.get(key);
@@ -1557,6 +1559,7 @@ class LRUCache {
     
 // Create a Node Data Structure
 private class Node {
+
 	int key, value;                 // key, value pair
 	Node prev, next;                // point to prev and next node in Double Linked List                
 	Node(int k, int v) {            // constructor
@@ -1570,7 +1573,8 @@ private int capacity;
 private Map<Integer, Node> map;
 private Node head, tail;
 
-public LRUCache(int capacity) {     // initialise all the global vars here
+public LRUCache(int capacity) {
+     // initialise all the global vars here
 	this.capacity = capacity;
 	map = new HashMap<>();
 	head = new Node(0,0);           // head points to most recently used key
@@ -1580,6 +1584,7 @@ public LRUCache(int capacity) {     // initialise all the global vars here
 }
 
 public int get(int key) {
+
 	Node n = map.get(key);
 	if(n == null) return -1;        // no such key exists, so return -1
 	remove(n);                      // else we remove the node from tail
@@ -1588,6 +1593,7 @@ public int get(int key) {
 }
 
 public void put(int key, int value) {
+
 	Node n = map.get(key);
 	if(n == null) {                 // map does not contain key
 		n = new Node(key, value);   // create new node and put it in map
@@ -1607,7 +1613,8 @@ public void put(int key, int value) {
 	}
 }
 
-public void add(Node n) {           // a simple routine to add a node at the head
+public void add(Node n) {  
+         // a simple routine to add a node at the head
 	Node after = head.next;
 	head.next = n;
 	n.prev = head;
@@ -1615,7 +1622,8 @@ public void add(Node n) {           // a simple routine to add a node at the hea
 	after.prev = n;
 }
 
-private void remove(Node n){   // a simple routine to remove a node from the tail
+private void remove(Node n){   
+// a simple routine to remove a node from the tail
 	Node before = n.prev, after = n.next;
 	before.next = after;
 	after.prev = before;
