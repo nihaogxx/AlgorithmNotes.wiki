@@ -1574,6 +1574,7 @@ private Map<Integer, Node> map;
 private Node head, tail;
 
 public LRUCache(int capacity) {
+
      // initialise all the global vars here
 	this.capacity = capacity;
 	map = new HashMap<>();
@@ -1625,7 +1626,7 @@ public void add(Node n) {
 
 private void remove(Node n){   
 
-// a simple routine to remove a node from the tail
+         // a simple routine to remove a node from the tail
 	Node before = n.prev, after = n.next;
 	before.next = after;
 	after.prev = before;
