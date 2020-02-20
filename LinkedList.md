@@ -1584,7 +1584,7 @@ public LRUCache(int capacity) {
 	tail.prev = head;
 }
 
-public int get(int key) {
+public int get(int key) {    O(1)
 
 	Node n = map.get(key);
 	if(n == null) return -1;        // no such key exists, so return -1
@@ -1593,7 +1593,7 @@ public int get(int key) {
 	return n.value;     
 }
 
-public void put(int key, int value) {
+public void put(int key, int value) {  O(1)
 
 	Node n = map.get(key);
 	if(n == null) {                 // map does not contain key
@@ -1614,7 +1614,7 @@ public void put(int key, int value) {
 	}
 }
 
-public void add(Node n) {  
+public void add(Node n) {  O(1)
 
          // a simple routine to add a node at the head
 	Node after = head.next;
@@ -1624,7 +1624,7 @@ public void add(Node n) {
 	after.prev = n;
 }
 
-private void remove(Node n){   
+private void remove(Node n){   O(1)
 
          // a simple routine to remove a node from the tail
 	Node before = n.prev, after = n.next;
@@ -1632,3 +1632,176 @@ private void remove(Node n){
 	after.prev = before;
 }
 }
+
+**460. LFU Cache** Hard
+
+Design and implement a data structure for Least Frequently Used (LFU) cache. It should support the following operations: get and put.
+
+get(key) - Get the value (will always be positive) of the key if the key exists in the cache, otherwise return -1.
+put(key, value) - Set or insert the value if the key is not already present. When the cache reaches its capacity, it should invalidate the least frequently used item before inserting a new item. For the purpose of this problem, when there is a tie (i.e., two or more keys that have the same frequency), the least recently used key would be evicted.
+
+Note that the number of times an item is used is the number of calls to the get and put functions for that item since it was inserted. This number is set to zero when the item is removed.
+
+ 
+
+Follow up:
+Could you do both operations in O(1) time complexity?
+
+ 
+
+Example:
+
+LFUCache cache = new LFUCache( 2 /* capacity */ );
+
+cache.put(1, 1);
+cache.put(2, 2);
+cache.get(1);       // returns 1
+cache.put(3, 3);    // evicts key 2
+cache.get(2);       // returns -1 (not found)
+cache.get(3);       // returns 3.
+cache.put(4, 4);    // evicts key 1.
+cache.get(1);       // returns -1 (not found)
+cache.get(3);       // returns 3
+cache.get(4);       // returns 4
+
+
+**Code:**
+
+class LFUCache {
+    
+    public class Node{
+        
+        int key;
+        int val;
+        int freq;
+        Node prev;
+        Node next;
+        
+        public Node(int key, int val, int freq){
+            this.key = key;
+            this.val = val;
+            this.freq = freq;
+        }
+    }
+    
+    public class DLL{
+        Node head;
+        Node tail;
+        
+        public DLL(){
+            this.head = new Node(0,0,0);
+            this.tail = new Node(0,0,0);
+            head.next = tail;
+            tail.prev = tail;
+        }
+        
+        public boolean isEmpty(){
+            return head.next == tail;
+        }
+    }
+    
+    int min;
+    int capacity;
+    Map<Integer, Node> map;
+    List<DLL> list;
+    
+    
+    public LFUCache(int capacity) {
+        this.capacity = capacity;
+        this.map = new HashMap<>();
+        this.min = 1;  
+        this.list = new ArrayList<>();// we do a lot of get(), arraylist.get takes O(1) while linkedlist takes O(n)
+        
+    }
+    
+    public int get(int key) { // can only make min increase       O(1)
+        
+        Node n = map.get(key);
+        if ( n == null) return -1;
+        
+        n.freq++;  
+        // get the DLL it should be added to
+        DLL dll;
+        if (n.freq > list.size()) {
+            dll = new DLL();
+            list.add(dll);
+        }
+        dll = list.get(n.freq-1); // index in the list is freq-1
+        remove(n);  //    O(1)
+        add(dll, n); //    O(1)
+        
+        return n.val;
+    }
+    
+    public void put(int key, int value) { // can increase or decrease min      O(1)
+        
+        if (capacity == 0) return; // do nothing if capacity is 0
+        Node n = map.get(key);
+        if (n == null){ // new node
+            
+            if (map.size() == capacity){ 
+                DLL dll = list.get(min-1);
+                // remove from the end
+                Node toDel = dll.tail.prev;
+                toDel.prev.next = dll.tail;
+                dll.tail.prev = toDel.prev;
+                // remove from map
+                map.remove(toDel.key);
+            }
+            Node node = new Node(key, value, 1);
+            DLL dll;
+            if (list.size() == 0) { // if this is the first node inserted
+                dll = new DLL();
+                list.add(dll);
+            }
+            dll = list.get(0);
+            add(dll, node);
+            map.put(key, node);
+            min = 1; // whenever a new node is added, min should be 1
+            System.out.println(dll.head.next.val);
+        }
+        else {
+            n.val = value;
+            n.freq++;
+            DLL dll;
+            if (n.freq > list.size()) {
+                dll = new DLL();
+                list.add(dll);
+            }
+            dll = list.get(n.freq-1);
+            remove(n);
+            add(dll, n);
+            System.out.println(dll.head.next.val);
+        }
+        
+    }
+    
+
+    
+    public void remove(Node n){
+        n.prev.next = n.next;
+        n.next.prev = n.prev;
+        // check if min dll is empty after removing a node
+        // n.freq is updated before so must -1 to get its prev freq
+        DLL dll = list.get(min-1);
+        if ((n.freq - 1) == min && dll.isEmpty()){ 
+            min++;
+        }
+    }
+    
+    public void add(DLL dll, Node n){ // add to the head
+        Node after = dll.head.next;
+        dll.head.next = n;
+        n.prev = dll.head;
+        n.next = after;
+        after.prev = n;
+    }
+
+}
+
+/**
+ * Your LFUCache object will be instantiated and called as such:
+ * LFUCache obj = new LFUCache(capacity);
+ * int param_1 = obj.get(key);
+ * obj.put(key,value);
+ */
