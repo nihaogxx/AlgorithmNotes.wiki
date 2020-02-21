@@ -174,4 +174,95 @@ class Solution {
     }
 }
 
+**269. Alien Dictionary** Hard
 
+There is a new alien language which uses the latin alphabet. However, the order among letters are unknown to you. You receive a list of non-empty words from the dictionary, where words are sorted lexicographically by the rules of this new language. Derive the order of letters in this language.
+
+Example 1:
+
+Input:
+[
+  "wrt",
+  "wrf",
+  "er",
+  "ett",
+  "rftt"
+]
+
+Output: "wertf"
+
+**Code:**   Topological Sort + DFS   Time O(N * LenOfLongestWord)  Space O(26*26) : map
+
+class Solution {
+    
+    public String alienOrder(String[] words) {
+    
+        Set<Character> visited = new HashSet<>();
+        Stack<Character> stack = new Stack<>(); // char with no unvisited child
+        Map<Character, List<Character>> map = new HashMap<>(); // dependency
+        
+        for (int i = 0; i < words.length; i++){
+            // build lists
+            for (int j = 0; j < words[i].length(); j++){
+                char c = words[i].charAt(j);
+                if (!map.containsKey(c)){
+                    map.put(c, new LinkedList<>());
+                }
+            }
+            
+            if (i > 0){
+                String s1 = words[i];
+                String s2 = words[i-1];
+                
+                for (int j = 0; j < Math.min(s1.length(), s2.length()); j++){
+                    // build dependency
+                    char c1 = s1.charAt(j);
+                    char c2 = s2.charAt(j);
+                    if (c1 != c2){ // c2 < c1
+                        map.get(c2).add(c1);
+                        break; // !!!!!
+                    }
+                }
+            }
+        }
+        
+        // topological sort
+        for (char c : map.keySet()) {
+            Set<Character> seen = new HashSet<>(); // to detect cycle
+            if (!topSort(c, visited, stack, map, seen)) { // conflicting: there is a cycle 
+                return "";
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        while (!stack.isEmpty()){
+            sb.append(stack.pop());
+        }
+        return sb.toString();
+    }
+    
+    public boolean topSort(char c, Set<Character> visited, Stack<Character> stack, Map<Character, List<Character>> map, Set<Character> seen){
+        
+        if (seen.contains(c)) return false; // cycle detected
+        seen.add(c);
+        if (!visited.contains(c)) {
+            
+            visited.add(c);
+            
+            for (Character child : map.get(c)) {
+                
+                if (!topSort(child, visited, stack, map, seen)){
+                    return false;
+                }
+                
+            }
+            
+            // has no more child to explore
+            seen.remove(c);
+            stack.push(c);
+            
+        }
+        
+        return true;
+    }
+
+}
