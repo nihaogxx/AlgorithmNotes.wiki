@@ -191,7 +191,88 @@ Input:
 
 Output: "wertf"
 
-**Code:**   Topological Sort + DFS   Time O(N * LenOfLongestWord)  Space O(26*26) : map
+**Approach1:**  Kahn's algorithm + BFS
+
+    1- build the dependency between chars using Map<Character, List<Character>> or List<Character>[]
+    2- record the indegree of each char
+    3- use a queue to store all chars that have 0 indegree
+    4- while the queue is not empty, get the head of it, add it to the res, and decrease the indegree of all its adjacent chars by 1
+
+
+**Code:**
+
+class Solution {
+    
+    public String alienOrder(String[] words) {
+    
+        Queue<Character> q = new LinkedList<>(); // chars of 0 indegree
+        Map<Character, Integer> degrees = new HashMap<>(); // indgrees of each node, can use an array
+        Map<Character, List<Character>> map = new HashMap<>(); // dependency, can use an array instead
+        
+        for (int i = 0; i < words.length; i++){  // O(lenOfWords)
+            // build lists
+            for (int j = 0; j < words[i].length(); j++){ //O(lenOfLongestWord)
+                char c = words[i].charAt(j);
+                if (!map.containsKey(c)){
+                    map.put(c, new LinkedList<>());
+                }
+                if (!degrees.containsKey(c)){
+                    degrees.put(c, 0);
+                }
+            }
+            
+            if (i > 0){
+                String s1 = words[i];
+                String s2 = words[i-1];
+                
+                for (int j = 0; j < Math.min(s1.length(), s2.length()); j++){ // O(lenOfLongestWord)
+                    // build dependency
+                    char c1 = s1.charAt(j);
+                    char c2 = s2.charAt(j);
+                    if (c1 != c2){ 
+                        // add dependency: c2 -> c1
+                        map.get(c2).add(c1);
+                        // increase the indegree of c1
+                        degrees.put(c1, degrees.get(c1) + 1);
+                        break; // !!!!!
+                    }
+                }
+            }
+        }
+        
+        String res = "";
+        for (Character c : degrees.keySet()){ // O(numberOfUniqueCharacters) = O(26) = O(1)
+            if (degrees.get(c) == 0){ // 0 indgree
+                q.add(c);
+            }
+        }
+        
+        while (!q.isEmpty()){ // O(26*25) = O(1)
+            char c = q.poll();
+            res += c;
+            for (Character next : map.get(c)){
+                // decrease the indegree of all c's adjacent nodes
+                degrees.put(next, degrees.get(next)-1);
+                if (degrees.get(next) == 0){
+                    q.add(next);
+                }
+            }
+            
+        }
+        // there is a cycle, so there exsits some node(s) whose indegree can never be 0
+        if (res.length() < map.size()) { 
+            res = "";
+        }
+        
+        return res;
+        
+    }
+
+}
+
+**Approach2:** Topological Sort + DFS   Time O(N * LenOfLongestWord)  Space O(26*26) : map
+
+**Code:**   
 
 class Solution {
     
