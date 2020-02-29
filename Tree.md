@@ -2952,6 +2952,55 @@ class Main {
 }
 
 
+**Post-order Traversal Sequences of Binary Search Trees**
+
+**Approach:**
+
+1- the last element should be the root cuz it's post order
+
+2- find the first element that is > than root, and check if all the elements after it are greater than root, if so then the part before root can be partitioned as all those on the left are smaller than root and all those on the right r greater than root.
+
+3- if can be partitioned, check if the left and right parts are both post oder
+
+4- use if (l>r) to deal with cases when there is no left or right child.
+
+**Code:**
+
+    public boolean isPostOrder(int[] arr){
+
+        return helper(arr, 0, arr.length-1);
+    }
+
+    private boolean helper(int[] arr, int l, int r) {
+        // when there is no numbers/subtree for this part
+        if (l > r) return true;
+
+        int root = arr[r];
+        int i = l;
+        // find the first value > root
+        while (i < r && arr[i] < root){
+            i++;
+        }
+//        if (i == r) { // there is no right child
+//            return helper(arr, l, r-1);
+//        }
+        // found the first number that is greater than root
+        // check if all the numbers after it are greater than root
+        if (!allGreater(arr, i, r-1, root)) return false;
+
+        // check if left part and right part are both postOrder
+        // l could > i-1 when i = l, there is no left child; i could > r-1 when i = r, there is no right child
+        return helper(arr, l, i-1) && helper(arr, i, r-1);
+    }
+
+    private boolean allGreater(int[] arr, int s, int e, int target) {
+        for (int i = s; i <= e; i++){
+            if (arr[i] < target) return false;
+        }
+        return true;
+    }
+
+
 **Construct Binary Tree from given Parent Array representation**
 
 Given an array that represents a tree in such a way that array indexes are values in tree nodes and array values give the parent node of that particular index (or node). The value of the root node index would always be -1 as there is no parent for root. Construct the standard linked representation of given Binary Tree from this given representation.
@@ -2977,4 +3026,44 @@ children of 2.
 3 is present at index 6, so 6 is child of 3.
 
 
+**Code:**   DFS
+
+    public TreeNode getBinaryTreeFromParents(int[] parents){
+        Map<Integer, List<Integer>> map = new HashMap<>(); // parent -> children
+        for (int i =0; i < parents.length; i++){
+            if (!map.containsKey(parents[i])){
+                map.put(parents[i], new LinkedList<>());
+            }
+            map.get(parents[i]).add(i);
+        }
+        List<Integer> list = map.get(-1);
+        // has no root or more than one root
+        if (list == null || list.size() != 1) return null;
+        
+        TreeNode root = new TreeNode(list.get(0));
+        return helper(map, root);
+    }
+
+    private TreeNode helper(Map<Integer, List<Integer>> map, TreeNode root) {
+        
+        if (root != null){
+            int val = root.val;
+            List<Integer> children = map.get(val);
+            
+            if (children.size() > 0) { // if not a leaf
+                TreeNode left = new TreeNode(children.get(0));
+                TreeNode right = null;
+                if (children.size() > 1) {
+                    right = new TreeNode(children.get(1));
+                }
+                root.left = left;
+                root.right = right;
+                helper(map, left);
+                helper(map, right);
+            }
+        }
+        
+        
+        return root;
+    }
 
