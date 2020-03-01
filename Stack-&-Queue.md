@@ -1555,3 +1555,100 @@ class Node {
     Node prev, next;
     public Node(int v) {val = v;}
 }
+
+**295. Find Median from Data Stream** Hard
+
+Median is the middle value in an ordered integer list. If the size of the list is even, there is no middle value. So the median is the mean of the two middle value.
+
+For example,
+[2,3,4], the median is 3
+
+[2,3], the median is (2 + 3) / 2 = 2.5
+
+Design a data structure that supports the following two operations:
+
+void addNum(int num) - Add a integer number from the data stream to the data structure.
+double findMedian() - Return the median of all elements so far.
+ 
+
+Example:
+
+addNum(1)
+addNum(2)
+findMedian() -> 1.5
+addNum(3) 
+findMedian() -> 2
+ 
+
+Follow up:
+
+If all integer numbers from the stream are between 0 and 100, how would you optimize it?
+
+If 99% of all integer numbers from the stream are between 0 and 100, how would you optimize it?
+
+
+**Approach:**
+
+1- use one priority queue for the smaller half, use another pq for the greater half. 
+
+2- insertion: when smaller half is empty or number is smaller than the top of it, then insert in smaller half; else add in greater half
+
+3- maintain balance: 0 <= smaller.size - greater.size <= 1. otherwise move the top of smaller or greater to the other half
+
+4- findMedian: if smaller.size - greater.size = 1, then has odd number of elements, then median is smaller.top; otherwise even number -> (smaller.top + greater.top)/2
+
+5- should cast the sum to (double)(smaller.top + greater.top), before do sum/2
+
+**Code:**
+
+class MedianFinder {
+    
+    private PriorityQueue<Integer> smallers; // max heap
+    private PriorityQueue<Integer> greaters; // min heap
+
+    /** initialize your data structure here. */
+    public MedianFinder() {
+        greaters = new PriorityQueue<>(); // min heap by default
+        smallers = new PriorityQueue<>(new Comparator<Integer>(){
+            @Override
+            public int compare(Integer a, Integer b){
+                return b-a;
+            }
+        });
+    }
+    
+    public void addNum(int num) {
+        if (smallers.isEmpty() || num <= smallers.element()){
+            smallers.add(num);
+        }
+        else {
+            greaters.add(num);
+        }
+        // balancing
+        if (smallers.size() < greaters.size()){
+            // move the smallest in greaters to smallers
+            smallers.add(greaters.poll());
+        }
+        else if (smallers.size() - greaters.size() > 1) {
+            // move the greatest in smallers to greaters
+            greaters.add(smallers.poll());
+        }
+        
+        
+    }
+    
+    public double findMedian() {
+        if (smallers.size() - greaters.size() == 1){ // odd
+            return (double)smallers.element();
+        }
+        // even
+        return ((double)(smallers.element() + greaters.element()))/2;
+    }
+}
+
+/**
+ * Your MedianFinder object will be instantiated and called as such:
+ * MedianFinder obj = new MedianFinder();
+ * obj.addNum(num);
+ * double param_2 = obj.findMedian();
+ */
