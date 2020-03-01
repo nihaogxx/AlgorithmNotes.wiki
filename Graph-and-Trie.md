@@ -193,3 +193,259 @@ class Solution {
         }
     }
 }
+
+**Boggle (Find all possible words in a board of characters)**
+
+Given a dictionary, a method to do lookup in dictionary and a M x N board where every cell has one character. Find all possible words that can be formed by a sequence of adjacent characters. Note that we can move to any of 8 adjacent characters, but a word should not have multiple instances of same cell.
+
+Example:
+
+Input: dictionary[] = {"GEEKS", "FOR", "QUIZ", "GO"};
+       boggle[][]   = {{'G', 'I', 'Z'},
+                       {'U', 'E', 'K'},
+                       {'Q', 'S', 'E'}};
+      isWord(str): returns true if str is present in dictionary
+                   else false.
+
+Output:  Following words of dictionary are present
+         GEEKS
+         QUIZ
+
+**Approach1:** BFS on the matrix  Time: O((M*N)^2) - Space: O(M*N) for boolean[] + O(M*N) on stack for each staring node = O(M*N)
+
+1- for each cell in the matrix, treat them as starting point and perform DFS
+
+**Code:**
+
+static List<String> findWords(char boggle[][]) {
+        List<String> res = new LinkedList<>();
+        // Consider every character and look for all words 
+        // starting with this character  O(M*N)
+        for (int i = 0; i < M; i++) 
+            for (int j = 0; j < N; j++) 
+                // Mark all characters as not visited, or use a set
+                boolean visited[][] = new boolean[M][N];
+                // Initialize current string 
+                String str = ""; 
+                findWordsUtil(boggle, visited, i, j, str, res);  // O(M*N)recursive calls
+    } 
+  
+    // A recursive function to print all words present on boggle 
+    static void findWordsUtil(char boggle[][], boolean visited[][], int i, 
+                              int j, String str, List<String> res) {
+ 
+        // Mark current cell as visited and append current character 
+        // to str 
+        visited[i][j] = true; 
+        str = str + boggle[i][j]; 
+  
+        // If str is present in dictionary, then print it 
+        if (isWord(str)) 
+            res.add(str); 
+  
+        // Traverse 8 adjacent cells of boggle[i][j] 
+        for (int row = i - 1; row <= i + 1 && row < M; row++) 
+            for (int col = j - 1; col <= j + 1 && col < N; col++) 
+                if (row >= 0 && col >= 0 && !visited[row][col]) 
+                    findWordsUtil(boggle, visited, row, col, str); 
+   
+    } 
+
+**Approach2:** Trie + DFS 
+
+1- create a trie node class
+
+2- insert each word in dictionary into the trie
+
+3- perform dfs on each node in the board as a starting point: check if the current char appears in the trie as a child of the current root and has not been visited, if yes then mark it visited and make it the new root, and call the function again on all its within-bounds adjacent nodes. then mark it back to unvisited.
+
+4- if the new root has a valid word, then it's a leaf in the trie, we add the word to the res
+
+**Code:**
+
+    public List<String> boggle(char[][] board, String[] words) {
+
+        List<String> res = new LinkedList<>();
+        TrieNode root = new TrieNode();
+        for (String word : words){
+            insertWordInTrie(word, root);
+        }
+        // treat each element in the board as a starting point, can try to find the word
+        for (int i = 0; i < board.length; i++){
+            for (int j = 0; j < board[0].length; j++){
+                findWords(board, i, j, res, root);
+            }
+        }
+        return res;
+    }
+
+    public void findWords(char[][] board, int i, int j,  List<String> res, TrieNode root){
+
+        char c = board[i][j];
+        int index = c - 'A';
+        if (c != '.' && root.children[index] != null){ // the current char is desirable
+            board[i][j] = '.'; // mark it as visited
+            root = root.children[index];
+            if (root.word != null) { // a leaf
+                res.add(root.word);
+            }
+            // check if any of its adjacent char appear as a child of it in the trie
+            for (int x = i-1; x <= i +1; x++){
+                for (int y = j-1; y <= j+1; y++){
+                    if (x >= 0 && x < board.length && y >= 0 && y < board[0].length){
+                        findWords(board, x, y, res, root);
+                    }
+                }
+            }
+            //mark it unvisited as all adjacent nodes returned
+            board[i][j] = c;
+
+        }
+
+    }
+
+    public void insertWordInTrie(String word, TrieNode root){
+        for (char c : word.toCharArray()){
+            if (root.children[c-'A'] == null){
+                root.children[c - 'A'] = new TrieNode();
+                root = root.children[c - 'A'];
+            }
+        }
+        // mark at the leaf
+        root.word = word;
+    }
+
+    public class TrieNode{
+
+        String word;
+        TrieNode[] children = new TrieNode[26];
+    }
+
+**Contacts:**
+
+We're going to make our own Contacts application! The application must perform two types of operations:
+
+add name, where  is a string denoting a contact name. This must store  as a new contact in the application.
+find partial, where  is a string denoting a partial name to search the application for. It must count the number of contacts starting with  and print the count on a new line.
+Given  sequential add and find operations, perform each operation in order.
+
+Input Format
+
+The first line contains a single integer, , denoting the number of operations to perform.
+Each line  of the  subsequent lines contains an operation in one of the two forms defined above.
+
+Constraints
+
+It is guaranteed that  and  contain lowercase English letters only.
+The input doesn't have any duplicate  for the  operation.
+Output Format
+
+For each find partial operation, print the number of contact names starting with  on a new line.
+
+Sample Input
+
+4
+add hack
+add hackerrank
+find hac
+find hak
+
+Sample Output
+
+2
+0
+
+**Code:**
+
+public class Solution {
+
+    /*
+     * Complete the contacts function below.
+     */
+    static int[] contacts(String[][] queries) {
+        /*
+         * Write your code here.
+         */
+         List<Integer> list = new LinkedList<>();
+         TrieNode root = new TrieNode();
+         for (int i = 0; i < queries.length; i++){
+             if (queries[i][0].equals("add")){
+                 insert(queries[i][1], root);
+             }
+             if (queries[i][0].equals("find")){
+                 String prefix = queries[i][1];
+                 TrieNode node = findWord(root, prefix);
+                 if (node != null){ // found the prefix
+                    list.add(node.count);
+                 }
+                 else list.add(0);
+             }
+         }
+         int[] res = new int[list.size()];
+         for (int i = 0; i < list.size(); i++){
+             res[i] = list.get(i);
+         }
+         return res;
+    }
+
+    public static TrieNode findWord(TrieNode root, String prefix){
+
+        for (char c : prefix.toCharArray()){
+            if (root.children[c-'a'] == null) {
+                return null;
+            }
+            root = root.children[c-'a'];
+        }
+        return root;
+    }
+
+    public static void insert(String word, TrieNode root){
+        for (char c : word.toCharArray()){
+            if (root.children[c-'a'] == null){
+                root.children[c-'a'] = new TrieNode();
+            }
+            root = root.children[c-'a'];
+            root.count++; // 
+        }
+    }
+
+    public static class TrieNode{
+
+        int count = 0; // number of words having this prefix
+        TrieNode[] children = new TrieNode[26];
+    }
+
+    private static final Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) throws IOException {
+
+        BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(System.getenv("OUTPUT_PATH")));
+
+        int queriesRows = Integer.parseInt(scanner.nextLine().trim());
+
+        String[][] queries = new String[queriesRows][2];
+
+        for (int queriesRowItr = 0; queriesRowItr < queriesRows; queriesRowItr++) {
+            String[] queriesRowItems = scanner.nextLine().split(" ");
+
+            for (int queriesColumnItr = 0; queriesColumnItr < 2; queriesColumnItr++) {
+                String queriesItem = queriesRowItems[queriesColumnItr];
+                queries[queriesRowItr][queriesColumnItr] = queriesItem;
+            }
+        }
+
+        int[] result = contacts(queries);
+
+        for (int resultItr = 0; resultItr < result.length; resultItr++) {
+            bufferedWriter.write(String.valueOf(result[resultItr]));
+
+            if (resultItr != result.length - 1) {
+                bufferedWriter.write("\n");
+            }
+        }
+
+        bufferedWriter.newLine();
+
+        bufferedWriter.close();
+    }
+}
