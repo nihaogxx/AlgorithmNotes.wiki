@@ -1631,3 +1631,107 @@ public class Main {
         return r;
     }
 }
+
+**867. Transpose Matrix** Easy
+
+Given a matrix A, return the transpose of A.
+
+The transpose of a matrix is the matrix flipped over it's main diagonal, switching the row and column indices of the matrix.
+
+Example 1:
+
+Input: [[1,2,3],[4,5,6],[7,8,9]]
+Output: [[1,4,7],[2,5,8],[3,6,9]]
+Example 2:
+
+Input: [[1,2,3],[4,5,6]]
+Output: [[1,4],[2,5],[3,6]]
+
+**Code:**
+
+    public int[][] transpose(int[][] A) {
+
+        int R = A.length;
+        int C = A[0].length;
+        int[][] res = new int[C][R];
+        
+        for (int i = 0; i < R; i++){
+            for (int j = 0; j < C; j++){
+                res[j][i] = A[i][j]; // not res[j][i]!!! in case it's not a square
+                
+            }
+        }
+        return res;
+    }
+
+**48. Rotate Image** Medium
+
+You are given an n x n 2D matrix representing an image.
+
+Rotate the image by 90 degrees (clockwise).
+
+Note:
+
+You have to rotate the image in-place, which means you have to modify the input 2D matrix directly. DO NOT allocate another 2D matrix and do the rotation.
+
+Example 1:
+
+Given input matrix = 
+[
+  [1,2,3],
+  [4,5,6],
+  [7,8,9]
+],
+
+rotate the input matrix in-place such that it becomes:
+[
+  [7,4,1],
+  [8,5,2],
+  [9,6,3]
+]
+
+**Approach:** O(n) - O(1)
+
+1- transpose the matrix in 
+2- reverse each row
+
+
+**Code: **
+
+class Solution {
+
+    public void rotate(int[][] matrix) {
+        
+       int len = matrix.length;
+        // transpose
+        for (int i = 0; i < len; i++){
+            for (int j = i; j < len; j++){
+                
+                int temp = matrix[i][j];
+                matrix[i][j]= matrix[j][i];
+                matrix[j][i] = temp;
+            }
+        }
+        
+        // reverse each row
+        for (int i = 0; i < len; i++){
+            reverse(matrix[i]);
+        }
+        
+    }
+    
+    public void reverse(int[] arr){
+        
+        int i = 0;
+        int j = arr.length-1;
+        
+        while (i < j){
+            int temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+            i++;
+            j--;
+        }
+    }
+}
+
