@@ -3123,3 +3123,51 @@ class Solution {
         
     }
 }
+
+**Convert a given Binary Tree to Doubly Linked List | Set 1**
+
+Given a Binary Tree (Bt), convert it to a Doubly Linked List(DLL). The left and right pointers in nodes are to be used as previous and next pointers respectively in converted DLL. The order of nodes in DLL must be same as Inorder of the given Binary Tree. The first node of Inorder traversal (left most node in BT) must be head node of the DLL.
+
+**Approach:**
+
+do inorder traversal of the binary tree. While doing inorder traversal, keep track of the previously visited node in a variable say prev. For every visited node, make it next of prev and previous of this node as prev.
+
+**Code:**
+
+class BinaryTree  
+{ 
+    Node root; 
+       
+    // head --> Pointer to head node of created doubly linked list 
+    Node head; 
+       
+    // Initialize previously visited node as NULL. This is 
+    // static so that the same value is accessible in all recursive 
+    // calls 
+    static Node prev = null; 
+   
+    // A simple recursive function to convert a given Binary tree  
+    // to Doubly Linked List 
+    // root --> Root of Binary Tree 
+    void BinaryTree2DoubleLinkedList(Node root)  
+    { 
+        // Base case 
+        if (root == null) 
+            return; 
+   
+        // Recursively convert left subtree 
+        BinaryTree2DoubleLinkedList(root.left); 
+   
+        // Now convert this node 
+        if (prev == null)  
+            head = root; 
+        else
+        { 
+            root.left = prev; 
+            prev.right = root; 
+        } 
+        prev = root; 
+   
+        // Finally convert right subtree 
+        BinaryTree2DoubleLinkedList(root.right); 
+    } 
