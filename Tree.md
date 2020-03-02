@@ -3067,3 +3067,59 @@ children of 2.
         return root;
     }
 
+
+**1008. Construct Binary Search Tree from Preorder Traversal** Medium
+
+Return the root node of a binary search tree that matches the given preorder traversal.
+
+(Recall that a binary search tree is a binary tree where for every node, any descendant of node.left has a value < node.val, and any descendant of node.right has a value > node.val.  Also recall that a preorder traversal displays the value of the node first, then traverses node.left, then traverses node.right.)
+
+
+Example 1:
+
+Input: [8,5,1,7,10,12]
+Output: [8,5,10,1,7,null,12]
+
+
+Note: 
+
+1 <= preorder.length <= 100
+The values of preorder are distinct.
+
+**Code:**   worst case Time  O(n^2) - Space worst case O(n) best case O（lgn)
+
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) { val = x; }
+ * }
+ */
+class Solution {
+
+    public TreeNode bstFromPreorder(int[] preorder) {
+        
+        return helper(preorder, 0, preorder.length -1);
+        
+    }
+    
+    public TreeNode helper(int[] arr, int from, int to){
+        
+        if (arr == null || from > to) return null;
+        
+        TreeNode root = new TreeNode(arr[from]);
+        int i = from + 1;
+        while (i <= to && arr[i] < root.val){
+            i++;
+        }
+        // found the first element greater than root
+        // split the array into two halfs from there
+        
+        root.left = helper(arr, from+1, i-1);
+        root.right = helper(arr, i, to);
+        return root;
+        
+    }
+}
