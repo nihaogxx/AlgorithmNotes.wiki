@@ -1604,31 +1604,27 @@ What if the BST is modified (insert/delete operations) often and you need to fin
 **Code:**
 
 class Solution {
-
     int count = 0;
     int res = 0;
     public int kthSmallest(TreeNode root, int k) {
+        
+        if (root == null) return -1;
         Stack<TreeNode> s = new Stack<>();
-        helper(root, s, k);
-        return res;
-    }
-    
-    public boolean helper(TreeNode root, Stack<TreeNode> s, int k){
-        if (root != null) {
+        while ((!s.isEmpty() || root != null) && (count < k)) {
             
-            s.push(root);
-            helper(root.left, s, k);
-            
+            while(root != null){
+                s.push(root);
+                root = root.left;
+            }
             TreeNode n = s.pop();
             count++;
-            if (count == k) {
-                res = n.val;
-                return true;
-            }
-            helper(root.right, s, k);
+            res = n.val;
+            root = n.right;
         }
-        return false;
+        return res;
     }
+
+    
 }
 
 **Follow-up:**
