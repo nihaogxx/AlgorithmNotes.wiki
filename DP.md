@@ -74,3 +74,134 @@ class StockSpanner {
  * StockSpanner obj = new StockSpanner();
  * int param_1 = obj.next(price);
  */
+
+
+**503. Next Greater Element II** Medium
+
+Given a circular array (the next element of the last element is the first element of the array), print the Next Greater Number for every element. The Next Greater Number of a number x is the first greater number to its traversing-order next in the array, which means you could search circularly to find its next greater number. If it doesn't exist, output -1 for this number.
+
+Example 1:
+Input: [1,2,1]
+Output: [2,-1,2]
+Explanation: The first 1's next greater number is 2; 
+The number 2 can't find next greater number; 
+The second 1's next greater number needs to search circularly, which is also 2.
+Note: The length of given array won't exceed 10000.
+
+**Code:**  O(n) - O(n) but extra space is O(1)
+
+class Solution {
+    public int[] nextGreaterElements(int[] nums) {
+        int n = nums.length;
+        int[] res = new int[n]; // for the index of next greater number
+        
+        for (int i = n*2 -2; i >= 0; i--){ // -2 NOT -1!!!
+            // set each to -1
+            res[i % n] = -1;
+            int j = i+1;
+            while (j < n*2-1) {
+                if (nums[i%n] < nums[j%n]){
+                    res[i%n] = j % n;
+                    break;
+                }
+                else if (res[j%n] == -1) break;
+                
+                else {
+                    j = res[j%n];
+                }
+            }
+
+        }
+        
+        
+        for (int i = 0; i < n; i++) {
+            if (res[i] != -1){
+                res[i] = nums[res[i]];
+            }
+        }
+        return res;
+    }
+}
+
+**Maximum sum such that no two elements are adjacent**
+
+ int FindMaxSum(int arr[], int n) 
+    { 
+        int incl = arr[0]; 
+        int excl = 0; 
+        int excl_new; 
+        int i; 
+  
+        for (i = 1; i < n; i++) 
+        { 
+            /* current max excluding i */
+            excl_new = (incl > excl) ? incl : excl; 
+  
+            /* current max including i */
+            incl = excl + arr[i]; 
+            excl = excl_new; 
+        } 
+  
+        /* return max of incl and excl */
+        return ((incl > excl) ? incl : excl); 
+    } 
+
+**72. Edit Distance** Hard
+
+Given two words word1 and word2, find the minimum number of operations required to convert word1 to word2.
+
+You have the following 3 operations permitted on a word:
+
+Insert a character
+Delete a character
+Replace a character
+Example 1:
+
+Input: word1 = "horse", word2 = "ros"
+Output: 3
+Explanation: 
+horse -> rorse (replace 'h' with 'r')
+rorse -> rose (remove 'r')
+rose -> ros (remove 'e')
+
+**Approach:** DP
+
+1- dis[i][j] means distance from word1[0..i] to word2[0..j] i,j represents length not index
+
+2- at each point, we have three options: 1. replace a char, if same char then no need. 2. add a char to l1. 3. remove a char from l1
+
+
+**Code:**  O(l1*l2) - O(l1*l2)
+
+class Solution {
+    public int minDistance(String word1, String word2) {
+        
+        int l1 = word1.length();
+        int l2 = word2.length();
+        // dis[i][j] means distance from word1[0..i] to word2[0..j] i,j represents length not index
+        //since we are refering to 0-l in length, so l+1 in total
+        int[][] dis = new int[l1+1][l2+1];
+        
+        //initialize dis[i][0] and dis[0][j]
+        // word1 to an empty word
+        for (int i = 0; i <= l1; i++){
+            dis[i][0] = i;
+        }
+        // an empty word to word2
+        for (int j = 0; j <= l2; j++){
+            dis[0][j] = j;
+        }
+        
+        for (int i = 1; i <= l1; i++){
+            for (int j = 1; j <= l2; j++){
+                // if last elements are the same, then no step needed
+                int c = (word1.charAt(i-1) == word2.charAt(j-1)) ? 0: 1; // replace or no action
+                
+                //insertion: word1->word2[0..j-1]+word2[j]  deletion: word1[0..i-1]->word2 - word1[i]
+                dis[i][j] = Math.min(dis[i][j-1], dis[i-1][j]) + 1;
+                dis[i][j] = Math.min(dis[i][j], dis[i-1][j-1] + c);// replace
+            }
+        }
+        return dis[l1][l2];
+    }
+}
