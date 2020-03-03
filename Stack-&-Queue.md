@@ -975,7 +975,7 @@ The time complexity of adding an element in a heap of size k is O(logk), and we 
 
 This algorithm improves time complexity, but one pays with O(k) space complexity.
 
-**Code:**
+**Code:**  
 
     public int findKthLargest(int[] nums, int k) {
         PriorityQueue<Integer> pq = new PriorityQueue();
@@ -988,21 +988,70 @@ This algorithm improves time complexity, but one pays with O(k) space complexity
         return pq.peek();
     }
 
-**Code:** slower by a constant factor and O(n) space
 
-    public int findKthLargest(int[] nums, int k) {
-        PriorityQueue<Integer> pq = new PriorityQueue();
-        for (int i = 0; i < nums.length; i++){
-            pq.add(nums[i]);
-        }
-        int count = 0;
-        int index = nums.length - k;
-        while (count < index){
-            pq.remove();
-            count++;
-        }
-        return pq.peek();
+**Approach2:** QuickSort(pick a pivot) O(n)-O(1)
+
+**Code:**
+
+class Solution {
+  public int quickselect(int[] arr, int k) {
+
+    int n = arr.length;
+    int left = 0;
+    int right = n - 1;
+
+    Random rand = new Random(0);
+
+    while (left <= right) {
+      int choosenPivotIndex = rand.nextInt(right - left + 1) + left; // Pick a random pivot. Bounds are [left, right].
+
+      int finalIndexOfChoosenPivot = partition(arr, left, right, choosenPivotIndex);
+
+      if (finalIndexOfChoosenPivot == n - k) {
+
+        return arr[finalIndexOfChoosenPivot];
+
+      } else if (finalIndexOfChoosenPivot > n - k) {
+
+        right = finalIndexOfChoosenPivot - 1;
+
+      } else {
+
+        left = finalIndexOfChoosenPivot + 1;
+      }
     }
+
+    throw new Exception("item not found");
+  }
+
+  private int partition(int[] arr, int left, int right, int pivotIndex) {
+    // Grab the value at the pivot index we passed in
+    int pivotValue = arr[pivotIndex];
+
+    int lesserItemsTailIndex = left; // position of the first number which is greater than pivot
+
+    swap(arr, pivotIndex, right);
+
+    for (int i = left; i < right; i++) {
+
+      if (arr[i] < pivotValue) {
+        swap(arr, i, lesserItemsTailIndex);
+        lesserItemsTailIndex++;
+      }
+    }
+
+    // partitioning is done. Swap the pivot item BACK into the space
+    swap(arr, right, lesserItemsTailIndex);
+
+    return lesserItemsTailIndex;
+  }
+
+  private void swap(int[] arr, int first, int second) {
+    int temp = arr[first];
+    arr[first] = arr[second];
+    arr[second] = temp;
+  }
+}
 
 **347. Top K Frequent Elements **Medium
 
