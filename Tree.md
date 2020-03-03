@@ -1766,6 +1766,7 @@ public class Codec {
   // Encodes a tree to a single string.
 
   public String serialize(TreeNode root) {
+    // global variable is not allowed so need a helper function to pass str 
     return rserialize(root, "");
   }
 }
@@ -1775,15 +1776,15 @@ public class Codec {
   public TreeNode rDeserialize(List<String> l) {
 
     // Recursive deserialization.
-    if (l.get(0).equals("null")) {
+    if (l.get(0).equals("null")) { // return when reaches a "null", which mean this path is done
       l.remove(0);
       return null;
     }
 
     TreeNode root = new TreeNode(Integer.valueOf(l.get(0)));
     l.remove(0);
-    root.left = rdeserialize(l);
-    root.right = rdeserialize(l);
+    root.left = rdeserialize(l); // first build all left nodes
+    root.right = rdeserialize(l); // then build all right nodes
 
     return root;
   }
