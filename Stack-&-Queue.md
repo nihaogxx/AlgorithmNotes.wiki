@@ -22,32 +22,36 @@ minStack.getMin();   --> Returns -2.
 
 class MinStack {
 
-    /** initialize your data structure here. */
-    LinkedList<Integer> list;
-    PriorityQueue<Integer> pq;
-    public MinStack() {
-        this.list = new LinkedList<>();
-        this.pq = new PriorityQueue<>();
-    }
+    private Stack<Integer> stack = new Stack<>();
+    private Stack<Integer> minStack = new Stack<>();
+    
+    
+    public MinStack() { }
+    
     
     public void push(int x) {
-        list.add(x);
-        pq.add(x);
+        stack.push(x);
+        if (minStack.isEmpty() || x <= minStack.peek()) {
+            minStack.push(x);
+        }
     }
+    
     
     public void pop() {
-        int i = top();
-        pq.remove(i);
-        list.remove(list.size()-1);
-        
+        if (stack.peek().equals(minStack.peek())) {
+            minStack.pop();
+        }
+        stack.pop();
     }
+    
     
     public int top() {
-        return list.get(list.size()-1);
+        return stack.peek();
     }
+
     
     public int getMin() {
-        return pq.peek();
+        return minStack.peek();
     }
 }
 
