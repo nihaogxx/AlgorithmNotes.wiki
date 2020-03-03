@@ -854,42 +854,34 @@ case2: All of the node's children are univalue subtrees, and the node and its ch
 
 **Code:**
 
+class Solution {
+
     public int count = 0;
     public int countUnivalSubtrees(TreeNode root) {
         
         if (root == null) return 0;
         isUni(root);
-               
+        
+        
         return count;
     }
     
     public boolean isUni(TreeNode p){
 
         if (p == null) return true;
-        if (p.left == null && p.right == null) {//case 1:  a leaf is a uniValue subtree
-            count++;
-            return true;
-        }
 
-        boolean isUni = false;   
-        // if not get a reference first, this line may not be run(so count wont be updated) cuz of the || operator
-        boolean uniL = isUni(p.left); 
+        boolean uniL = isUni(p.left); // if not get a reference first, this line may not be run cuz of the || operator
         boolean uniR = isUni(p.right);
-        //case 2: both left and right children are univalue subtrees, and the node and its children all have the same value
-        if (p.left == null || (uniL && p.val == p.left.val)){
-            isUni = true;
-        } 
-        if(isUni && p.right != null) {
-            if (p.right.val != p.val || !uniR) {
-                isUni = false;
-            }
-        }
+        
+        boolean isUni = (uniL && uniR && (p.left == null || p.val == p.left.val) && (p.right == null || p.right.val == p.val));
+        
         if (isUni) {
             count++;
         }
         
         return isUni;
     }
+}
 
 **366. Find Leaves of Binary Tree**
 
@@ -1155,28 +1147,20 @@ Output: true
 
 **Code: **
 
+class Solution {
+    
     public boolean isValidBST(TreeNode root) {
-        boolean valid = false;
+
         if (root == null) return true;
         
-        // if the biggest node of left subtree is smaller than the root, 
-        //then all nodes on left subtree must be smaller than the root.
-        if (root.left == null || (isValidBST(root.left) && getFarRight(root.left).val < root.val)) {
-            valid = true;
-        }
+        TreeNode greatest = getFarRight(root.left);
+        TreeNode smallest = getFarLeft(root.right);
+        return (isValidBST(root.left) && isValidBST(root.right) && 
+                (smallest == null || smallest.val > root.val) && (greatest == null || greatest.val < root.val));
         
-        if (valid && root.right != null) {
-            // even the smallest node the right subtree is bigger than the root,
-            // then all nodes on the right subtree must be bigger than the root.
-            if (!isValidBST(root.right) || getFarLeft(root.right).val <= root.val){
-                valid = false;
-            }
-        }
-        
-        return valid;
     }
     
-    public TreeNode getFarLeft(TreeNode root) {// smallest
+    public TreeNode getFarLeft(TreeNode root) {
         if (root == null) return root;
         
         while(root.left != null) {
@@ -1186,7 +1170,7 @@ Output: true
         return root;
     }
     
-    public TreeNode getFarRight(TreeNode root){// biggest
+    public TreeNode getFarRight(TreeNode root){
         if (root == null) return root;
         
         while (root.right != null) {
@@ -1194,6 +1178,7 @@ Output: true
         }
         return root;
     }
+}
 
 
 **235. Lowest Common Ancestor of a Binary Search Tree**
