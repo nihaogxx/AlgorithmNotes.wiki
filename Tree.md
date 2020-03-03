@@ -1265,7 +1265,7 @@ class Solution {
     // we get the res when flags from two subtrees both return true at one node, not when we find both nodes
     // so we need a helper function returning a boolean
     public boolean findNodes(TreeNode root, TreeNode p, TreeNode q){ 
-
+        if(res != null) return false; // return right away when res is found
         if (root == null) return false;
         // base case: find one of them
         int mid = (root == p || root == q) ? 1:0;
