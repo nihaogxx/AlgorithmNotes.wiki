@@ -1841,7 +1841,7 @@ It's guaranteed that the values of the tree are unique.
 **Code:**
 
 class Solution {
-
+    // if not use recursion but while loop then no need for res variable.
     public TreeNode parent = null;
     public TreeNode res = null;
     public TreeNode inorderSuccessor(TreeNode root, TreeNode p) {
