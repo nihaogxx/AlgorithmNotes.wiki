@@ -2992,15 +2992,13 @@ children of 2.
             List<Integer> children = map.get(val);
             
             if (children.size() > 0) { // if not a leaf
-                TreeNode left = new TreeNode(children.get(0));
-                TreeNode right = null;
+                root.left = new TreeNode(children.get(0));
+                
                 if (children.size() > 1) {
-                    right = new TreeNode(children.get(1));
+                    root.right = new TreeNode(children.get(1));
                 }
-                root.left = left;
-                root.right = right;
-                helper(map, left);
-                helper(map, right);
+                helper(map, root.left);
+                helper(map, root.right);
             }
         }
         
