@@ -3089,3 +3089,73 @@ class BinaryTree
         // Finally convert right subtree 
         BinaryTree2DoubleLinkedList(root.right); 
     } 
+
+**1120. Maximum Average Subtree** Medium
+
+Given the root of a binary tree, find the maximum average value of any subtree of that tree.
+
+(A subtree of a tree is any node of that tree plus all its descendants. The average value of a tree is the sum of its values, divided by the number of nodes.)
+
+
+Example 1:
+
+Input: [5,6,1]
+Output: 6.00000
+Explanation: 
+For the node with value = 5 we have an average of (5 + 6 + 1) / 3 = 4.
+For the node with value = 6 we have an average of 6 / 1 = 6.
+For the node with value = 1 we have an average of 1 / 1 = 1.
+So the answer is 6 which is the maximum.
+ 
+
+Note:
+
+The number of nodes in the tree is between 1 and 5000.
+Each node will have a value between 0 and 100000.
+Answers will be accepted as correct if they are within 10^-5 of the correct answer.
+
+**Code:**
+
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) { val = x; }
+ * }
+ */
+class Solution {
+    
+    double max = 0;
+    public double maximumAverageSubtree(TreeNode root) {
+        helper(root);
+        return max;
+        
+    }
+    public class Item{
+        int count;
+        double sum;
+        
+        public Item(int count, double sum){
+            this.count = count;
+            this.sum = sum;
+        }
+    }
+    
+    public Item helper(TreeNode root){
+        
+        if (root == null){
+            return new Item(0, 0.0);
+        }
+
+        Item left = helper(root.left);
+        Item right = helper(root.right);
+        int totalCount = 1 + left.count + right.count;
+        double totalSum = root.val + left.sum + right.sum;
+        double ave = totalSum/totalCount;
+        max = Math.max(ave, max);
+            
+        return new Item(totalCount, totalSum);
+    }
+}
