@@ -2097,82 +2097,40 @@ Initially, all next pointers are set to NULL.
 
 1- We can make use of the next pointers that we already computed to traverse the tree breadth-first.
 
-2- When going from right to left on a given level (instead of left to right), we can just keep track of the next right neighbor for the nodes to the left while updating the next pointers. Since the pointers are going from left to right, this is easiest done using recursion.
+2- When going from right to left on a given level (instead of left to right), we can just keep track of the next right neighbor for the nodes to the left while updating the next pointers. 
 
-3- The left-most child node on a level is the entry point to the next level.
 
 **Code:**
 
 class Solution {
-
-    public Node connect(Node root) {
-        visit(root);
-        return root;
-    }
-  
-    private void visit(Node node) {
-        while (node != null) {
-            node = visitLevel(node);
-        }
-    }
-  
-  /**
-   * Takes the entry node (i. e. left-most node) to a level that already
-   * has all next pointers populated, populates the next pointers of its
-   * children, and returns the entry node to the children's level.
-   */
-
-  private Node visitLevel(Node node) {
-
-    if (node == null)
-      return null;
-    
-    Node nextChild = visitLevel(node.next);    
-    if (node.right != null) {
-      node.right.next = nextChild;
-      nextChild = node.right;
-    }
-    if (node.left != null) {
-      node.left.next = nextChild;
-      nextChild = node.left;
-    }
-    
-    return nextChild;
-  }
-
-}
-
-**Approach2:** O(n) O(n)
-
-1- use a queue to store visited nodes. 
-
-2- while !q.isEmpty(), get the size of the queue. Then within this while loop, while size > 0, remove the head, and add its children to the queue if any. Out of the inner while loop, if size > 1, that means there is a next node on this level, then currentNode.next = q.peek(), then size--.
-
-**Code:**
-
     public Node connect(Node root) {
         if (root == null) return null;
+        
         Queue<Node> q = new LinkedList<>();
         q.add(root);
-        
-        while(!q.isEmpty()){
-            
+        Node next = null; // for each level
+        while (!q.isEmpty()){
             int size = q.size();
             while (size-- > 0){
-                Node node = q.poll();
-                if (node.left != null) {
-                    q.add(node.left);
+                Node n = q.poll();
+                // traverse from right to left because we need to keep track of the next right pointer
+                if (n.right != null){
+                    q.add(n.right);
+                    n.right.next = next;
+                    next = n.right;
                 }
-                if (node.right != null){
-                    q.add(node.right);
-                }
-                if (size > 0){ // has a next node
-                    node.next = q.peek(); // queue does have get()
+                if (n.left != null){
+                    q.add(n.left);
+                    n.left.next = next;
+                    next = n.left;
                 }
             }
+            //reset for next level
+            next = null;
         }
         return root;
     }
+}
 
 
 **314. Binary Tree Vertical Order Traversal** Medium
