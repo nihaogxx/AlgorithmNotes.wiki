@@ -347,3 +347,60 @@ class Solution {
     }
 
 }
+
+**46. Permutations** Medium  雨露均沾 DFS
+
+Given a collection of distinct integers, return all possible permutations.
+
+Example:
+
+Input: [1,2,3]
+Output:
+[
+  [1,2,3],
+  [1,3,2],
+  [2,1,3],
+  [2,3,1],
+  [3,1,2],
+  [3,2,1]
+]
+
+**Code:**  
+
+class Solution {
+    public List<List<Integer>> permute(int[] nums) {
+        
+        List<List<Integer>> res = new LinkedList<>();
+        if (nums == null || nums.length == 0) return res;
+        
+        boolean[] visited = new boolean[nums.length];
+        for (int i = 0; i < nums.length; i++){  
+            
+            visited[i] = false;
+        }
+        List<Integer> list = new LinkedList<>();
+        helper(nums, res, visited, list);
+        return res;
+    }
+    
+    public void helper(int[] nums, List<List<Integer>> res, boolean[] visited, List<Integer> list){
+        
+        
+        if (list.size() == nums.length){
+            res.add(new LinkedList(list));
+            return;
+        }
+        // consider all the numbers everytime
+        for (int i = 0; i < nums.length; i++){
+            if (visited[i])  continue;
+            visited[i] = true;
+            list.add(nums[i]);
+            helper(nums, res, visited, list);
+            visited[i] = false;
+            list.remove(list.size()-1);
+            
+        }
+        
+    }
+    
+}
