@@ -2735,13 +2735,21 @@ Output: Root of one of the below trees.
   /   \     OR     /   \
  1     2          2     1
 
-Input: 0 0 0 0 0 0 
-       1 0 0 0 1 0 
-       0 0 0 1 0 0 
-       0 0 0 0 0 0 
-       0 0 0 0 0 0 
-       1 1 1 1 1 0
+Input: 
+0 0 0 0 0 0 
+       
+1 0 0 0 1 0 
+       
+0 0 0 1 0 0 
+       
+0 0 0 0 0 0 
+       
+0 0 0 0 0 0 
+       
+1 1 1 1 1 0
+
 Output: Root of one of the below trees.
+
       5              5               5
    /    \           / \            /   \
   1      2   OR    2   1    OR    1     2  OR ....
@@ -2776,42 +2784,16 @@ The idea is to construct the tree in bottom up manner.
 
 **Code:**
 
-import java.util.*;
-
-// key structure to store a binary tree node
-class Node
-{
-	int key;
-	Node left = null, right = null;
-
-	Node(int key) {
-		this.key = key;
-	}
-}
-
 class Main {
 
-	// Utility function to print binary tree nodes in-order fashion
-	public static void inorder(Node node)
-	{
-		if (node != null) {
-			inorder(node.left);
-			System.out.print(node.key + " ");
-			inorder(node.right);
-		}
-	}
-
-	// Utility function to add an element to List corresponding to the given key
-	// in a Map<Integer,List<Integer>>.
 	public static void insertIntoMultiMap(Map<Integer,List<Integer>> map,
-										Integer key, Integer value) {
+              Integer key, Integer value) {
 		if (!map.containsKey(key)) {
 			map.put(key, new ArrayList<>());
 		}
 		map.get(key).add(value);
 	}
 
-	// Function to construct a binary tree from specified ancestor matrix
 	public static Node constructBT(int[][] mat)
 	{
 		// get number of rows in the matrix
@@ -2824,7 +2806,7 @@ class Main {
 		for (int i = 0; i < N; i++)
 		{
 			// find the sum of the current row
-			int sum = Arrays.stream(mat[i]).sum();
+			int sum = **Arrays.stream(mat[i]).sum();**
 
 			// insert the sum and row number into the multimap
 			insertIntoMultiMap(multimap, sum, i);
@@ -2832,7 +2814,7 @@ class Main {
 
 		// node[i] will store node for i in constructed tree
 		Node[] node = new Node[N];
-		int last = 0;
+		int last = 0; // the number of the node that is processed last
 
 		// the value of parent[i] is true if parent is set for i'th node
 		boolean[] parent = new boolean[N];
@@ -2842,7 +2824,7 @@ class Main {
 		{
 			for (int row: entry.getValue())
 			{
-				last = row;
+				last = row; 
 				// create a new node
 				node[row] = new Node(row);
 
@@ -2888,7 +2870,6 @@ class Main {
 		};
 
 		Node root = constructBT(mat);
-		inorder(root);
 	}
 }
 
