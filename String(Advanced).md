@@ -685,7 +685,9 @@ Example 2:
 Input: "cbbd"
 Output: "bb"
 
-**Approach:** Time O(n), Space O(1)
+**Approach:** Time O(n^2), Space O(1)
+
+Since expanding a palindrome around its center could take O(n) time, the overall complexity is O(n^2)
 
 We observe that a palindrome mirrors around its center. Therefore, a palindrome can be expanded from its center, and there are only 2n - 12n−1 such centers.
 
