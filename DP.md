@@ -205,3 +205,50 @@ class Solution {
         return dis[l1][l2];
     }
 }
+
+**42. Trapping Rain Water** Hard
+
+Given n non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it is able to trap after raining.
+
+
+The above elevation map is represented by array [0,1,0,2,1,0,1,3,2,1,2,1]. In this case, 6 units of rain water (blue section) are being trapped. Thanks Marcos for contributing this image!
+
+Example:
+
+Input: [0,1,0,2,1,0,1,3,2,1,2,1]
+Output: 6
+
+**Approach:**
+
+1- at each building, we get the highest building on the left and that on the right, and get the min height between them, the rain trapped is (minHeight-selfHeight)
+
+2- use two arrays to store highest building on the left of each building and highest building on the right of each building
+
+**Code:**
+
+class Solution {
+    public int trap(int[] height) {
+        if (height == null || height.length < 2) return 0;
+        
+        int res = 0;
+        int n = height.length;
+        int[] l = new int[n]; // biggest height on the left and including current building
+        l[0] = height[0];
+        int[] r = new int[n]; // biggest height on the right and including current building
+        r[n-1] = height[n-1];
+        
+        for (int i = 1; i < n; i++){
+            l[i] = Math.max(l[i-1], height[i]);
+        }
+        
+        for (int j = n - 2; j >= 0; j--){
+            r[j] = Math.max(r[j+1], height[j]);
+        }
+        
+        for (int i = 0; i < n; i++){
+            res += Math.min(r[i], l[i]) - height[i];
+        }
+        
+        return res;
+    }
+}
