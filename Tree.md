@@ -2922,9 +2922,7 @@ class Main {
         while (i < r && arr[i] < root){
             i++;
         }
-//        if (i == r) { // there is no right child
-//            return helper(arr, l, r-1);
-//        }
+
         // found the first number that is greater than root
         // check if all the numbers after it are greater than root
         if (!allGreater(arr, i, r-1, root)) return false;
