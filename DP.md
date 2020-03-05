@@ -304,6 +304,8 @@ Explanation: Return true because "leetcode" can be segmented as "leet code".
 
 **Code:**
 
+compare to 472. Concatenated Words (No dp)
+
 class Solution {
     public boolean wordBreak(String s, List<String> wordDict) {
         
