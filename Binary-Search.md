@@ -753,3 +753,51 @@ public int lengthOfLIS(int[] nums) {
         return max;
     }
 
+
+**658. Find K Closest Elements** Medium
+ sorted array, two integers k and x, find the k closest elements to x in the array. The result should also be sorted in ascending order. If there is a tie, the smaller elements are always preferred.
+
+Example 1:
+Input: [1,2,3,4,5], k=4, x=3
+Output: [1,2,3,4]
+Example 2:
+Input: [1,2,3,4,5], k=4, x=-1
+Output: [1,2,3,4]
+Note:
+The value k is positive and will always be smaller than the length of the sorted array.
+Length of the given array is positive and will not exceed 104
+Absolute value of elements in the array and x will not exceed 104
+
+
+**Code:**
+
+class Solution {
+    public List<Integer> findClosestElements(int[] arr, int k, int x) {
+        
+        List<Integer> res = new LinkedList<>();
+        // find the left bound between this range
+        int begin = 0, end = arr.length-k;
+        while (begin < end){
+            int mid = begin + (end-begin)/2;
+            if (x > arr[mid]) {
+                if (x - arr[mid] > arr[mid+k] - x){ // left bound must be on the right of mid
+                    begin = mid +1;
+                }
+                else { // left bound must be on the left of mid
+                    end = mid;
+                }
+            }
+            else {
+                end = mid;
+            }
+        }
+        // index is the left bound
+        int index = begin;
+        
+        while (k !=0) {
+            res.add(arr[index++]);
+            k--;
+        }
+        return res;
+    }
+}
