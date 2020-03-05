@@ -224,7 +224,7 @@ Output: 6
 
 2- use two arrays to store highest building on the left of each building and highest building on the right of each building
 
-**Code:**
+**Code 1:**
 
 class Solution {
     public int trap(int[] height) {
@@ -250,5 +250,78 @@ class Solution {
         }
         
         return res;
+    }
+}
+
+**Code2:**
+
+class Solution {
+    
+    
+    public int trap(int[] height) {
+        if (height == null || height.length == 0) return 0;
+        
+        int res = 0;
+        int n = height.length;
+        
+        int right = n-1;
+        int left = 0;
+        int leftMax = 0;
+        int rightMax = 0;
+        
+        while(left < right){
+            
+            leftMax = Math.max(leftMax, height[left]);
+            rightMax = Math.max(rightMax, height[right]);
+            
+            if (leftMax < rightMax){
+                res += leftMax - height[left];
+                left++;
+            }
+            else {
+                res += rightMax - height[right];
+                right--;
+            }
+        }
+        
+        return res;
+    }
+}
+
+**139. Word Break** Medium
+
+Given a non-empty string s and a dictionary wordDict containing a list of non-empty words, determine if s can be segmented into a space-separated sequence of one or more dictionary words.
+
+Note:
+
+The same word in the dictionary may be reused multiple times in the segmentation.
+You may assume the dictionary does not contain duplicate words.
+Example 1:
+
+Input: s = "leetcode", wordDict = ["leet", "code"]
+Output: true
+Explanation: Return true because "leetcode" can be segmented as "leet code".
+
+**Code:**
+
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        
+        Set<String> set = new HashSet<>(wordDict);
+        
+        boolean[] breakable = new boolean[s.length()+1];
+        breakable[0] = true; // ""
+        // break s at i
+        for (int i = 1; i <= s.length(); i++){
+            // break substring s.(0, i) at j
+            for (int j = 0; j < i; j++){
+                // if substring before j is breakable
+                if (breakable[j] && wordDict.contains(s.substring(j, i))) {
+                    breakable[i] = true;
+                    break;
+                }
+            }
+        }
+        return breakable[s.length()];
     }
 }
