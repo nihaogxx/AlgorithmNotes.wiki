@@ -74,6 +74,123 @@ class Solution {
     }
 }
 
+126. Word Ladder II Hard
+
+Given two words (beginWord and endWord), and a dictionary's word list, find all shortest transformation sequence(s) from beginWord to endWord, such that:
+
+Only one letter can be changed at a time
+Each transformed word must exist in the word list. Note that beginWord is not a transformed word.
+Note:
+
+Return an empty list if there is no such transformation sequence.
+All words have the same length.
+All words contain only lowercase alphabetic characters.
+You may assume no duplicates in the word list.
+You may assume beginWord and endWord are non-empty and are not the same.
+Example 1:
+
+Input:
+beginWord = "hit",
+endWord = "cog",
+wordList = ["hot","dot","dog","lot","log","cog"]
+
+Output:
+[
+  ["hit","hot","dot","dog","cog"],
+  ["hit","hot","lot","log","cog"]
+]
+
+**Code:**
+
+class Solution {
+    public List<List<String>> findLadders(String beginWord, String endWord, List<String> wordList) {
+        
+        List<List<String>> res = new LinkedList<>();
+        Set<String> dict = new HashSet<>(wordList); 
+        if (!dict.contains(endWord)) return res;
+        
+        // beginWord is not a transformed word, so cannot simply return
+        // if it's in dict, infinte loop
+        if (dict.contains(beginWord)) dict.remove(beginWord);
+        
+        // must use Set to avoid duplicates
+        // with Queue: if two words land on one word, then we will insert that new word twice in the queue, 
+        // then all its children will be added to the relation twice.
+        Set<String> set = new HashSet<>();
+        set.add(beginWord);
+        boolean stop = false;
+        Map<String, List<String>> relation = new HashMap<>();
+        
+        while (!set.isEmpty()) {
+            // if found endWord, stop
+            if (stop) break;
+            
+            // delete them all from dict only after this level is done,
+            // because multiple words can land on same word
+            // we need to find all possibilities.
+            Set<String> wordsForNextLevel = new HashSet<>();
+            
+            for (String word : set){
+                
+                if (word.equals(endWord)) {
+                    stop = true;
+                    continue;
+                }
+                char[] wordUnit = word.toCharArray(); // string cannot be modified
+                // traverse the array and replace each char with a - z, if the modified string is contained in dict, then add it to set
+                for (int i = 0; i < wordUnit.length; i++){
+                    char cur = wordUnit[i];
+                    for (char c = 'a'; c <= 'z'; c++){
+                        wordUnit[i] = c;
+                        String modifiedS = String.valueOf(wordUnit); // = new String(wordUnit)
+                        if (dict.contains(modifiedS)) {
+                            // cannot add modifiedS to set here -> concurrent modification exception
+                            
+                            // record the relation
+                            if (!relation.containsKey(word)){
+                                relation.put(word, new LinkedList<>());
+                            }
+                            relation.get(word).add(modifiedS);
+                            wordsForNextLevel.add(modifiedS);
+                        }
+                    }
+                    wordUnit[i] = cur; // change it back to original char
+                }
+            }
+            set.clear();
+            set.addAll(wordsForNextLevel);
+            dict.removeAll(wordsForNextLevel); // remove themselves from dict
+            wordsForNextLevel.clear();
+        }
+        System.out.println(relation);
+        List<String> list = new LinkedList<>();
+        list.add(beginWord);
+        dfs(relation, res, endWord, beginWord, list);
+        return res;
+    
+    }
+    
+    public void dfs(Map<String, List<String>> relation, List<List<String>> res, String endWord, String curWord, List<String> list) {
+        
+        if (curWord.equals(endWord)){
+            res.add(new LinkedList<>(list));
+            return;
+        }
+        if (!relation.containsKey(curWord)) return;
+        
+        
+        for (String child : relation.get(curWord)){
+            
+            list.add(child);
+            //System.out.println(list);
+            dfs(relation, res, endWord, child, list);
+            list.remove(list.size()-1);
+        }
+        
+    }
+}
+
+
 **773. Sliding Puzzle** Hard
 
 On a 2x3 board, there are 5 tiles represented by the integers 1 through 5, and an empty square represented by 0.
@@ -404,3 +521,114 @@ class Solution {
     }
     
 }
+
+
+**77. Combinations** Medium
+
+Given two integers n and k, return all possible combinations of k numbers out of 1 ... n.
+
+Example:
+
+Input: n = 4, k = 2
+Output:
+[
+  [2,4],
+  [3,4],
+  [2,3],
+  [1,2],
+  [1,3],
+  [1,4],
+]
+
+**Code:**
+
+class Solution {
+    
+    //[1, 2, 3]
+    //combination: each index can only expand to indexes after it
+    //1->2, 1->3, 2->3, 3->nothing : [1,2] [1,3] [2,3]
+    //permutation: each index expand to all the other indexes
+    //1->2, 1->3, 2->1, 2->3, 3->1, 3->2 : [1,2] [1,3] [2,1] [2,3] [3,1] [3,2]
+    
+    
+    public List<List<Integer>> combine(int n, int k) {
+        
+        List<List<Integer>> res = new LinkedList<>();
+        if (k > n) return res;
+        
+        helper(n, k, 1, res, new LinkedList<Integer>); // 1...n
+        return res;
+    }
+    
+    public void helper(int n, int k, int index, List<List<Integer>> res, LinkedList<Integer> list){
+        
+        if (list.size() == k){
+            res.add(new LinkedList<>(list));
+            return;
+        }
+        
+        for (int i = index; i <= n; i++){
+            list.add(i);
+            helper(n, k, index+1, res, list);
+            list.remove(list.size()-1);
+        }
+    }
+}
+
+**567. Permutation in String** Medium
+
+Given two strings s1 and s2, write a function to return true if s2 contains the permutation of s1. In other words, one of the first string's permutations is the substring of the second string.
+
+
+Example 1:
+
+Input: s1 = "ab" s2 = "eidbaooo"
+Output: True
+Explanation: s2 contains one permutation of s1 ("ba").
+Example 2:
+
+Input:s1= "ab" s2 = "eidboaoo"
+Output: False
+ 
+
+Note:
+
+The input strings only contain lower case letters.
+The length of both given strings is in range [1, 10,000].
+
+**Code:** 
+
+no need to get all permutations, only need the counts of each char in s1
+
+time: O(l1 + (l2-l1)*26 + l2) = O(l1 + l2)
+
+Space: O(26)
+
+class Solution {
+    public boolean checkInclusion(String s1, String s2) {
+        
+        if (s1 == null || s2 == null || s1.length() > s2.length()) return false;
+        int[] counts = new int[26];
+        
+        for (char c : s1.toCharArray()){     // O(l1)
+            counts[c-'a']++;
+        }
+        
+        for (int i = 0; i < s2.length(); i++){    // O(l2)
+            // pop the head of the window out
+            if (i >= s1.length()) {
+                counts[s2.charAt(i-s1.length()) - 'a']++;
+            }
+            
+            counts[s2.charAt(i) - 'a']--;
+            if (i >= s2.length()-1){     // O(l2-l1) * 26
+            for (int j = 0; j < 26; j++){
+                if (counts[j] != 0) break;
+                if (j == 25) return true;
+            }
+            }
+        }
+        return false;
+    }
+}
+
