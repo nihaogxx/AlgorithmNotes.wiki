@@ -632,3 +632,57 @@ class Solution {
     }
 }
 
+93. Restore IP Addresses Medium
+string containing only digits, restore it by returning all possible valid IP address combinations.
+
+Example:
+
+Input: "25525511135"
+Output: ["255.255.11.135", "255.255.111.35"]
+
+
+**Code:**
+
+class Solution {
+    // valid IP address: 
+    // 1- must have 4 sections [4,12]: 1.1.1.1   111.111.111.111
+    
+    // 2- each section can have 1, 2, or 3 digits
+    
+    // 3- each sectin must  =< 255
+    
+    // 4- 0 can only stand alone: .0. is ok    .012 not ok
+    
+    public List<String> restoreIpAddresses(String s) {
+        List<String> res = new LinkedList<>();
+        // rule 1
+        if (s.length() < 4 || s.length() > 12) return res;
+        
+        helper(s, res, 0, 4, "");
+        return res;
+        
+    }
+    
+    public void helper(String s, List<String> res, int index, int remain, String cur){
+        
+        if (remain == 0){ // 4 sections completed
+            if (index == s.length()){ // have exhausted s
+                res.add(cur);
+            }
+            return;
+        }
+        // for each section, there can be 1 ~ 3 digits, try to extract this section of length 1,2,or3
+        for (int i = 1; i <= 3; i++){  // index + i is the excluded boundary
+            if (index + i > s.length()) break;
+            // rule 4
+            if (s.charAt(index) == '0' && i != 1) break;
+            // extract this section
+            String temp = s.substring(index, index + i); 
+            int val = Integer.valueOf(temp);
+            
+            if (val <= 255) { // this section is valid, continue building
+                helper(s, res, index+i, remain-1, cur + temp + ((remain == 1) ? "" : "."));// if last section, no adding "."
+            }
+        }
+    }
+}
