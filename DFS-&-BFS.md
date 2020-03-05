@@ -686,3 +686,57 @@ class Solution {
         }
     }
 }
+
+**472. Concatenated Words** Hard
+
+Given a list of words (without duplicates), please write a program that returns all concatenated words in the given list of words.
+A concatenated word is defined as a string that is comprised entirely of at least two shorter words in the given array.
+
+Example:
+Input: ["cat","cats","catsdogcats","dog","dogcatsdog","hippopotamuses","rat","ratcatdogcat"]
+
+Output: ["catsdogcats","dogcatsdog","ratcatdogcat"]
+
+Explanation: "catsdogcats" can be concatenated by "cats", "dog" and "cats"; 
+ "dogcatsdog" can be concatenated by "dog", "cats" and "dog"; 
+"ratcatdogcat" can be concatenated by "rat", "cat", "dog" and "cat".
+Note:
+The number of elements of the given array will not exceed 10,000
+The length sum of elements in the given array will not exceed 600,000.
+All the input string will only include lower case letters.
+The returned elements order does not matter.
+
+**Code:**
+
+class Solution {
+    
+    public List<String> findAllConcatenatedWordsInADict(String[] words) {
+        if (words.length < 2)
+            return new ArrayList<>();
+        
+        Set<String> set = new HashSet<>(Arrays.asList(words));
+        List<String> ans = new ArrayList<>();
+        for (String w : words) // care for concurrent modification exception
+        {
+            set.remove(w);
+            if (dfs(w, set))
+                ans.add(w);
+            set.add(w);
+        }
+        
+        return ans;
+    }
+    
+    private boolean dfs(String word, Set<String> set) {
+        if (set.contains(word)) // that's why we need to remove word from set earlier
+            return true;
+        // for each word, try to divide it into two parts at each point
+        // check if the left part exists in the set
+        // and right part is a valid concatenated word
+        for (int i = 1; i < word.length(); i++)
+            if (set.contains(word.substring(0, i)) && dfs(word.substring(i), set))
+                return true;
+        
+        return false;
+    }
+}
