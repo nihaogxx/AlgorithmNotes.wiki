@@ -740,3 +740,43 @@ class Solution {
         return false;
     }
 }
+
+**139. Word Break** Medium
+
+Given a non-empty string s and a dictionary wordDict containing a list of non-empty words, determine if s can be segmented into a space-separated sequence of one or more dictionary words.
+
+Note:
+
+The same word in the dictionary may be reused multiple times in the segmentation.
+You may assume the dictionary does not contain duplicate words.
+Example 1:
+
+Input: s = "leetcode", wordDict = ["leet", "code"]
+Output: true
+Explanation: Return true because "leetcode" can be segmented as "leet code".
+
+**Code:**
+
+compare to 472. Concatenated Words (No dp)
+
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        
+        Set<String> set = new HashSet<>(wordDict);
+        
+        boolean[] breakable = new boolean[s.length()+1];
+        breakable[0] = true; // ""
+        // break s at i
+        for (int i = 1; i <= s.length(); i++){
+            // break substring s.(0, i) at j
+            for (int j = 0; j < i; j++){
+                // if substring before j is breakable
+                if (breakable[j] && wordDict.contains(s.substring(j, i))) {
+                    breakable[i] = true;
+                    break;
+                }
+            }
+        }
+        return breakable[s.length()];
+    }
+}
