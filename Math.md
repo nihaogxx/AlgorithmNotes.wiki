@@ -1250,3 +1250,42 @@ class Solution {
         return true;
     }
 }
+
+**Find all happy numbers between 1 - 1000**
+
+class Solution {
+    public List<Integers> isHappy(int n) {
+        
+        Set<Integer> set = new HashSet<>();
+        
+        for (int i = 0; i < 1000; i++){
+            Set<Integer> seen = new HashSet<>();
+            // for each number != 1    
+            while (n > 1){
+                int sum = 0;
+                while (n > 0){
+                    int digit = n % 10;
+                    sum += Math.pow(digit, 2);
+                    n = n / 10;
+                }
+                if (sum == 1) {
+                    set.add(n);
+                    break;
+                }
+                if (sum < n){
+                    if(set.contains(sum)){
+                        set.add(n);
+                    }
+                    break;
+                }
+            
+                // not a happy number if a loop detected
+                if (seen.contains(sum)) break;
+                seen.add(sum);
+                n = sum;
+            }
+        
+        }
+        return new ArrayList(set);
+    }
+}
