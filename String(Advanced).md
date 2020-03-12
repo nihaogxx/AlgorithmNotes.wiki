@@ -669,6 +669,68 @@ public boolean canPermutePalindrome(String s) {
         return false;
     }
 
+**647. Palindromic Substrings** Medium
+
+Given a string, your task is to count how many palindromic substrings in this string.
+
+The substrings with different start indexes or end indexes are counted as different substrings even they consist of same characters.
+
+Example 1:
+
+Input: "abc"
+Output: 3
+Explanation: Three palindromic strings: "a", "b", "c".
+ 
+
+Example 2:
+
+Input: "aaa"
+Output: 6
+Explanation: Six palindromic strings: "a", "a", "a", "aa", "aa", "aaa".
+ 
+
+Note:
+
+The input string length won't exceed 1000.
+
+**Code:**
+
+class Solution {
+    
+    int res = 0;
+    public int countSubstrings(String s) {
+        
+        if (s == null || s.length() == 0) return 0;
+        int start = 0;
+        int end = 0;
+        
+        
+        for (int i = 0; i < s.length(); i++){ // start from 0 instead of 1, otherwise will skip the substring having the 1st character as its single member.
+            expandFromCenter(s, i, i);
+            expandFromCenter(s, i-1, i);
+        }
+        return res;
+    }
+    
+    public void expandFromCenter(String s, int start, int end){ // O(n)
+        
+        int i = start;
+        int j = end;
+        
+        int maxLen = 1; 
+        
+        while (i >=0 && j < s.length() && s.charAt(i) == s.charAt(j)){
+            res++;
+            i--;
+            j++;
+            
+        }
+        
+    }
+}
+
+
+
 **5. Longest Palindromic Substring**
 
 Given a string s, find the longest palindromic substring in s. You may assume that the maximum length of s is 1000.
@@ -705,7 +767,7 @@ You might be asking why there are 2n - 12n−1 but not nn centers? The reason is
         
         // there are 2n-1 centers in a string of size n, cuz the center can at one character or between two characters
         // for each center, we try to expand it, and compare its length to the current maxLen
-        for (int i = 1; i < s.length(); i++){ // cannot expand from position 0
+        for (int i = 1; i < s.length(); i++){ // cannot expand from position 0, start from 1 because for substring e.g."a" its len is the min len
             
             int lenOdd = expandFromCenter(s, i, i); // center is at the character on position i
             int lenEven = expandFromCenter(s, i- 1, i); // center is between character(i) and character(i-1)
