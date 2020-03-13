@@ -541,9 +541,8 @@ Output: true
 
 **Code:**
 
-public boolean canPermutePalindrome(String s) {
+    public boolean canPermutePalindrome(String s) {
         
-        // if we know the type of characters, we can use an array of size 26(letters), 128(ascii), or 256(extended ascii), instead of a hashMap
         HashMap <Character, Integer> map = new HashMap<>();
         
         for (int i = 0; i < s.length(); i++){
@@ -555,19 +554,16 @@ public boolean canPermutePalindrome(String s) {
         int count = 0;
         for (Character c : map.keySet()) {
             
-            if (map.get(c) % 2 == 1){  // count += map.get(key) % 2;
+            if (map.get(c) % 2 == 1){
                 count++;
+                if ((s.length() % 2 == 1 && count > 1) || (s.length() % 2 == 0 && count > 0)){
+                    return false;
+                }
             }        
         }
         
-        if (s.length() % 2 == 1) {
-            
-            if (count == 1) return true;
-        }
         
-        else if (count == 0) return true;
-        
-        return false;
+        return true;
     }
 
 **647. Palindromic Substrings** Medium
