@@ -138,11 +138,6 @@ The substring with start index = 6 is "bac", which is an anagram of "abc".
 
 **Approach:** Sliding Window - Time O(|s| * 26) -> O(n)
 
-1- use one hash to record the counts of characters in p, and another hash for characters in the window
-
-2- after move the window to the right by 1, remove the far left character by decreasing its count by 1
-
-3- compare the two hashes
 
 **Code 1:**
 
@@ -239,46 +234,25 @@ keep track of the left and right of the window, but how to update the left's val
         return len;
     }
 
-**Code 2:** O（2n）
-
-1 - when found a repeated char, remove the head of the window one by one till the char is not contained
-
-public int lengthOfLongestSubstring(String s) {
-        
-        int n = s.length();
-        Set<Character> set = new HashSet<>();
-        int ans = 0, i = 0, j = 0;
-        while (i < n && j < n) {
-            // try to extend the range [i, j]
-            if (!set.contains(s.charAt(j))){// case 1：i moved to right by 1, and the current char at i is unique. case 2: the head of the window is removed, and now the repeated char is not contained
-
-                set.add(s.charAt(j++));
-                ans = Math.max(ans, j - i);
-            }
-            else {// when hit a repeated char, remove the head of the window and see if it still contains the char. the right (j) remain the same. keep removing till the char is not contained.
-
-                set.remove(s.charAt(i++));
-            }
-        }
-        return ans;
-    }
-
-**Code 3:** O(n)
+**Code 2:** O(n)
 
 1- use a hash map to record the latest index of char, so we can update the left without removing nodes 
 
     public int lengthOfLongestSubstring(String s) {
+        
         int n = s.length(), ans = 0;
         Map<Character, Integer> map = new HashMap<>(); // current index of character
         // try to extend the range [i, j]
         for (int j = 0, i = 0; j < n; j++) {
             if (map.containsKey(s.charAt(j))) {
-
-                // when hit a repeated char, get its index in the map, if the left < this index, then set left to the value of the index, if left > this index, it means the previous occurrence is beyond the window, so the left remains
-                i = Math.max(map.get(s.charAt(j)) + 1, i); 
+                int index = map.get(s.charAt(j));
+                // if index is within the window, move i. otherwise it's unique in the window
+                if (index >= i){
+                    i = index+1;
+                }   
             }
             ans = Math.max(ans, j - i + 1);
-            map.put(s.charAt(j), j); // track the most recent occurrence
+            map.put(s.charAt(j), j);
         }
         return ans;
     }
