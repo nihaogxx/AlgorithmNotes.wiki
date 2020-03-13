@@ -77,6 +77,8 @@ read4(buf); // read4 returns 3. Now buf = "ijk", fp points to end of file
 
 **Code:**
 
+public class Solution extends Reader4 {
+
   //because we can call this function multiple times, we should make the read4() buffer and related variables global
   // so that each call can retrieve info from them.
 
@@ -108,6 +110,7 @@ read4(buf); // read4 returns 3. Now buf = "ijk", fp points to end of file
     return total;
   }
 
+}
 
 **438. Find All Anagrams in a String**
 
