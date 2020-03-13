@@ -525,7 +525,7 @@ class Solution {
 
 
 
-266. Palindrome Permutation
+**266. Palindrome Permutation**
 
 Given a string, determine if a permutation of the string could form a palindrome.
 
