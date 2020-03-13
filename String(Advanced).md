@@ -257,7 +257,8 @@ keep track of the left and right of the window, but how to update the left's val
         return ans;
     }
 
-****395. Longest Substring with At Least K Repeating Characters ****
+
+**395. Longest Substring with At Least K Repeating Characters **
 
 Find the length of the longest substring T of a given string (consists of lowercase letters only) such that every character in T appears no less than k times.
 
