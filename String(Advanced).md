@@ -49,41 +49,38 @@ So read() function is reading at most n characters from a file ( we don’t know
   }
 
 
-**248.Strobogrammatic Number III**
+**158. Read N Characters Given Read4 II - Call multiple times** Hard
 
-A strobogrammatic number is a number that looks the same when rotated 180 degrees (looked at upside down).
+Given a file and assume that you can only read the file using a given method read4, implement a method read to read n characters. Your method read may be called multiple times.
 
-Write a function to count the total strobogrammatic numbers that exist in the range of low <= num <= high.
+Method read4:
 
-Example 1
+The API read4 reads 4 consecutive characters from the file, then writes those characters into the buffer array buf.
 
-Input: "filetestbuffer"
+The return value is the number of actual characters read.
 
-read(6)
-read(5)
-read(4)
-read(3)
-read(2)
-read(1)
-read(10)
+Note that read4() has its own file pointer, much like FILE *fp in C.
 
-Output:
+Definition of read4:
 
-6, buf = "filete"
+    Parameter:  char[] buf
+    Returns:    int
 
-5, buf = "stbuf"
-3, buf = "fer"
-0, buf = ""
-0, buf = ""
-0, buf = ""
-0, buf = ""
+Note: buf[] is destination not source, the results from read4 will be copied to buf[]
+Below is a high level example of how read4 works:
+
+File file("abcdefghijk"); // File is "abcdefghijk", initially file pointer (fp) points to 'a'
+char[] buf = new char[4]; // Create buffer with enough space to store characters
+read4(buf); // read4 returns 4. Now buf = "abcd", fp points to 'e'
+read4(buf); // read4 returns 4. Now buf = "efgh", fp points to 'i'
+read4(buf); // read4 returns 3. Now buf = "ijk", fp points to end of file
 
 **Code:**
 
   //because we can call this function multiple times, we should make the read4() buffer and related variables global
   // so that each call can retrieve info from them.
 
-  private int tempPtr = 0;
+  private int tempPtr = 0; // pointer in temp buffer
   private int tempCt = 0;
   private char[] temp = new char[4];
 
