@@ -75,15 +75,18 @@ read4(buf); // read4 returns 4. Now buf = "abcd", fp points to 'e'
 read4(buf); // read4 returns 4. Now buf = "efgh", fp points to 'i'
 read4(buf); // read4 returns 3. Now buf = "ijk", fp points to end of file
 
+**Approach:**
+
+because we can call this function multiple times, we should make the read4() buffer and related variables global, so that each call can retrieve info from them.
+
 **Code:**
 
 public class Solution extends Reader4 {
 
-  //because we can call this function multiple times, we should make the read4() buffer and related variables global
-  // so that each call can retrieve info from them.
-
   private int tempPtr = 0; // pointer in temp buffer
+
   private int tempCt = 0;
+
   private char[] temp = new char[4];
 
 
