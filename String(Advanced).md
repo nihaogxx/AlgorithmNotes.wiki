@@ -396,7 +396,9 @@ If there is such window, you are guaranteed that there will always be only one u
 **Code:** two HashMaps  Time O(S + T) - Space O(T) 
 
 class Solution {
+
     public String minWindow(String s, String t) {
+
         //The Integer.intValue() is used to get the primitive int value of Integer. 
         //The other test cases pass for you because the int values are low and the 
         //auto-unboxing feature of java does the value comparison for you. 
