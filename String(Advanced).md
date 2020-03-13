@@ -135,46 +135,8 @@ Explanation:
 The substring with start index = 0 is "cba", which is an anagram of "abc".
 The substring with start index = 6 is "bac", which is an anagram of "abc".
 
-**Approach 1:** Time O(|s| - |p|)* P) -> O(n^2)
 
-1- get substrings and compare with p
-
-**Code:**
-
-    public List<Integer> findAnagrams(String s, String p) {
-        
-        List<Integer> res = new ArrayList<>();
-        
-        if (s.length() < p.length() || s.length() == 0 || p.length() == 0)    return res;
-         
-        int[] hash = new int[26];
-        
-        for (int i = 0; i < p.length(); i++){
-            
-            hash[p.charAt(i) - 'a']++;
-        }
-        
-        for (int i = 0; i <= s.length() - p.length(); i++) {
-            
-            String str = s.substring(i, p.length() + i);
-            
-            int[] arr = new int[26];
-            
-            for (int j = 0; j < str.length(); j++) {
-                
-                arr[str.charAt(j) - 'a']++;
-            }
-            
-            if (Arrays.equals(hash, arr)) {
-                
-                res.add(i);
-            }
-        }
-        
-        return res;
-    }
-
-**Approach 2:** Sliding Window - Time O(|s| * 26) -> O(n)
+**Approach:** Sliding Window - Time O(|s| * 26) -> O(n)
 
 1- use one hash to record the counts of characters in p, and another hash for characters in the window
 
@@ -184,6 +146,8 @@ The substring with start index = 6 is "bac", which is an anagram of "abc".
 
 **Code 1:**
 
+class Solution {
+
     public List<Integer> findAnagrams(String s, String p) {
         
         List<Integer> res = new ArrayList<>();
@@ -191,7 +155,7 @@ The substring with start index = 6 is "bac", which is an anagram of "abc".
         if (s.length() < p.length() || s.length() == 0 || p.length() == 0)    return res;
          
         int[] hash = new int[26];
-        int[] tempHash = new int[26];
+        int count = 0; // number of desirable characters found in the window
         
         for (int i = 0; i < p.length(); i++){
             
@@ -200,75 +164,28 @@ The substring with start index = 6 is "bac", which is an anagram of "abc".
         
         for (int i = 0; i < s.length() ; i++) {
             
+            hash[s.charAt(i) - 'a']--;
+            if (hash[s.charAt(i) - 'a'] >= 0) { // if not desirable then count should < 0
+                count++;
+            }
+            
             if (i >= p.length()) { // beyond the window
                 
-                tempHash[s.charAt(i-p.length()) - 'a']--; // move the far left of the window to right by 1 by decreasing its count by 1
-            }
-            
-            tempHash[s.charAt(i) - 'a']++; 
-            
-            
-            if (Arrays.equals(hash, tempHash)) {
+                hash[s.charAt(i-p.length()) - 'a']++; // move the far left of the window to right by 1 by decreasing its count by 1
                 
-                res.add(i - p.length() + 1);
+                if (hash[s.charAt(i-p.length()) - 'a'] > 0) { // if not desirable then count should <= 0
+                    count--;
+                }
             }
+            if (count == p.length()) {
+                res.add(i-p.length() + 1);
+            }
+            
         }
         
         return res;
     }
-
-
-**Code 2:** similar to 76
-
-public List<Integer> findAnagrams(String s, String p) {
-        
-        if (s.length() < p.length()) {
-            return new ArrayList<Integer>();
-        }
-    
-        char[] sArr = s.toCharArray();
-        char[] pArr = p.toCharArray();
-    
-        int[] hash = new int[26];
-    
-        for (int i = 0; i < pArr.length; ++i) {
-            hash[pArr[i] - 'a']++;
-        }
-    
-        List<Integer> results = new ArrayList<>();
-    
-        int l = 0, count = 0, pLength = p.length();
-        
-        for (int r = 0; r < sArr.length; ++r) {
-            
-            hash[sArr[r] - 'a']--;
-        
-            if (hash[sArr[r] - 'a'] >= 0) { //desired char. otherwise = -1
-                count++;
-            }
-        
-            if (r > pLength - 1) { // beyond the window
-                
-                hash[sArr[l] - 'a']++; // remove the left by increasing its count by 1
-            
-                // if after adding one to the count of the character at l, there is left to use (>0), then it means it was counted as part of a anagram and the new character !equals it 
-
-                if (hash[sArr[l] - 'a'] > 0) { 
-                    count--;
-                }
-            
-                l++;
-            }
-        
-            if (count == pLength) {
-                results.add(l);
-            }
-        }
-    
-        return results;
-
-    }
-
+}
 
 **3. Longest Substring Without Repeating Characters**
 
