@@ -271,7 +271,7 @@ Output: 3
 
 The longest substring is “aaa”, as ‘a’ is repeated 3 times.
 
-**Approach 1:** Recursion
+**Approach 1:** Recursion   Time worst case O(n^2), best case O(nlogn) if we always divide it into two halves. Space worst case O(n) best case O(lgn)
 
 1- base case: the full string is desirable
 
@@ -288,12 +288,12 @@ The longest substring is “aaa”, as ‘a’ is repeated 3 times.
         int len = 0, l = 0, r = 0;
         boolean fullString = true;
         // store the counts of each char
-        for (int i = 0; i < s.length(); i++){
+        for (int i = 0; i < s.length(); i++){    // O(n)
             int index = s.charAt(i) - 'a';
             hash[index]++;
         }
         // base case: if the full string is desirable
-        for (int i = 0; i < 26; i++){
+        for (int i = 0; i < 26; i++){  //O(1)
             if (hash[i] > 0 && hash[i] < k){
                 fullString = false;
                 break;
@@ -301,7 +301,7 @@ The longest substring is “aaa”, as ‘a’ is repeated 3 times.
         }
         if (fullString == true) return s.length();
         
-        while (r < s.length()){
+        while (r < s.length()){  // O(n）
             if (hash[s.charAt(r) - 'a'] < k) {
                 len = Math.max(len, longestSubstring(s.substring(l, r), k));
                 l = r + 1;
