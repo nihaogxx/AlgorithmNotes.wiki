@@ -598,8 +598,6 @@ class Solution {
     public int countSubstrings(String s) {
         
         if (s == null || s.length() == 0) return 0;
-        int start = 0;
-        int end = 0;
         
         
         for (int i = 0; i < s.length(); i++){ // start from 0 instead of 1, otherwise will skip the substring having the 1st character as its single member.
@@ -609,10 +607,7 @@ class Solution {
         return res;
     }
     
-    public void expandFromCenter(String s, int start, int end){ // O(n)
-        
-        int i = start;
-        int j = end;
+    public void expandFromCenter(String s, int i, int j){ // O(n)
         
         int maxLen = 1; 
         
@@ -800,6 +795,7 @@ class Solution {
 
             if (isValid(s.substring(index, i + 1))) {
                 combination.add(s.substring(index, i + 1));
+                // keep partitioning the rest
                 helper(s, i + 1, combination);
                 combination.remove(combination.size() - 1);
             }
@@ -904,7 +900,7 @@ For example, given n = 3, a solution set is:
 
 1- keeping track of the number of opening and closing brackets we have placed so far.
 
-2- We can start an opening bracket if we still have one (of n) left to place. And we can start a closing bracket if it would not exceed the number of opening brackets.
+2- We can start an opening bracket if we still have one (of n) left to place. And we can start a closing bracket if number of closing brackets is less than number of opening brackets
 
 **Code:**
 
@@ -916,7 +912,7 @@ public List<String> generateParenthesis(int n) {
     }
     
     public void backtrack(List<String> ans, String cur, int open, int close, int max){
-        if (cur.length() == max * 2) { //after return, the value of cur becomes its previous value at the the previous call. for example, the value at the final call is "((()))", at the previous call it's "((())", there is no need to update its value back because we didn't edit the variable cur, but only pass a parameter based on its value (cur + "("). While in Problem 131, we edited the list aux, so after we return, we need to update its value back.
+        if (cur.length() == max * 2) { 
             ans.add(cur);
             return;
         }
@@ -951,7 +947,7 @@ public int longestValidParentheses(String s) {
         for (int i = 1; i < s.length(); i++) {
             
             if (s.charAt(i) == ')') {
-                //s[i]=‘)’ and s[i - 1] = ‘(’, i.e. string looks like ``.......()"
+                //string looks like ".......()"
                 //dp[i]=dp[i-2]+2  (dp[i-1] must be 0)
                 
                 if (s.charAt(i - 1) == '(') {
@@ -959,13 +955,13 @@ public int longestValidParentheses(String s) {
                     dp[i] = (i >= 2 ? dp[i - 2] : 0) + 2;
                     
                 } else if (i - dp[i - 1] > 0 && s.charAt(i - dp[i - 1] - 1) == '(') {
-                // s[i]=‘)’ and s[i - 1] = ‘)’, i.e. string looks like ``.......))" 
+                // string looks like ".......))" 
 
                 //if s[i - dp[i - 1] - 1] = ‘(’： if the 2nd last ‘)’ was a part of a valid substring (Sub)，
                 
                 // for the last ‘)’ to be a part of a larger substring(Sub'), there must be a corresponding starting '(' which lies before the valid substring(Sub) of which the 2nd last ‘)’ is a part: (s.charAt(i - dp[i - 1] - 1) == '(')
 
-                //dp[i]= dp[i−1]+2+dp[i−dp[i−1]−2]: length of Sub + 2 + length of the valid substring ending at the index before Sub'.
+                //dp[i]= dp[i−1]+2+dp[i−dp[i−1]−2]: length of Sub + 2 + length of the valid substring ending at the index before Sub'.   "...((...lenOfSub....))"
                     
                     dp[i] = dp[i - 1] + ((i - dp[i - 1]) >= 2 ? dp[i - dp[i - 1] - 2] : 0) + 2;
                 }
@@ -1049,7 +1045,8 @@ public boolean isSubsequence(String s, String t) {
     }
 
 **833. Find And Replace in String** Medium
-me string S, we will perform some replacement operations that replace groups of letters with new ones (not necessarily the same size).
+
+given string S, we will perform some replacement operations that replace groups of letters with new ones (not necessarily the same size).
 
 Each replacement operation has 3 parameters: a starting index i, a source word x and a target word y.  The rule is that if x starts at position i in the original string S, then we will replace that occurrence of x with y.  If not, we do nothing.
 
@@ -1069,6 +1066,12 @@ Explanation: "a" starts at index 0 in S, so it's replaced by "eee".
 
 "cd" starts at index 2 in S, so it's replaced by "ffff".
 
+**Approach:**
+
+- we cannot use a stringBuilder and call replace() on it because it will mess up the indexes in S.
+
+- so we have to first traversal indexes to see from which indexes we need to perform a replacement operation
+
 **Code:**
 
     public String findReplaceString(String S, int[] indexes, String[] sources, String[] targets) {
@@ -1085,9 +1088,9 @@ Explanation: "a" starts at index 0 in S, so it's replaced by "eee".
         StringBuilder ans = new StringBuilder();
         int ix = 0;
         while (ix < N) {
-            if (match[ix] >= 0) {
+            if (match[ix] >= 0) { // check if a replacement needs to be performed
                 ans.append(targets[match[ix]]); // append the word in targets
-                ix += sources[match[ix]].length(); // jump by the length of the corresponding word in sources
+                ix += sources[match[ix]].length(); // jump by the length of the corresponding word in sources since all operations happen simultaneously
             } else {
                 ans.append(S.charAt(ix++)); // append the word in original S
             }
