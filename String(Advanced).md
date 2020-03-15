@@ -1125,6 +1125,14 @@ world---
 
 The character '-' signifies an empty space on the screen.
 
+**Approach:**
+
+1- the answer should be the total number of words fitted on screen/length of the sentence
+
+2- to get the total number of words we can first get: for each row how many words can be fitted
+
+3- to get that, we can first figure out: how many words can fit in one row starting at each word, since the starting word for each row varies.
+
 **Code:**
 
 class Solution {
@@ -1143,10 +1151,10 @@ class Solution {
         }
         int count = 0;
         int startIndex = 0;
-        for (int i = 0; i < rows; i++){
+        for (int i = 0; i < rows; i++){ // for each row how many words can be fitted
             count += dp[startIndex];
             startIndex += dp[startIndex];
-            startIndex %= n;
+            startIndex %= n; // starting point for the next row
         }
         
         return count/n; // total number of words/length of the String[]
@@ -1156,7 +1164,7 @@ class Solution {
     public int wordCountForRow(int[] wordLens, int start, int cols){
         
         int curLen = 0;
-        int i = start;
+        int i = start; // index of the current word
         int res = 0; // number of words
         while (curLen < cols){
             curLen += wordLens[i];
@@ -1167,7 +1175,7 @@ class Solution {
             i++;
             res++;
             
-            if (i == wordLens.length) {
+            if (i == wordLens.length) { // when we have processed the last word in the sencetence
                 i = 0;
             }
         }
@@ -1231,57 +1239,60 @@ class Solution {
         // 2. if last line or only one word, no space between words. extra spaces are all on the right
         // 3. if not last line, gaps evenly split remaining spaces. no tailing spaces after last word
         // 4. if can't evenly split, left gaps have more space than right ones
+
         List<String> res = new ArrayList<>();
         int n = words.length;
-        int begin = 0;
+        int begin = 0; // beginning index of current row
         
         while (begin < n){
             // each line has at least one word
             int totalChar = words[begin].length();
-            int last = begin + 1;
-            
-            while (last < n){
-                if (totalChar + 1 + words[last].length() > maxWidth)  break;
-                totalChar += 1 + words[last].length();
-                last++;
+            int next = begin + 1; 
+
+            // try to fit as many words as possible within maxWidth
+            while (next < n){
+                if (totalChar + 1 + words[next].length() > maxWidth)  break;
+                totalChar += 1 + words[next].length(); // fit in the current word
+                next++;
             }
             
             StringBuilder sb = new StringBuilder();
             
-            // if last line or only one word
-            if (last == n || begin == last - 1) {
-                for (int i = begin; i < last -1; i++){
+            // if this is the last line or only one word is fitted in this row
+            if (next == n || begin == next - 1) {
+                // no space in between
+                for (int i = begin; i < next -1; i++){
                     sb.append(words[i]);
                     sb.append(' ');
                 }
                 // append last word without tailing spaces
-                sb.append(words[last-1]);
-                
+                sb.append(words[next-1]);
+                // add extra space on the right
                 while (sb.length() < maxWidth){
                     sb.append(' ');
                 }
             }
             else {// not last line
-                
-                int gaps = last - 1 - begin;
+                // how many gaps we need to fill
+                int gaps = next - 1 - begin;
                 // totalChar includes one ' ' between words already
-                int rest = (maxWidth - totalChar) % gaps;
-                int space = (maxWidth - totalChar) / gaps;
+                int space = (maxWidth - totalChar) / gaps;  // space for each gap
+                int rest = (maxWidth - totalChar) % gaps;  // if cannot assign spaces evenly
                 
-                for (int i = begin; i < last-1; i++){
+                for (int i = begin; i < next-1; i++){
                     sb.append(words[i]);
                     sb.append(' ');
-                    // (i-begin) < rest for the left ones
+                    // offset: (i-begin) < rest for the left ones
                     for (int j = 0; j < space + (i - begin < rest ? 1 : 0); j++){
                         sb.append(' ');
                     }
                 }
                 // append the last word without tailing spaces
-                sb.append(words[last-1]);
+                sb.append(words[next-1]);
                 
             }
             res.add(sb.toString());
-            begin = last;
+            begin = next;
         }
         return res;
     }
