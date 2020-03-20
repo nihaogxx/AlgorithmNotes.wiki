@@ -849,7 +849,7 @@ public static int maxSubArrayLen(int[] nums, int k) {
         }
       }
 
-      if (!map.containsKey(sum)) {
+      if (!map.containsKey(sum)) { // only add the first appearance to map
         map.put(sum, i);
       }
 
@@ -858,6 +858,39 @@ public static int maxSubArrayLen(int[] nums, int k) {
     return max;
 
   }
+
+**560. Subarray Sum Equals K** Medium
+
+Given an array of integers and an integer k, you need to find the total number of continuous subarrays whose sum equals to k.
+
+Example 1:
+Input:nums = [1,1,1], k = 2
+Output: 2
+Note:
+The length of the array is in range [1, 20,000].
+The range of numbers in the array is [-1000, 1000] and the range of the integer k is [-1e7, 1e7].
+
+**Code:**
+
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        Map<Integer, Integer> map = new HashMap<>(); // <sum, count>
+        int sum = 0;
+        int res = 0;
+        map.put(0, 1); // if diff = 0, we should count the substring starting from position 0 as one valid substring, so we should add it to map beforehand
+        
+        for (int i  = 0; i < nums.length; i++){
+            sum += nums[i];
+            int diff = sum - k;
+            if (map.containsKey(diff)){
+                res += map.get(diff);
+            }
+            map.put(sum, map.getOrDefault(sum, 0) +1);
+            
+        }
+        return res;
+    }
+}
 
 **209. Minimum Size Subarray Sum**
 
