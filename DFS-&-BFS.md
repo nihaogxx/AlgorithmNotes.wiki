@@ -575,6 +575,59 @@ class Solution {
     }
 }
 
+**78. Subsets** Medium
+
+Given a set of distinct integers, nums, return all possible subsets (the power set).
+
+Note: The solution set must not contain duplicate subsets.
+
+Example:
+
+Input: nums = [1,2,3]
+
+Output:
+
+[
+  [3],
+  [1],
+  [2],
+  [1,2,3],
+  [1,3],
+  [2,3],
+  [1,2],
+  []
+]
+
+**Code:**
+
+class Solution {
+    public List<List<Integer>> subsets(int[] nums) {
+        List<List<Integer>> res = new LinkedList<>();
+        if (nums.length == 0) return res;
+        
+        for (int size = 0; size <= nums.length; size++){ // may contain no element
+            helper(size, 0, res, nums, new LinkedList<>());
+        }
+        
+        return res;
+    }
+    
+    public void helper(int size, int start, List<List<Integer>> res, int[] nums, List<Integer> list){
+        
+        if (list.size() == size){
+            res.add(new LinkedList<>(list));
+            System.out.println("add list" + list);
+            return;
+        }
+        
+        for (int i = start; i < nums.length; i++){
+            list.add(nums[i]);
+            helper(size, i+1, res, nums, list);
+            list.remove(list.size()-1);
+        }
+    }
+}
+
 **567. Permutation in String** Medium
 
 Given two strings s1 and s2, write a function to return true if s2 contains the permutation of s1. In other words, one of the first string's permutations is the substring of the second string.
@@ -849,5 +902,70 @@ class Solution {
         }
         
         return sum;
+    }
+}
+
+**79. Word Search** Medium
+
+Given a 2D board and a word, find if the word exists in the grid.
+
+The word can be constructed from letters of sequentially adjacent cell, where "adjacent" cells are those horizontally or vertically neighboring. The same letter cell may not be used more than once.
+
+Example:
+
+board =
+[
+  ['A','B','C','E'],
+  ['S','F','C','S'],
+  ['A','D','E','E']
+]
+
+Given word = "ABCCED", return true.
+Given word = "SEE", return true.
+Given word = "ABCB", return false.
+
+**Code:** . DFS
+
+class Solution {
+
+    public boolean exist(char[][] board, String word) {
+        
+        int r = board.length;
+        int c = board[0].length;
+        
+        for (int i = 0; i < r; i++){
+            for (int j = 0; j < c; j++){
+                if (board[i][j] == word.charAt(0) ){
+                    if (dfs(i, j, 0, word, board)) return true;
+                }
+            }
+        }
+        
+        return false;
+        
+    }
+    
+    public boolean dfs(int i, int j, int count, String word, char[][] board){
+        
+        if (count == word.length()) return true;
+        
+        int r = board.length;
+        int c = board[0].length;
+        
+         if (i >= 0 && i < r && j >= 0 && j < c && board[i][j] == word.charAt(count)){
+                
+                char temp = board[i][j];
+                board[i][j] = ' '; // visited
+                boolean found = dfs(i, j+1, count+1, word, board)
+                    || dfs(i+1, j, count+1, word, board)
+                    || dfs(i, j-1, count+1, word, board)
+                    || dfs (i-1, j, count+1, word, board);
+                   
+                board[i][j] = temp;
+                return found;
+         }     
+                
+        else return false;
+        
     }
 }
