@@ -969,3 +969,36 @@ class Solution {
         
     }
 }
+
+**Google Onsite:** you have a keyboard and a given interface to get all neighboring keys of each key. given a string and dictionary, find all the possible strings that the user might be trying to enter
+
+Time O(7^ length of String)
+
+**Code:**
+
+    public List<String> findPossibleStrings(Set<String> dic, String s){
+
+        List<String> res = new ArrayList<>();
+        helper(dic, s, res, 0, "");
+        return res;
+
+    }
+
+    private void helper(Set<String> dic, String s, List<String> res, int i, String cur) {
+        if (cur.length() == s.length()){
+            if (dic.contains(cur)){
+                res.add(cur);
+            }
+        }
+
+        char ch = s.charAt(i);
+        for (Character typo : getTypos(ch)){
+            cur += typo;
+            helper(dic, s, res, i+1, cur);
+        }
+
+    }
+    // given interface
+    public Set<Character> getTypos(char c){
+        return new HashSet<>();
+    }
