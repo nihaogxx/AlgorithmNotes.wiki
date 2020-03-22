@@ -801,3 +801,155 @@ class Solution {
         return res;
     }
 }
+
+**410. Split Array Largest Sum** Hard
+
+Given an array which consists of non-negative integers and an integer m, you can split the array into m non-empty continuous subarrays. Write an algorithm to minimize the largest sum among these m subarrays.
+
+Note:
+If n is the length of array, assume the following constraints are satisfied:
+
+1 ≤ n ≤ 1000
+1 ≤ m ≤ min(50, n)
+Examples:
+
+Input:
+nums = [7,2,5,10,8]
+m = 2
+
+Output:
+18
+
+Explanation:
+There are four ways to split nums into two subarrays.
+The best way is to split it into [7,2,5] and [10,8],
+where the largest sum among the two subarrays is only 18.
+
+**Code:**
+
+class Solution {
+    
+    // since we need the largest portion to be as small as possible, so we try to split the array evenly
+    // the lower bound of max portion is the max number in the array(if m = size of array), the upper bound is sum of array(if m = 1)
+    // given a candidate C, if each portion cannot exceed C, how many groups(k) we can get? 
+    // case1: if k > m, it means C is too small, we move the lower bound -> return false
+    // case2: if k < m, it means C is too large, we move the upper bound -> return true
+    // case3: if k = m, we try to find a smaller valid C, we move the upper bound  -> return true
+
+    public int splitArray(int[] nums, int m) {
+        
+        int sum = 0, max = Integer.MIN_VALUE;
+        for (int i : nums){
+            sum += i;
+            max = Math.max(max, i);
+        }
+        
+        int lo = max, hi = sum;
+        while (lo < hi){
+            int mid = lo + (hi-lo)/2;
+            if (canDivide(nums, mid, m)){ // case2 or case3
+                hi = mid;
+            }
+            else lo = mid + 1; // case1
+        }
+        
+        return lo;
+    }
+    
+    private boolean canDivide(int[] nums, int val, int m){
+        int sum = 0, count = 1;
+        
+        for (int i : nums){
+            if (sum + i > val){
+                count++; // i is the start of a new portion
+                sum = 0;
+                if (count > m) {
+                    return false; 
+                }
+            }
+            sum += i;
+        }
+        return true; //no need to check if count < m or count = m, cause in both cases we need to lower the upperbound
+    }
+}
+
+**1231. Divide Chocolate** Hard
+
+You have one chocolate bar that consists of some chunks. Each chunk has its own sweetness given by the array sweetness.
+
+You want to share the chocolate with your K friends so you start cutting the chocolate bar into K+1 pieces using K cuts, each piece consists of some consecutive chunks.
+
+Being generous, you will eat the piece with the minimum total sweetness and give the other pieces to your friends.
+
+Find the maximum total sweetness of the piece you can get by cutting the chocolate bar optimally.
+
+
+Example 1:
+
+Input: sweetness = [1,2,3,4,5,6,7,8,9], K = 5
+Output: 6
+Explanation: You can divide the chocolate to [1,2,3], [4,5], [6], [7], [8], [9]
+Example 2:
+
+Input: sweetness = [5,6,7,8,9,1,2,3,4], K = 8
+Output: 1
+Explanation: There is only one way to cut the bar into 9 pieces.
+Example 3:
+
+Input: sweetness = [1,2,2,1,2,2,1,2,2], K = 2
+Output: 5
+Explanation: You can divide the chocolate to [1,2,2], [1,2,2], [1,2,2]
+
+**Code:**
+
+class Solution {
+    public int maximizeSweetness(int[] sweetness, int K) {
+    // since we need the smallest portion to be as large as possible, so we try to split the array evenly
+    // the lower bound of min portion is the min number in the array(if k = size of array), the upper bound is sum of array(if k = 1)
+    // given a candidate C, if each portion can just exceed C, how many groups(n) we can get? 
+    // case1: if n > m, it means C is too small, we move the lower bound -> return true
+    // case2: if n = m, we try to find a larger valid C, we move the lower bound -> return true
+    // case3: if n < m, it means C is too large, we move the upper bound -> return false
+        
+        int sum = 0, min = Integer.MAX_VALUE;
+        
+        for (int i : sweetness){
+            sum += i;
+            min = Math.min(min, i);
+        }
+        
+        int lo = min;
+        int hi = sum;
+        while (lo < hi){
+            // +1 for the case like: lo = 3, hi = 4,since we need the maximum so we make the mid = hi instead of =lo 
+            int mid = lo + (hi - lo + 1)/2; 
+            
+            if (canDivide(sweetness, mid, K)){ 
+                lo = mid;
+            }
+            else hi = mid - 1;
+        }
+        
+        return lo;
+    
+    }
+    private boolean canDivide(int[] nums, int val, int m){
+        int sum = 0, count = 0;
+        for (int i : nums){
+            sum += i; 
+            if (sum >= val){ // equal or just exceeds C
+                count++; // i is the start of a new portion
+                sum = 0;
+            }
+            
+            
+        }
+        
+        return count >= m+1; // there are m+1 pieces
+    }
+
+}
+
+
+
+
