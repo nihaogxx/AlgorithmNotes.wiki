@@ -1090,21 +1090,23 @@ Explanation:
 
 **Code:**
 
+class Solution {
     public List<Integer> rightSideView(TreeNode root) {
         
         List<Integer> res = new LinkedList<>();
         if (root == null) return res;
-        LinkedList<TreeNode> q = new LinkedList<>(); // Queue doesnt support get()
+        Queue<TreeNode> q = new LinkedList<>(); // Queue doesnt support get()
         q.add(root);
 
         
         while (!q.isEmpty()){
             int size = q.size();
-            TreeNode farRightNode = q.getLast();
-            res.add(farRightNode.val); 
             
             while(size-- > 0){
                 TreeNode n = q.remove();
+                if (size == 0){ // n is the last element
+                    res.add(n.val);
+                }
                 if (n.left != null) {
                     q.add(n.left);
                 }
@@ -1115,6 +1117,7 @@ Explanation:
         }
         return res;
     }
+}
 
 **98. Validate Binary Search Tree**
 
