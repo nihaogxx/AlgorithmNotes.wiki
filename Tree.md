@@ -1088,9 +1088,12 @@ Explanation:
  \     \
   5     4       <---
 
-**Code:**
+**Approach1:** BFS with queue  O(n)-O(n)
+
+**Code:** 
 
 class Solution {
+
     public List<Integer> rightSideView(TreeNode root) {
         
         List<Integer> res = new LinkedList<>();
@@ -1116,6 +1119,39 @@ class Solution {
             }
         }
         return res;
+    }
+}
+
+**Approach2:**  DFS O(n)-O(1)
+
+1. perform a traversal of the tree, visit the right subtree first then the left, passing the level of node as parameter
+
+2. keep track of the max level, once the level of current node > max, add the node to list
+
+**Code:**
+
+class Solution {
+    
+    int max = Integer.MIN_VALUE;
+    public List<Integer> rightSideView(TreeNode root) {
+        
+        List<Integer> res = new LinkedList<>();
+        helper(res, root, 0);
+        return res;
+    }
+    
+    public void helper(List<Integer> list, TreeNode root, int level){
+        
+        if (root != null) {
+            
+            if (level > max){
+                list.add(root.val);
+                max = level;
+            }
+            
+            helper(list, root.right, level+1);
+            helper(list, root.left, level+1);
+        }
     }
 }
 
