@@ -1816,3 +1816,60 @@ class Solution {
     }
 }
 
+**31. Next Permutation** Medium
+
+Implement next permutation, which rearranges numbers into the lexicographically next greater permutation of numbers.
+
+If such arrangement is not possible, it must rearrange it as the lowest possible order (ie, sorted in ascending order).
+
+The replacement must be in-place and use only constant extra memory.
+
+Here are some examples. Inputs are in the left-hand column and its corresponding outputs are in the right-hand column.
+
+1,2,3 → 1,3,2
+3,2,1 → 1,2,3
+1,1,5 → 1,5,1
+
+**Code:**
+
+class Solution {
+    
+    // [1,2,5,8,7,6,4]
+    // find the first ascending pair from the end of array: 5,8
+    // find the smallest number that is larger than 5 from the end of array
+    // since the part on the right of 8 is descending, so that number is 
+    // the first number that is larger than 5 from the end of array: 6
+    // swap 5 and 6 : [1,2,6,8,7,5,4]
+    // reverse the part on the right of 8 to make it descending: [1,2,5,4,6,7,8]
+    public void nextPermutation(int[] nums) {
+        int n = nums.length;
+        int i = n -2;
+        
+        while (i >= 0 && nums[i] >= nums[i+1]) {// descending
+            i--;
+        }
+        // found ascending pair
+        if (i >= 0) { // for [3,2,1] -> i = -1 cuz no ascending pair
+            
+            int j = n-1;
+            while (j > i && nums[i] >= nums[j]){
+                j--;
+            }
+            int temp = nums[i];
+            nums[i]= nums[j];
+            nums[j] = temp; // [1,2,6,8,7,5,4]
+            
+        }
+        int l = i+1;
+        int r = n-1;
+        
+        while (l < r) { // reversed: [1,2,5,4,6,7,8]
+            int temp = nums[l];
+            nums[l]= nums[r];
+            nums[r] = temp;
+            l++;
+            r--;
+        }
+        
+    }
+}
