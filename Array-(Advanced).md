@@ -1873,3 +1873,110 @@ class Solution {
         
     }
 }
+
+**621. Task Scheduler** Medium
+
+Given a char array representing tasks CPU need to do. It contains capital letters A to Z where different letters represent different tasks. Tasks could be done without original order. Each task could be done in one interval. For each interval, CPU could finish one task or just be idle.
+
+However, there is a non-negative cooling interval n that means between two same tasks, there must be at least n intervals that CPU are doing different tasks or just be idle.
+
+You need to return the least number of intervals the CPU will take to finish all the given tasks.
+
+Example:
+
+Input: tasks = ["A","A","A","B","B","B"], n = 2
+Output: 8
+Explanation: A -> B -> idle -> A -> B -> idle -> A -> B.
+ 
+
+Constraints:
+
+The number of tasks is in the range [1, 10000].
+The integer n is in the range [0, 100].
+
+**Approach1:**  O(n + maxFreq*26) - O(1)
+
+- traverse the int[26] for each group to find the number of idles needed
+
+**Code:**
+
+class Solution {
+    // [A,A,A,A,B,B,C,C,D] n=2
+    // A,B,C
+    // A,B,C
+    // A,D,0
+    // A
+    // max freq is k=4, so we have k-1 group that may contain 0(idle), because the last group contain no idle
+    // in each group, there are n+1 slots, and we try to fill the slots with unique tasks, if fail, fill with idle
+    
+    public int leastInterval(char[] tasks, int n) {
+        int[] map = new int[26];
+        
+        for (char c : tasks){
+            map[c-'A']++;
+        }
+        Arrays.sort(map); // [0,0,...1,2,2,3];
+        int max = map[25];  
+        int sum = Arrays.stream(map).sum(); // total number of tasks
+        int idles = 0; // number of idles
+        int count = 0; // number of groups we have finished building (total should be max-1)
+        
+        while (count < max - 1){ // only max-1 groups may contain idle
+            int i = 25;
+            int slots = 0;
+            // traverse from the end
+            while(i >= 0 && slots < n+1) { // each group has n+1 slots
+                if (map[i] > 0){
+                    map[i]--;
+                    slots++;
+                }
+                i--;
+            }
+            if (slots < n+1){ // there r more slots to fill
+                idles += n+1-slots;
+            }
+            count++; // done with one group
+        }
+        return sum + idles;
+    }
+}
+
+**Approach2:** 
+
+- traverse the int[26] only once to get the total number of idle needed
+
+**Code:**
+
+class Solution {
+    // [A,A,A,A,B,B,C,C] n=2
+    // A,|B,C|
+    // A,|B,C|
+    // A,|B,0|
+    // A, B
+    // max freq is k=4, so we have k-1 group that may contain 0(idle), because the last group contain no idle
+    // in each group, there are n slots(excluding A), and we try to fill the slots with unique tasks, if fail, fill with idle
+    
+    public int leastInterval(char[] tasks, int n) {
+        int[] map = new int[26];
+        
+        for (char c : tasks){
+            map[c-'A']++;
+        }
+        Arrays.sort(map); // [0,0,...1,2,2,3];
+        int max = map[25]-1;  
+        int sum = Arrays.stream(map).sum(); // total number of tasks
+        int space = max * n;
+        
+        for (int i = 24; i >= 0 && map[i] > 0; i--){
+            space -= Math.min(max, map[i]); // if more than one char is of maxFreq, the part beyond space doesn't count
+        }
+        
+        return space > 0 ? space + sum : sum; 
+        // space could < 0: AAAABBBCCDDFFG
+        // A,|B,C
+        // A,|B,C
+        // A,|B,D
+        // A,|D,F
+        // F,G
+    }
+}
