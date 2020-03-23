@@ -1289,3 +1289,165 @@ class Solution {
         return new ArrayList(set);
     }
 }
+
+**461. Hamming Distance** Easy
+
+The Hamming distance between two integers is the number of positions at which the corresponding bits are different.
+
+Given two integers x and y, calculate the Hamming distance.
+
+Note:
+0 ≤ x, y < 231.
+
+Example:
+
+Input: x = 1, y = 4
+
+Output: 2
+
+Explanation:
+1   (0 0 0 1)
+4   (0 1 0 0)
+       ↑   ↑
+
+The above arrows point to positions where the corresponding bits are different.
+
+**Code:**
+
+class Solution {
+
+    public int hammingDistance(int x, int y) {
+        int res = 0;
+        
+        while (x > 0 || y > 0){
+            res += x%2 ^ y%2; // x%2 to get the last binary digit. ^ if same returns 0 or else return 1
+            x /= 2; // x >>= 1; same thing
+            y /= 2;
+        }
+        
+        return res;
+    }
+
+**477. Total Hamming Distance** Medium
+
+The Hamming distance between two integers is the number of positions at which the corresponding bits are different.
+
+Now your job is to find the total Hamming distance between all pairs of the given numbers.
+
+Example:
+Input: 4, 14, 2
+
+Output: 6
+
+Explanation: In binary representation, the 4 is 0100, 14 is 1110, and 2 is 0010 (just
+showing the four bits relevant in this case). So the answer will be:
+HammingDistance(4, 14) + HammingDistance(4, 2) + HammingDistance(14, 2) = 2 + 2 + 2 = 6.
+Note:
+Elements of the given array are in the range of 0 to 10^9
+Length of the array will not exceed 10^4.
+}
+
+**Code:**
+
+class Solution {
+    // instead of getting the hamming distance between each pair, 
+    // we can get the total distance between all pairs at one bit
+    // and repeat the above step for 32 times cuz there are 32 bits in an int
+    
+    public int totalHammingDistance(int[] nums) {
+        int n = nums.length;
+        int res = 0;
+
+        // 32 bits in an int
+        for (int i = 0; i < 32; i++){ //O(1)
+            int ones = 0;
+            for (int j = 0; j < n; j++){ // O(n)
+                if (nums[j] % 2 == 1){ // get the digit at the current position
+                    ones++;
+                }
+                nums[j] /= 2;
+            }
+            int zeros = n - ones;
+            res += zeros * ones;
+        }
+        return res;
+    }
+}
+
+825. Friends Of Appropriate Ages
+Medium
+
+253
+
+548
+
+Add to List
+
+Share
+Some people will make friend requests. The list of their ages is given and ages[i] is the age of the ith person. 
+
+Person A will NOT friend request person B (B != A) if any of the following conditions are true:
+
+age[B] <= 0.5 * age[A] + 7
+age[B] > age[A]
+age[B] > 100 && age[A] < 100
+Otherwise, A will friend request B.
+
+Note that if A requests B, B does not necessarily request A.  Also, people will not friend request themselves.
+
+How many total friend requests are made?
+
+Example 1:
+
+Input: [16,16]
+Output: 2
+Explanation: 2 people friend request each other.
+Example 2:
+
+Input: [16,17,18]
+Output: 2
+Explanation: Friend requests are made 17 -> 16, 18 -> 17.
+Example 3:
+
+Input: [20,30,100,110,120]
+Output: 
+Explanation: Friend requests are made 110 -> 100, 120 -> 110, 120 -> 100.
+ 
+
+Notes:
+
+1 <= ages.length <= 20000.
+1 <= ages[i] <= 120.
+
+**Approach:**  O(n+ 121^2) - O(121)
+
+Instead of processing all 20000 people, we can process pairs of (age, count) representing how many people are that age. Since there are only 120 possible ages, this is a much faster loop.
+
+**Code:**
+
+class Solution {
+
+    //Since the condition age[B] > 100 && age[A] < 100 is covered by age[B] > age[A], 
+    //so A can friend request B if and only if 0.5 * age[A] + 7 < age[B] <= age[A]
+    public int numFriendRequests(int[] ages) {
+
+        int[] count = new int[121];
+        for (int age: ages) count[age]++; // O(n)
+
+        int ans = 0;
+        for (int ageA = 0; ageA <= 120; ageA++) {
+            int countA = count[ageA];
+            for (int ageB = 0; ageB <= 120; ageB++) {
+                int countB = count[ageB];
+                if (ageA * 0.5 + 7 >= ageB) continue;
+                if (ageA < ageB) continue;
+                //if (ageA < 100 && 100 < ageB) continue;
+                ans += countA * countB;
+                // since one cannot friend request himself
+                if (ageA == ageB) ans -= countA;
+            }
+        }
+
+        return ans;
+    }
+}
