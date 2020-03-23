@@ -1297,3 +1297,77 @@ class Solution {
         return res;
     }
 }
+
+**767. Reorganize String** Medium
+
+Given a string S, check if the letters can be rearranged so that two characters that are adjacent to each other are not the same.
+
+If possible, output any possible result.  If not possible, return the empty string.
+
+Example 1:
+
+Input: S = "aab"
+Output: "aba"
+Example 2:
+
+Input: S = "aaab"
+Output: ""
+Note:
+
+S will consist of lowercase letters and have length in range [1, 500].
+
+**Code:**
+
+class Solution {
+
+    //1. get the count of each unique char
+    //2. if any count is more than half of the length of S, S cannot be rearranged.
+    //3. use priority queue to store chars descendingly in the order of frequency
+    //4. fill the odd positions and then even positions of res array
+    //5. fill with all occurrances of one char and then the next 
+        // aaabbc: 
+        // pop a: a_a_a_
+        // pop b: ababa_
+        // pop c: ababac
+
+    public String reorganizeString(String S) {
+        
+        if (S.length() <= 1) return S;
+        
+        int[] counts = new int[26];
+        PriorityQueue<Character> pq = new PriorityQueue<>((x,y) -> counts[y-'a'] - counts[x-'a']);
+        
+        for (char c : S.toCharArray()){
+            counts[c-'a']++;
+        }
+        int limit = S.length()/2 + S.length()%2; // if odd number, get the ceiling e.g."aab" -> limit = 2
+        
+        for (int i = 0; i < 26; i++){
+            if (counts[i] > limit){
+                return "";
+            }
+            if (counts[i] > 0){
+                pq.add((char)('a' + i));
+            }
+            
+        }
+        
+        char[] res = new char[S.length()];
+        // first fill odd positions then even positions
+        int index = 0;
+        while(!pq.isEmpty()){
+            char ch = pq.poll();
+            for (int i = 0; i < counts[ch-'a']; i++){ // fill with all occurrences of current char
+                if (index >= S.length()){
+                    index = 1; // start filling even positions
+                }
+                res[index] = ch;
+                System.out.println("filling " + res[index]);
+                index += 2;
+            }
+        }
+        
+    
+        return String.valueOf(res);
+    }
+}
