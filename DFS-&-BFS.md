@@ -1094,3 +1094,89 @@ class Solution {
     }
     
 } 
+
+**301. Remove Invalid Parentheses** Hard
+
+Remove the minimum number of invalid parentheses in order to make the input string valid. Return all possible results.
+
+Note: The input string may contain letters other than the parentheses ( and ).
+
+Example 1:
+
+Input: "()())()"
+Output: ["()()()", "(())()"]
+Example 2:
+
+Input: "(a)())()"
+Output: ["(a)()()", "(a())()"]
+Example 3:
+
+Input: ")("
+Output: [""]
+
+**Code:**
+
+    // dfs(): traverse the string, once find an unbalanced ')'
+    // do the following on EACH '(' between last removed index and cur index, then return after finished:
+    // delete the '(' from the string, and pass the modified string to another dfs(). 
+    // when current string has no more unbalanced ')'  
+    // reverse the string to check for unbalanced '(' 
+    // reverse it back when it's done and add cur string to res
+
+class Solution {
+
+    char[][] patterns = { {'(', ')'}, {')', '('}};
+    public List<String> removeInvalidParentheses(String s) {
+        
+        List<String> res = new LinkedList<>();
+        // delete unbalanced ')' first
+        dfs(patterns[0], res, s, 0, 0);
+        return res;
+    }
+    // "()())()("
+    private void dfs(char[] pattern, List<String> res, String s, int start, int lastRemoved){
+        
+        int count = 0, n = s.length();
+        
+        for (int i = start; i < n; i++){ 
+            if (s.charAt(i) == pattern[0]){ // '(' when deleting unbalanced ')';    ')' when deleting '('
+                count++;
+            }
+            if(s.charAt(i) == pattern[1]){
+                count--;
+            }
+            // "()())..."
+            if (count < 0){// i is the entry point for multiple dfs
+                
+                // delete one ')' starting from last removed
+                for(int j = lastRemoved; j <= i; j++){ // multiple dfs are called
+                    
+                    if (s.charAt(j) == pattern[1] && (j == lastRemoved || s.charAt(j) != s.charAt(j-1))) {// avoid duplicate
+                        // "(())()(",   "()()()(" 
+                        dfs(pattern, res, s.substring(0, j) + s.substring(j+1), i, j); // delete char at j
+                    }
+                }
+                // since each dfs triggered at j will process the entire s eventually (we pass the entire s as parameter)
+                // so we don't wanna continue with the part of s after i at the current level
+                // thus we must return here instead of continue with the outer for loop
+                return;
+            }
+            
+        }
+        // "(())()(",   "()()()("   
+        // current string is balanced already or has unbalanced '('
+        
+        s = new StringBuilder(s).reverse().toString();
+        // "()())((",   "()()()(" 
+        
+        if (pattern == patterns[0]){ // has only checked for ')'
+            
+            dfs(patterns[1], res, s, 0, 0); // check for unbalanced '(' on the modified s
+            // ")())(("   ")()()(" -> reversed: "(())()"   "(()())"
+            
+        }
+        else {
+            res.add(s);
+        }
+    }
+}
