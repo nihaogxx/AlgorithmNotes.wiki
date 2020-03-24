@@ -592,6 +592,55 @@ Return:
         
     }
 
+**938. Range Sum of BST** Easy
+
+Given the root node of a binary search tree, return the sum of values of all nodes with value between L and R (inclusive).
+
+The binary search tree is guaranteed to have unique values.
+
+Example 1:
+
+Input: root = [10,5,15,3,7,null,18], L = 7, R = 15
+Output: 32
+Example 2:
+
+Input: root = [10,5,15,3,7,13,18,1,null,6], L = 6, R = 10
+Output: 23
+ 
+Note:
+
+The number of nodes in the tree is at most 10000.
+The final answer is guaranteed to be less than 2^31.
+
+**Code:**
+
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) { val = x; }
+ * }
+ */
+class Solution {
+    public int rangeSumBST(TreeNode root, int L, int R) {
+        
+        if (root == null) return 0;
+        
+        if (root.val < L) {
+            return rangeSumBST(root.right, L, R);
+        }
+        if (root.val > R) {
+            return rangeSumBST(root.left, L, R);
+        }
+        return root.val + rangeSumBST(root.right, L, R)
+                + rangeSumBST(root.left, L, R);
+              
+    }
+}
+
+
 **298. Binary Tree Longest Consecutive Sequence**
 
 Given a binary tree, find the length of the longest consecutive sequence path.
@@ -3258,3 +3307,94 @@ class Solution {
         return root.val + Math.max(Math.max(left, right), 0);// max path sum ending at the cur node, at most one child can be used
     }
 }
+
+**863. All Nodes Distance K in Binary Tree** Medium
+
+We are given a binary tree (with root node root), a target node, and an integer value K.
+
+Return a list of the values of all nodes that have a distance K from the target node.  The answer can be returned in any order.
+
+Example 1:
+
+Input: root = [3,5,1,6,2,0,8,null,null,7,4], target = 5, K = 2
+
+Output: [7,4,1]
+
+Explanation: 
+The nodes that are a distance 2 from the target node (with value 5)
+have values 7, 4, and 1.
+
+Note that the inputs "root" and "target" are actually TreeNodes.
+The descriptions of the inputs above are just serializations of these objects.
+ 
+Note:
+
+The given tree is non-empty.
+Each node in the tree has unique values 0 <= node.val <= 500.
+The target node is a node in the tree.
+0 <= K <= 1000.
+
+**Code:**
+
+class Solution {
+
+    public List<Integer> distanceK(TreeNode root, TreeNode target, int K) {
+        List<Integer> res = new LinkedList<>();
+        if (K < 0) return res;
+        // build connections between each node and its neighbors
+        Map<TreeNode, List<TreeNode>> map = new HashMap<>();// node -> neighbours
+        buildGraph(map, root, null);
+        
+        // perform BFS on the graph
+        Queue<TreeNode> q = new LinkedList<>();
+        Set<TreeNode> visited = new HashSet<>();
+        // starting from the target node
+        q.add(target);
+        
+        while(!q.isEmpty()){
+            
+            int size = q.size();
+            // distance = K
+            if (K == 0) {
+                //add each node on this level to res
+                while (size-- > 0){ 
+                    TreeNode n = q.poll();
+                    res.add(n.val);
+                }
+                return res;
+            }
+            // on the way
+            while (size-- > 0){ 
+                TreeNode n = q.poll();
+                visited.add(n);
+                for (TreeNode node : map.get(n)){
+                    if (!visited.contains(node)){
+                        q.add(node);
+                    }
+                }
+            }
+
+            K--;
+        }
+        return res;
+    }
+    
+    private void buildGraph(Map<TreeNode, List<TreeNode>> map, TreeNode root, TreeNode parent){
+        if (root != null){
+            if (!map.containsKey(root)){
+                map.put(root, new LinkedList<>());
+            }
+            // building two-way connection between current node and parent
+            if (parent != null){
+                map.get(root).add(parent);
+                // its parent must exist in map as a key already
+                map.get(parent).add(root);
+            }
+            
+            buildGraph(map, root.left, root);
+            buildGraph(map, root.right, root);
+        }
+        
+    }
+}
+
