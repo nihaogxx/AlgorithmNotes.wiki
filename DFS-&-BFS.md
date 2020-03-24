@@ -1116,14 +1116,15 @@ Output: [""]
 
 **Code:**
 
+
+class Solution {
+
     // dfs(): traverse the string, once find an unbalanced ')'
     // do the following on EACH '(' between last removed index and cur index, then return after finished:
     // delete the '(' from the string, and pass the modified string to another dfs(). 
     // when current string has no more unbalanced ')'  
     // reverse the string to check for unbalanced '(' 
     // reverse it back when it's done and add cur string to res
-
-class Solution {
 
     char[][] patterns = { {'(', ')'}, {')', '('}};
     public List<String> removeInvalidParentheses(String s) {
