@@ -1002,3 +1002,94 @@ Time O(7^ length of String)
     public Set<Character> getTypos(char c){
         return new HashSet<>();
     }
+
+**282. Expression Add Operators** Hard
+
+Given a string that contains only digits 0-9 and a target value, return all possibilities to add binary operators (not unary) +, -, or * between the digits so they evaluate to the target value.
+
+Example 1:
+
+Input: num = "123", target = 6
+Output: ["1+2+3", "1*2*3"] 
+Example 2:
+
+Input: num = "232", target = 8
+Output: ["2*3+2", "2+3*2"]
+Example 3:
+
+Input: num = "105", target = 5
+Output: ["1*0+5","10-5"]
+Example 4:
+
+Input: num = "00", target = 0
+Output: ["0+0", "0-0", "0*0"]
+Example 5:
+
+Input: num = "3456237490", target = 9191
+Output: []
+
+**Code:**
+
+class Solution {
+    // divide the string at each position to get the first number,
+    // which could be 1-digit, 2-digit,.., n-digit
+    // for each possibility of 1st number, add it to expression and continue with the rest of string to get the next number,
+    // which also has different possibilities
+    // with the cur number we perform +-* operations and pass the result to recursive calls
+    //e.g. "123"
+    // first number could be 1, 12, 123 
+    // when 1st number is 1: 2nd number could be 2, 23
+        //when 2nd number is 2: 3rd number is 3
+        // when 2nd number is 23: no 3rd number
+    // when 1st number is 12: 2nd number is 3
+        // when 2nd number is 23: no 3rd number
+    // when 1st number is 123: no 2nd number
+    
+    
+    public List<String> addOperators(String num, int target) {
+        
+        List<String> res = new LinkedList<>();
+        if (num.length() == 0) return res;
+        
+        dfs(res, num, "", target, 0, 0, 0);
+        
+        return res;
+        
+    }
+    // pos: the starting point of the next number
+    // path: current expression
+    // cal: evaluation of current expression
+    // prev: used for * operation e.g. path: 1+2*3=cal -> prev = 2*3 = 6 -> when *2, cal = cal-prev+prev*2
+    private void dfs(List<String> res, String num, String path, int target, int pos, long cal, long prev) {
+        
+        // if have processed the entire string num
+        if (pos == num.length()){
+            if (cal == target){
+                res.add(path);
+            }
+            return;
+        }
+        
+        for (int i = pos; i < num.length(); i++){
+            // if cur number is more than one digit and has leading 0. e.g. "05"
+            if (i != pos && num.charAt(pos) == '0') {
+                break; // if "05" is not valid, then "056.." is not valid neither
+            }
+            
+            String s = num.substring(pos, i+1); // this is a heavy operation so better check validity first
+            long cur = Long.parseLong(s);
+            // no operator if pos = 0
+            if (pos == 0){
+                dfs(res, num, path + cur, target, i+1, cur, cur);
+            }
+            
+            else{
+                dfs(res, num, path + '+' + cur, target, i+1, cal + cur, cur);
+                dfs(res, num, path + '-' + cur, target, i+1, cal - cur, -cur);
+                dfs(res, num, path + '*' + cur, target, i+1, cal - prev + prev * cur, prev * cur);
+            }
+            
+        }
+    }
+    
+} 
