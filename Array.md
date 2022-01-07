@@ -599,24 +599,30 @@ public int hIndex(int[] citations) {
 
 1- since h cannot be greater than the length of the array (n), so we define a bucket of size (n+1).
 
-2- traverse the array, if citation <= n, we throw it in bucket[citation]; otherwise we throw it in bucket[n]. Thus, in bucket[n], we store the number of papers having at least n citations. in each other bucket i, we store the number of papers having exactly i citations.
+2- traverse the array, if citation < n, we throw it in bucket[citation]; otherwise we throw it in bucket[n]. Thus, in bucket[n], we store the number of papers having at least n citations. in each other bucket i, we store the number of papers having exactly i citations.
 
-3- count from bucket[n] backward, add up the numbers in the buckets, and the count indicates how many papers having at least i citations. when count >= i, that means there are _count_ papers having at least i citation. then i is the h index. （since N-h papers will have NO MORE than h citations, so if count>i, we can just see the (count-i) papers are among those N-h papers)
+3- count from bucket[n] backward, add up the numbers in the buckets, and the count indicates how many papers having at least i citations. when count >= i, that means there are _count_ papers having at least i citation. then i is the h index. （since N-h papers will have NO MORE than h citations, so if count>i, then the (count-i) papers in bucket[i] are among those N-h papers)
 
 **Code:**
 
 public int hIndex(int[] citations) {
+
         int len = citations.length;
+
         int[] bucket = new int[len + 1];
+
         for (int i : citations) {
             if (i >= len) bucket[len]++;
             else bucket[i]++;
         }
+
         int count = 0;
+
         for (int i = len; i >= 0; i--) {
             count += bucket[i];
             if (count >= i) return i;
         }
+
         return 0;
     }
 
