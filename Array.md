@@ -572,7 +572,7 @@ Note: If there are several possible values for h, the maximum one is taken as th
 
 2- assume we are inserting node i, and we already know the previous h (h for the first i-1 nodes). 
 
-3- when inserting i, compare previous h with the smallest number of those >= h (the one on the far left since it's sorted). and since there must be h numbers >= h, so the index of the smallest number is i-h.
+3- when inserting i, there become (h+1) numbers on the right, now we wanna know if h can also increase by one accordingly by comparing h with the smallest number of those >= h (the one on the far left since it's sorted). and since there must be h numbers >= h, so the index of the smallest number is i-h.
 
 4- if the smallest number > h, then we can safely increment h by 1 with the smallest number remaining >= h. Otherwise if the smallest number = h, the smallest number will fall short of h if we increment h by 1, thus, we should not change h.
 
