@@ -726,7 +726,7 @@ Design a class which receives a list of words in the constructor, and implements
 
 Class WordDistanceII {
      
-     HashMap<String, List<Integer>> map = new HashMap<Integer, List<Integer>>();
+     HashMap<String, List<Integer>> map = new HashMap<String, List<Integer>>();
 
      public WordDistanceII(String[] arr) {
 
@@ -756,9 +756,9 @@ Class WordDistanceII {
 
      public int minDistance(String w1, String w2) {
 
-          List<String, List<Integer>> list1 = map.get(w1);
+          List<Integer> list1 = map.get(w1);
 
-          List<String, List<Integer>> list2 = map.get(w2);
+          List<Integer> list2 = map.get(w2);
 
           int min = Math.MAX_VALUE;
 
@@ -810,7 +810,7 @@ public static int shortestWordDistanceIII(String[] words, String word1, String w
     int min = Integer.MAX_VALUE;
 
     if(word1.equals(word2))
-        isSame = true;
+       boolean isSame = true;
 
     for (int x = 0; x < words.length; x++) {
 
