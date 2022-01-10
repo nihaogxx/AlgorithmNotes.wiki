@@ -932,8 +932,7 @@ public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
 
         for(int i=0;i<n;i++){
 
-            if(i>k) orderedMap.remove(nums[i-k-1]); // there r always k+1 numbers in the set, and each number's 
-index is between i-k and i.
+            if(i>k) orderedMap.remove(nums[i-k-1]); // there r always k+1 numbers in the set, and each number's index is between i-k and i.
 
             Integer floor=orderedMap.floor(nums[i]); // the greatest number <= nums[i]
 
