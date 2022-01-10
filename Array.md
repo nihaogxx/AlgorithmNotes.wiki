@@ -986,10 +986,7 @@ public boolean canJump(int[] nums) {
         
         for (int i = 0; i < nums.length; i++) {
             
-            if (index < i + nums[i]) {
-                
-                index = i + nums[i];
-            }
+            index = Integer.VALUE_MAX(index, i+nums[i]);
             
             if (index >= nums.length - 1) return true; // hit the end
             
