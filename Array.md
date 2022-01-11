@@ -1272,15 +1272,18 @@ Explanation: Buy on day 4 (price = 0) and sell on day 6 (price = 3), profit = 3-
 **Code**
 
 public int maxProfit(int[] prices) {
+
         if (prices == null || prices.length == 0) {
             return 0;
         }
+
         int max = 0;
         int[] dp = new int[prices.length];
+
         int min = prices[0];
         for (int i = 1; i < prices.length; i++) {
 
-            if (prices[i] < lowest) {
+            if (prices[i] < min) {
                 min = prices[i];
             }
             else if (prices[i] - min >= max) {
@@ -1291,7 +1294,7 @@ public int maxProfit(int[] prices) {
         }
         // if there are two transactions
         int newMax = max;
-        int secondMax = 0;
+        int secondMax = 0 ;
         int highest = prices[prices.length - 1];
         // cursor i is the starting point of the second transaction
         for (int i = prices.length - 2; i > 0; i--) {
@@ -1425,12 +1428,6 @@ Output: true
 
 Example 2:
 
-Input: [5,1,5,5,2,5,4]
-
-Output: true
-
-Example 2:
-
 Input: [5,4,3,2,1]
 
 Output: false
@@ -1443,7 +1440,7 @@ Output: false
 
 3- as soon as we found a number greater than the second number, return true.
 
-4- during the process, if we find a new min number after the current second number, we still make it the first, even though we don't know what is the following, because we only compare a number to the second number(not the first) to find the third number, so it will not affect the result.
+4- during the process, if we find a new min number after we found the current second number, we still make it the first, even though we don't know what is the following, because we only compare a number to the second number(not the first) to find the third number, so it will not affect the result.
 
     1st 2nd 1st' 3rd             1st 2nd 1st' 2nd' 3rd
 [5,  2,  5,  1,  6,  7]      [5,  2,  5,  1,  3,   4]      
