@@ -52,7 +52,7 @@ Write a function to compute the next state (after one update) of the board given
                     
                     for (int j = 0; j < 3; j++) {
                         
-                        if(!(neighbors[i] == 0 && neighbors[j] == 0)) {
+                        if(!(neighbors[i] == 0 && neighbors[j] == 0)) { //not the current cell
                             
                             int r = m + neighbors[i];
                             int c = n + neighbors[j];
@@ -333,7 +333,7 @@ class Solution {
         while (!q.isEmpty() && fresh > 0) { // BFS
             
             int size = q.size();
-            while (size-- > 0){ // day by day
+            while (size-- > 0){ // all rotten ones start affecting neighbors at the same time, so need an inner loop to visit all rotten ones added at the same outer loop. size-- to remove the just visited rotten orange
                 
                 Pair<Integer, Integer> p = q.poll();
                 int r = p.getKey();
