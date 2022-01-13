@@ -584,7 +584,7 @@ public int minMeetingRooms(Interval[] intervals) {
       }
     });
 
-    PriorityQueue<Integer> pq = new PriorityQueue<>();
+    PriorityQueue<Integer> pq = new PriorityQueue<>(); //The elements of the priority queue are ordered according to the natural ordering, or by a Comparator provided at queue construction time
 
     pq.add(intervals[0].end);// insert the first meeting
 
