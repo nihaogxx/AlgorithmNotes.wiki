@@ -413,7 +413,7 @@ class Solution {
         for (int i = 0; i < res.size(); i++){
             arr[i] = res.get(i);
         }
-        return arr;
+        return arr;// cannot return list.toArray() directly cuz Object[] cannot be converted to int[][]
     
         
     }
@@ -447,6 +447,8 @@ class Solution {
         
 //     }
 }
+
+
 **252. Meeting Rooms**
 
 Given an array of meeting time intervals consisting of start and end times [[s1,e1],[s2,e2],...] (si < ei), determine if a person could attend all meetings.
