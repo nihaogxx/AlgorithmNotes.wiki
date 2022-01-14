@@ -641,21 +641,21 @@ We discard any intervals that contain inf as they aren't finite.
             }
         });
         
-        List<Interval> inter = new ArrayList<>();
+        List<Interval> res = new ArrayList<>();
         int prev = list.get(0).end;
         
 		//check those free intervals and put them in a list
         for(int i = 1 ; i < list.size() ; i++){
             Interval cur = list.get(i);
             if(cur.start > prev){
-                inter.add(new Interval(prev,cur.start));
+                res.add(new Interval(prev,cur.start));
             }
             if(cur.end > prev){
                 prev = cur.end;
             }
         }   
         
-        return inter;
+        return res;
         
     }
 
@@ -717,7 +717,9 @@ You may assume k is always valid, 1 ≤ k ≤ input array's size for non-empty a
             }
             
             // remove elements smaller than the current element
-            while (q.size() > 0 && nums[q.getLast()] < nums[i]) {
+            // why not check if q.size() == k? 
+            // e.g. [6,1,3,7] when inserting 7, the queue is {6,3}, q.size < 3 but 6 is out of window
+            while (q.size() > 0 && nums[q.getLast()] < nums[i]) { // q is descending
                 
                 q.removeLast(); // q.pollLast
             }
@@ -884,6 +886,7 @@ class Solution {
         for (int i  = 0; i < nums.length; i++){
             sum += nums[i];
             int diff = sum - k;
+            // if (sum == k) res++; (if not add (0,1) to the map beforehand
             if (map.containsKey(diff)){
                 res += map.get(diff);
             }
