@@ -1086,7 +1086,7 @@ public int maxSubArray(int[] nums) {
         
         int n = nums.length;
         
-        int curSum = nums[0];
+        int curSum = nums[0];// no need to have another array to record the max sum ending at current node, only need an int to track that of the previous node.
         
         int max = curSum;
         
@@ -1113,9 +1113,9 @@ public int maxProduct(int[] nums) {
         
         int n = nums.length;
         
-        int max = nums[0];
-        int min = nums[0];
-        int p = nums[0];
+        int max = nums[0];//previous node
+        int min = nums[0];//previous node
+        int p = nums[0];//global max
         
         for (int i = 1; i < nums.length; i++) {
             
@@ -1159,7 +1159,6 @@ public List<String> summaryRanges(int[] nums) {
         
         if (nums.length == 0) return list;
         
-        int count = nums[0];
         int start = 0;
         
         for(int i = 1; i <= nums.length; i++) { // <= length: go beyond the array by one to get the last range.
@@ -1170,13 +1169,12 @@ public List<String> summaryRanges(int[] nums) {
                 else list.add(nums[start] + "->" + nums[i-1]);
             }
             
-            else if (nums[i] != ++count) {
+            else if (nums[i] != nums[i-1]+1) {
                 
                 if (i-1 == start) list.add("" + nums[start]);
                 else list.add(nums[start] + "->" + nums[i-1]);
                 
                 start = i;
-                count = nums[i];
             }
         }
         return list;
@@ -1219,7 +1217,7 @@ Output: ["2", "4->49", "51->74", "76->99"]
         
         for (int i = 0; i <= nums.length; i++) {
             
-            if (i == nums.length){
+            if (i == nums.length){// beyond the end
                 if (left == upper) {
                     res.add("" + upper);
                 }
