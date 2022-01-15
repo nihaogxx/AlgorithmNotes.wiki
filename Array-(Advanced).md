@@ -1460,6 +1460,7 @@ Output: 2
 
 public class Solution {
     public int wiggleMaxLength(int[] nums) {
+
         if (nums.length < 2)
             return nums.length;
         int[] up = new int[nums.length];
