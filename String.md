@@ -188,11 +188,17 @@ If the last word does not exist, return 0.
 
 Note: A word is defined as a character sequence consists of non-space characters only.
 
-Example:
+Example1:
 
 Input: "Hello World"
 
 Output: 5
+
+Example 2:
+
+Input: s = "   fly me   to   the moon  "
+Output: 4
+Explanation: The last word is "moon" with length 4.
 
 **Code:**
 
