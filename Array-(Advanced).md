@@ -1686,7 +1686,7 @@ public class Main {
             // loop through all words in a review
             for(String word: words) {
                 if(map.containsKey(word)
-                   && used.add(word)) {
+                   && used.add(word)) {// If this set already contains the element, the call leaves the set unchanged and returns false.
                     map.put(word, map.get(word) + 1);
                 }
             }
@@ -1694,6 +1694,7 @@ public class Main {
         
         // O(log N)
         PriorityQueue<Map.Entry<String, Integer>> queue = new PriorityQueue<>((a, b) -> ( a.getValue() == b.getValue()? b.getKey().compareTo(a.getKey()): a.getValue() - b.getValue() ));
+
         // O(N)
         for(Map.Entry entry: map.entrySet()) {
             queue.offer(entry);
@@ -1703,16 +1704,12 @@ public class Main {
         }
         
         // O(N)
-        String[] result = new String[topNCompetitors];
+        ArrayList<String> r = new ArrayList<>(topNCompetitors);
         for(int i=topNCompetitors-1; i>=0 && !queue.isEmpty(); i--) {
             Map.Entry<String, Integer> entry = queue.poll();
-            result[i] = entry.getKey();
+            r.set(i, entry.getKey());
         }
         
-        ArrayList<String> r = new ArrayList<>();
-        for(String d: result) {
-            r.add(d);
-        }
         return r;
     }
 }
@@ -1740,9 +1737,9 @@ Output: [[1,4],[2,5],[3,6]]
         int C = A[0].length;
         int[][] res = new int[C][R];
         
-        for (int i = 0; i < R; i++){
+        for (int i = 0; i < R; i++){// within the bounds of A but not necessarily res
             for (int j = 0; j < C; j++){
-                res[j][i] = A[i][j]; // not res[j][i]!!! in case it's not a square
+                res[j][i] = A[i][j]; // not res[i][j]!!! in case it's not a square
                 
             }
         }
@@ -1886,11 +1883,19 @@ However, there is a non-negative cooling interval n that means between two same 
 
 You need to return the least number of intervals the CPU will take to finish all the given tasks.
 
-Example:
+Example1:
 
 Input: tasks = ["A","A","A","B","B","B"], n = 2
 Output: 8
 Explanation: A -> B -> idle -> A -> B -> idle -> A -> B.
+There is at least 2 units of time between any two same tasks.
+
+Example2:
+Input: tasks = ["A","A","A","A","A","A","B","C","D","E","F","G"], n = 2
+Output: 16
+Explanation: 
+One possible solution is
+A -> B -> C -> A -> D -> E -> A -> F -> G -> A -> idle -> idle -> A -> idle -> idle -> A
  
 
 Constraints:
@@ -1916,8 +1921,8 @@ class Solution {
     public int leastInterval(char[] tasks, int n) {
         int[] map = new int[26];
         
-        for (char c : tasks){
-            map[c-'A']++;
+        for (char ch : tasks){
+            map[ch-'A']++;
         }
         Arrays.sort(map); // [0,0,...1,2,2,3];
         int max = map[25];  
