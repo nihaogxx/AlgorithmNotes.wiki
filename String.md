@@ -1647,12 +1647,13 @@ Given a roman numeral, convert it to an integer. Input is guaranteed to be withi
 
 1- Traverse the string from the end, if the previous number < current number, then we deduct the previous number from sum (initiated to the value of the last number), otherwise we add it to sum
 
-2- creating a me method getValue() is way faster than using a Hashmap.
+2- creating a method getValue() is way faster than using a Hashmap.
 
 **Code:**
 
 class Solution {
     public int romanToInt(String s) {
+
         // HashMap<Character, Integer> map = new HashMap<Character, Integer>();
 
         s = s.toUpperCase();
@@ -1668,14 +1669,14 @@ class Solution {
         // add the value of the last digit
         int result = getValue(s.charAt(s.length() - 1));
         
-        // traverse the string from the end
-        for (int i = (s.length()-1); i > 0 ; i--) {
+        // traverse the string from the last but one
+        for (int i = (s.length()-2); i >= 0 ; i--) {
             
-            if (getValue(s.charAt(i)) > getValue(s.charAt(i-1))) {
-                result -= getValue(s.charAt(i-1));
+            if (getValue(s.charAt(i)) < getValue(s.charAt(i+1))) {
+                result -= getValue(s.charAt(i));
             }
             else {
-                result += getValue(s.charAt(i-1));
+                result += getValue(s.charAt(i));
             }
             
         }
@@ -1868,7 +1869,7 @@ For example, Given n = 2, return ["11","69","88","96"].
   public static List<String> findStrobogrammatic(int n) {
 
     List<String> res = new ArrayList<>();
-
+    //possible starting strings
     if (n % 2 == 0) {
 
       res.add("");
@@ -1882,7 +1883,7 @@ For example, Given n = 2, return ["11","69","88","96"].
 
     while (n >= 2) {
 
-      List<String> temp =  res;
+      List<String> temp =  res; //possible starting strings
       res = new ArrayList<>();
 
       for (String s : temp){
