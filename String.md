@@ -1869,7 +1869,7 @@ For example, Given n = 2, return ["11","69","88","96"].
   public static List<String> findStrobogrammatic(int n) {
 
     List<String> res = new ArrayList<>();
-    //possible starting strings
+    //possible starting strings: 
     if (n % 2 == 0) {
 
       res.add("");
