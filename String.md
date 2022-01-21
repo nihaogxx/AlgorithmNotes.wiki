@@ -812,7 +812,7 @@ Derive your algorithm's runtime complexity.
 
 **294. Flip Game**
 
-You are playing the following Flip Game with your friend: Given a string that contains only these two characters: + and -, you and your friend take turns to flip twoconsecutive "++" into "--". The game ends when a person can no longer make a move and therefore the other person will be the winner.
+You are playing the following Flip Game with your friend: Given a string that contains only these two characters: + and -, you and your friend take turns to flip two consecutive "++" into "--". The game ends when a person can no longer make a move and therefore the other person will be the winner.
 
 Write a function to determine if the starting player can guarantee a win.
 
@@ -834,6 +834,7 @@ Derive your algorithm's runtime complexity.
 **Code:**
 
 public boolean canWin(String s) {
+
         char[] arr = s.toCharArray();
         for(int i = 1; i < s.length(); i++) {
             if(arr[i] == '+' && arr[i - 1] == '+') {
@@ -870,7 +871,7 @@ public boolean canWin(String s) {
 
       if (s.charAt(i) == '+' && s.charAt(i+1) == '+') {
 
-        StringBuilder sb = new StringBuilder(s);
+        StringBuilder sb = new StringBuilder(s);// better than having an extra array
         sb.setCharAt(i, '-');
         sb.setCharAt(i+1, '-');
 
@@ -1065,8 +1066,6 @@ public boolean isAnagram(String s, String t) {
 
 public boolean isAnagram(String s, String t) {
         
-        public boolean isAnagram(String s, String t) {
-        
         if (s.length() != t.length()) return false;
         
         HashMap<Character, Integer> mapS = new HashMap<>();
@@ -1091,8 +1090,8 @@ public boolean isAnagram(String s, String t) {
         }
         
         return true;
-    }
-    }
+    
+}
 
 
 **49. Group Anagrams**
@@ -1224,23 +1223,18 @@ public static List<List<String>> groupStrings(String[] strings) {
         key += (str.charAt(i) - str.charAt(0) + 26) % 26 + "#";  // e.g. "ba" -> 25
       }
 
-      if (map.containsKey(key)) {
-
-        map.get(key).add(str);
-      }
-
-      else {
+      if (!map.containsKey(key)) {
 
         map.put(key, new ArrayList<>());
+      }
 
         map.get(key).add(str);
-      }
     }
 
     // each inner list's elements must follow the lexicographic order.
     for (ArrayList<String> value : map.values()) {
 
-      Collections.sort(value); // in place
+      Collections.sort(value); // in place [ArrayList<String> list = map.getKey(); then sort list -> not in place]
     }
 
     return new ArrayList<>(map.values());
@@ -1366,6 +1360,8 @@ Output: true
     }
     // no need to check if no different element is found, cuz if length is the same, return false in the first line
     // if not the same, then length difference must be 1, and it returns true in the last line
+
+    //if (i < s.length() && j < t.length() && !s.subString(i, s.length).equals(t.subString(j, t.length()) return false;
 
     while (i < s.length() && j < t.length()) {
 
@@ -1554,7 +1550,7 @@ Output: "YZ"
 
 1- while the number n is > 26, we get the remainder and append it to the string. Then divide the number by 26. But, if the remainder = 0, which means the number is a multiple of 26, then we append Z to it by borrowing 1 from the new n
 
-2- the remainder we get each time, is the number on the current digit, so we append it to the head of the string. 
+2- the remainder we get each time, is the number on the current digit, so we append it to the head of the string. (26进制）
 
 3- we check the new n we get after division each time before entering the loop, if it's <=26, then the loop breaks, and we append it to the string as the most significant number.
 
