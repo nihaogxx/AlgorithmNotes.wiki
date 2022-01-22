@@ -5,7 +5,7 @@ The API: int read4(char *buf) reads 4 characters at a time from a file.
 
 The return value is the actual number of characters read. For example, it returns 3 if there is only 3 characters left in the file.
 
-By using the read4 API, implement the function int read(char *buf, int n) that reads n characters from the file.
+By using the read4 API, implement the function int read(char[] buf, int n) that reads n characters from the file.
 
 Note:
 
@@ -36,7 +36,7 @@ So read() function is reading at most n characters from a file ( we don’t know
 
       int count = read4(buf4);
       
-      for (int i = 0; i < count && total < n; i ++) { //read characters in buf4 and write it in buf
+      for (int i = 0; i < count && total < n; i++) { //read characters in buf4 and write it in buf
 
         buf[total] = buf4[i];
         total ++;
@@ -77,12 +77,13 @@ read4(buf); // read4 returns 3. Now buf = "ijk", fp points to end of file
 
 **Approach:**
 
-because we can call this function multiple times, we should make the read4() buffer and related variables global, so that each call can retrieve info from them.
+because we can call this function multiple times, we should make the read4() buffer and related variables global, so that each call can retrieve info from them.e.g. previous call hasn't read all characters in temp buffer [ab'cd], so next call reads from 'c'
 
 **Code:**
 
 public class Solution extends Reader4 {
 
+  //anything related to read4 buffer  
   private int tempPtr = 0; // pointer in temp buffer
 
   private int tempCt = 0;
@@ -98,7 +99,7 @@ public class Solution extends Reader4 {
 
       if(tempPtr == 0) { // case 1: haven't read anything. case 2: all the characters in temp buffer were read
 
-        tempCt = read4(temp);
+        tempCt = read4(temp);// fill the temp buffer
       }
 
       while(total < n && tempPtr < tempCt) { // keep copying to buf when haven't read n characters and there are still characters left in the temp buffer
@@ -160,15 +161,17 @@ class Solution {
         for (int i = 0; i < s.length() ; i++) {
             
             hash[s.charAt(i) - 'a']--;
-            if (hash[s.charAt(i) - 'a'] >= 0) { // if not desirable then count should < 0
+            if (hash[s.charAt(i) - 'a'] >= 0) { // if desirable, its current count in hash must > 0, so its count - 1 must >= 0
                 count++;
             }
             
             if (i >= p.length()) { // beyond the window
                 
-                hash[s.charAt(i-p.length()) - 'a']++; // move the far left of the window to right by 1 by decreasing its count by 1
+                hash[s.charAt(i-p.length()) - 'a']++; // move the far left of the window to right by 1 by increasing its count by 1
                 
-                if (hash[s.charAt(i-p.length()) - 'a'] > 0) { // if not desirable then count should <= 0
+                if (hash[s.charAt(i-p.length()) - 'a'] > 0) { 
+                //If desirable, its current count in hash must >= 0, so +1 will make it > 0. 
+                // if not desirable, its current count in hash must < 0, so +1 will make it <= 0. 
                     count--;
                 }
             }
@@ -248,10 +251,11 @@ keep track of the left and right of the window, but how to update the left's val
                 int index = map.get(s.charAt(j));
                 // if index is within the window, move i. otherwise it's unique in the window
                 if (index >= i){
+                    // cannot update max here only
                     i = index+1;
                 }   
             }
-            ans = Math.max(ans, j - i + 1);
+            ans = Math.max(ans, j - i + 1);// update max at each position in case going out of the loop without hitting a repeated char
             map.put(s.charAt(j), j);
         }
         return ans;
