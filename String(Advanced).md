@@ -418,7 +418,7 @@ class Solution {
         // complete is used to keep track of how many unique characters in t
         // are present in the current window in its desired frequency.
        
-        int[] res = {Integer.MAX_VALUE, 0, 0}; // length of window, start, end.
+        int[] res = {Integer.MAX_VALUE, 0, 0}; // length of window, start, end. returning string not the length only
         
         // store the chars in t and their counts
         for (int i = 0; i < t.length(); i++){
@@ -473,7 +473,7 @@ class Solution {
         
         if (s == null || s.length() == 0 || t == null || t.length() == 0) return ""; 
         
-        HashMap<Character, Integer> map = new HashMap<>();// Character -> count in t. can use int[26] too
+        HashMap<Character, Integer> map = new HashMap<>();// Character -> count in t. 
         
         int l = 0, r = 0, complete = 0;
         // complete is used to keep track of how many unique characters in t
@@ -507,7 +507,7 @@ class Solution {
                     res[2] = r;
                 }
                 char tc = s.charAt(l);
-                if (map.containsKey(tc)){
+                if (map.containsKey(tc)){// cannot use int[26] because now map[i]=0 can mean doesn't contain the ch or ch is completed
                     map.put(tc, map.get(tc) + 1);
                     if (map.get(tc) > 0){
                         complete--;
@@ -519,7 +519,7 @@ class Solution {
                 
             }
             
-            // expand 
+            // expand when can't contract anymore
             r++;
         }
         
@@ -560,7 +560,7 @@ Output: true
             
             if (map.get(c) % 2 == 1){
                 count++;
-                if ((s.length() % 2 == 1 && count > 1) || (s.length() % 2 == 0 && count > 0)){
+                if ((s.length() % 2 == 1 && count > 1) || (s.length() % 2 == 0 && count > 0)){ //when length is even number, there is at least 1 char that is of odd size.
                     return false;
                 }
             }        
@@ -613,7 +613,6 @@ class Solution {
     
     public void expandFromCenter(String s, int i, int j){ // O(n)
         
-        int maxLen = 1; 
         
         while (i >=0 && j < s.length() && s.charAt(i) == s.charAt(j)){
             res++;
@@ -647,9 +646,9 @@ Output: "bb"
 
 Since expanding a palindrome around its center could take O(n) time, the overall complexity is O(n^2)
 
-We observe that a palindrome mirrors around its center. Therefore, a palindrome can be expanded from its center, and there are only 2n - 12n−1 such centers.
+We observe that a palindrome mirrors around its center. Therefore, a palindrome can be expanded from its center, and there are only 2n−1 such centers.
 
-You might be asking why there are 2n - 12n−1 but not nn centers? The reason is the center of a palindrome can be in between two letters. Such palindromes have even number of letters (such as "abba") and its center are between the two 'b's.
+You might be asking why there are 2n−1 but not 2n centers? The reason is the center of a palindrome can be in between two letters. Such palindromes have even number of letters (such as "abba") and its center are between the two 'b's.
 
 **Code:**
 
@@ -663,7 +662,7 @@ You might be asking why there are 2n - 12n−1 but not nn centers? The reason is
         
         // there are 2n-1 centers in a string of size n, cuz the center can at one character or between two characters
         // for each center, we try to expand it, and compare its length to the current maxLen
-        for (int i = 1; i < s.length(); i++){ // cannot expand from position 0, start from 1 because for substring e.g."a" its len is the min len
+        for (int i = 0; i < s.length(); i++){ 
             
             int lenOdd = expandFromCenter(s, i, i); // center is at the character on position i
             int lenEven = expandFromCenter(s, i- 1, i); // center is between character(i) and character(i-1)
@@ -791,7 +790,7 @@ class Solution {
         
         if (index == s.length()) { //when hit the end of s
             //add the entire aux list to res
-            result.add(new ArrayList<>(combination));
+            result.add(new ArrayList<>(combination));//cannot add combination directly cuz we are emptying combination at the end of each loop
             return;
         }
 
@@ -801,7 +800,7 @@ class Solution {
                 combination.add(s.substring(index, i + 1));
                 // keep partitioning the rest
                 helper(s, i + 1, combination);
-                combination.remove(combination.size() - 1);
+                combination.remove(combination.size() - 1);//remove each element from end in order to empty the list
             }
 
         }
@@ -872,7 +871,7 @@ public boolean isValid(String s) {
             case ']':
                 if (stack.size() == 0 || stack.pop() != '[')
                     return false;
-                break;
+                break;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
         }
     }
     return stack.isEmpty();
@@ -882,7 +881,7 @@ public boolean isValid(String s) {
 **22. Generate Parentheses**
 
 Given n pairs of parentheses, write a function to generate all combinations of well-formed parentheses.
-
+                       
 For example, given n = 3, a solution set is:
 
 [
@@ -967,7 +966,7 @@ public int longestValidParentheses(String s) {
 
                 //dp[i]= dp[i−1]+2+dp[i−dp[i−1]−2]: length of Sub + 2 + length of the valid substring ending at the index before Sub'.   "...((...lenOfSub....))"
                     
-                    dp[i] = dp[i - 1] + ((i - dp[i - 1]) >= 2 ? dp[i - dp[i - 1] - 2] : 0) + 2;
+                    dp[i] = dp[i - 1] + 2 + ((i - dp[i - 1]) >= 2 ? dp[i - dp[i - 1] - 2] : 0);
                 }
                 max = Math.max(max, dp[i]);
             }
@@ -1072,9 +1071,9 @@ Explanation: "a" starts at index 0 in S, so it's replaced by "eee".
 
 **Approach:**
 
-- we cannot use a stringBuilder and call replace() on it because it will mess up the indexes in S.
+- we cannot use a stringBuilder and call replace() on it because it will mess up the indices in S.
 
-- so we have to first traversal indexes to see from which indexes we need to perform a replacement operation
+- so we have to first traversal indices to see from which indexes we need to perform a replacement operation
 
 **Code:**
 
@@ -1179,7 +1178,7 @@ class Solution {
             i++;
             res++;
             
-            if (i == wordLens.length) { // when we have processed the last word in the sencetence
+            if (i == wordLens.length) { // when we have processed the last word in the sentence
                 i = 0;
             }
         }
@@ -1344,7 +1343,7 @@ class Solution {
         for (char c : S.toCharArray()){
             counts[c-'a']++;
         }
-        int limit = S.length()/2 + S.length()%2; // if odd number, get the ceiling e.g."aab" -> limit = 2
+        int limit = S.length()/2 + S.length()%2; // if odd number, get the ceiling e.g."aa b" -> limit = 2
         
         for (int i = 0; i < 26; i++){
             if (counts[i] > limit){
