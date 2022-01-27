@@ -98,10 +98,9 @@ Given 1->2->3->4, you should return the list as 2->1->4->3.
 
     public ListNode swapPairs(ListNode head) {
         
-        
-        
         ListNode cur = head;
-        ListNode prev = null; // can use a dummy node. ListNode dummy = new ListNode(0); dummy.next = head
+        ListNode dummy = new ListNode(0);
+        ListNode prev = dummy;
     
         
         while (cur != null && cur.next != null){
@@ -109,17 +108,10 @@ Given 1->2->3->4, you should return the list as 2->1->4->3.
             ListNode second = cur.next;
             ListNode next = second.next;
             
-            if (cur == head) {
-                
-                head = second;
-            }
-            
-            else { // prev != null
-                prev.next = second;
-            }
-            
+            prev.next = second;
             second.next = cur;
-            cur.next = next; // !!! must update cur.next here otherwise memory limit exceeded
+            cur.next = next; 
+            
             prev = cur;
             cur = next;
             
@@ -130,7 +122,7 @@ Given 1->2->3->4, you should return the list as 2->1->4->3.
             prev.next = cur;
         }
         
-        return head; // dummy.next;
+        return dummy.next;
         
     }
 
@@ -202,7 +194,7 @@ Output: 1->3->5->2->4->NULL
         }
         // cur = tail
         num++; // !!! 
-        if (num % 2 == 0) {
+        if (num % 2 == 0) {// e.g. 1->2->3->4->5->6->NULL : 1->3->5->[6]->2->4->NULL  when cur = tail, they are at [6]
             end.next = cur;
             prev.next = cur.next;
             cur.next =  null;
@@ -298,7 +290,45 @@ Follow up:
 
 Could you do this in one pass?
 
-**Code:**
+**Code1:** 2 while loops
+
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+   
+        ListNode fast = head;
+        int i = 1;
+        
+        while (fast.next != null && i < n) {
+            
+            fast = fast.next;
+            i++;
+        }
+        
+        if (fast.next == null) {
+            // delete the head
+            head = head.next;
+            
+        }
+        
+        else {
+            
+            ListNode slow = head;
+            ListNode prev = null;
+        
+            while (fast.next != null){
+                fast = fast.next;
+                prev = slow;
+                slow = slow.next;
+            }
+            prev.next = prev.next.next;    
+        }
+        
+        
+        return head;
+        
+    }
+
+
+**Code2:** 1 while loop
 
     public ListNode removeNthFromEnd(ListNode head, int n) {
         
@@ -315,7 +345,7 @@ Could you do this in one pass?
                 fast = fast.next;
                 i++;    
                 
-                if(fast.next == null) {
+                if(fast.next == null) { //vi == n
                      // delete the head
                     return head.next;
                 }
@@ -327,7 +357,7 @@ Could you do this in one pass?
             }
 
         }
-        
+        // delete slow
         prev.next = prev.next.next;  
         
         return head;
@@ -390,7 +420,7 @@ Time Complexity: O(nLogn)
 
 METHOD 3 (Use Hashing)
 
-We traverse the link list from head to end. For every newly encountered element, we check whether it is in the hash table: if yes, we remove it; otherwise we put it in the hash table.
+We traverse the link list from head to end. For every newly encountered element, we check whether it is in the hash set: if yes, we remove it; otherwise we put it in the hash table.
 
 
 **203. Remove Linked List Elements**
@@ -475,7 +505,7 @@ Output: 1->2->5
                 }
             }
         }
-        if (dup) {
+        if (dup) {// if last node is duplicate
             if(prev != null) { 
                 prev.next = null;
             }
@@ -510,7 +540,7 @@ Output: [1,2,4]
         
         while (cur.next != null){
             
-            if (cur.val != 9 && cur.next.val == 9){ // "1", 9, 4, 9  plusOne = 1; 1, 9, "4", 9  plusOne = 4
+            if (cur.val != 9 && cur.next.val == 9){ // "1", 9, 4, 9  plusOne = 1;   1, 9, "4", 9  plusOne = 4
                 
                 plusOne = cur;
             }
@@ -523,7 +553,7 @@ Output: [1,2,4]
         // hit the end
         if (cur.val == 9){
             
-            if (plusOne == null){ // 999
+            if (plusOne == null){ // 999 
                 
                 ListNode temp = head;
                 while (temp != null) {
@@ -535,7 +565,7 @@ Output: [1,2,4]
                 n.next = head;
                 head = n;
             }
-            else { // there is at least one node after plusOne cuz the last value is 9. "1949"
+            else { // there is at least one node after plusOne cuz the last value is 9. "1949" "4999"
                 
                 ListNode temp = plusOne.next;
                 while (temp != null) {
@@ -545,7 +575,7 @@ Output: [1,2,4]
                 plusOne.val++;
             }
         }
-        else cur.val++; // 19992
+        else cur.val++; // 19992, 2537
         
         return head;
     }
@@ -1872,3 +1902,11 @@ class Solution {
         return dummy.next;
     }
 }
+***
+* * 
+***
+
+***
+
+***
+> 1. * 
