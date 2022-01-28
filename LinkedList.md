@@ -899,11 +899,11 @@ You may not modify the values in the list's nodes, only nodes itself may be chan
 
 Example 1:
 
-Given 1->2->3->4, reorder it to 1->4->2->3.
+Given 1->2->3->4, reorder it to 1->4->2->3. 
 
 Example 2:
 
-Given 1->2->3->4->5, reorder it to 1->5->2->4->3.
+Given 1->2->3->4->5, reorder it to 1->5->2->4->3. 
 
 
 **Approach1：**
@@ -911,11 +911,12 @@ Given 1->2->3->4->5, reorder it to 1->5->2->4->3.
  /*
     1 2 3 4 5 6 7
     cut two parts:
-    1 2 3 4 and 5 6 7
-    rotate the second part 7 6 5
-    merge them  1 2 3 4 and 7 6 5 -> 1 7 2 6 3 5 4
+    1 2 3 and 4 5 6 7
+    rotate the second part 7 6 5 4
+    merge them  1 2 3 and 7 6 5 4 -> 1 7 2 6 3 5 4
      */
     public void reorderList(ListNode head) {
+
         if (head==null || head.next==null)
             return;
 
@@ -925,24 +926,24 @@ Given 1->2->3->4->5, reorder it to 1->5->2->4->3.
             faster = faster.next.next;
             slower = slower.next;
         }
+        // 1->2->3[slower]->4 
+        // 1->2->3[slower]->4->5
 
+        // rotate 4-5-6-7 to 7-6-5-4
+        ListNode pre = null;//must initiate to null so that we can go thru the reversed half later
 
-        // rotate 5-6-7 to 7-6-5
-        ListNode p2 = slower;
-        ListNode pre = p2;
-
-        while(pre.next!=null){
-            ListNode n = pre.next;
-            pre.next = n.next;
-            n.next = p2;
-            p2 = n;
+        while(slower!=null){
+            ListNode n = slower.next;
+            slower.next = pre;
+            pre = slower;
+            slower = n;
         }
 
-        // merge 1-2-3-4 and 7-6-5
+        // merge 1-2-3 and 7-6-5-4
         ListNode p = head;
-        while(p2!=null){
-            ListNode cur = p2;
-            p2 = p2.next;
+        while(pre!=null){
+            ListNode cur = pre;
+            pre = pre.next;
             cur.next = p.next;
             p.next = cur;
             p = cur.next;
@@ -977,7 +978,7 @@ Given 1->2->3->4->5, reorder it to 1->5->2->4->3.
         for (int i = 1; i <= len/2; i++){
             cur = cur.next;
         }
-        if (len % 2 == 1) {
+        if (len % 2 == 1) { // 1234|567 (length of second half <= first half to guarantee stack will be empty by end of first half)
             cur = cur.next;
         }
         
@@ -988,18 +989,16 @@ Given 1->2->3->4->5, reorder it to 1->5->2->4->3.
         cur = head;
         ListNode prev = null;
         while (!s.isEmpty()) {
-            
             ListNode n = s.pop();
-            ListNode next = cur.next;
+            n.next = cur.next;
             cur.next = n;
-            n.next = next;
             cur = n.next;
             prev = n;
         }
-        if (len % 2 == 1){
+        if (len % 2 == 1){// 1->7->2->6->3->5(prev)->4(cur)|->5->6->7
             cur.next = null;
         }
-        else if (prev != null){
+        else if (prev != null){ // 1->6->2->5->3->4(prev)|->5(cur)->6
             
             prev.next = null;
         }
@@ -1112,7 +1111,8 @@ Output: -1->0->3->4->5
             prev = slow;
             slow = slow.next;
             fast = fast.next.next;
-        } // slow is at the mid point
+        } 
+        // slow is at the mid point
         // break into two halves
         prev.next =  null; 
         // sort the two halves
@@ -1181,14 +1181,15 @@ You may not alter the values in the list's nodes, only nodes itself may be chang
         ListNode cur = head;
         int i = 0;
         while (i < k && cur != null){
-            
-            cur = cur.next;
             i++;
+            cur = cur.next;
+            
         }
         if (i < k && cur == null) return head;
-     
+        
+        ListNode right = reverseKGroup(cur, k);
         cur = head;
-        ListNode prev = reverseKGroup(cur, k);
+        ListNode prev = right; // 1<-2<-3 | rest,  "1" is linked to rest
         for (int j = 0; j < k; j++) {
             ListNode temp = cur.next;
             cur.next = prev;
@@ -1196,7 +1197,6 @@ You may not alter the values in the list's nodes, only nodes itself may be chang
             cur = temp;
         }
         return prev;
-        
     }
 
 61. Rotate List
@@ -1324,7 +1324,7 @@ Output: 1->2->2->4->3->5
             
         }
         // hit the original end
-        if (cur.val >= x && tail != end) { // only the last number >= x -> when tail = end, dont move end next to the tail, or else cut the tail off
+        if (cur.val >= x && tail != end) { // when tail = end only the last number >= x, don't move end next to the tail, or else cut the tail off
             if (prev != null) {
                 prev.next = cur.next;
             }
@@ -1427,12 +1427,11 @@ Create a new sorted linked list and extend it with the new nodes.
             ListNode node =  new ListNode(arr[i]);
             if (head == null) {
                 head = node;
-                prev = head;
             }
             else {
                 prev.next = node;
-                prev = prev.next;
             }
+            prev = node;
         }
         
         return head;
