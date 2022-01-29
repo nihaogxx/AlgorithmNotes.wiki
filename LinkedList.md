@@ -1439,28 +1439,39 @@ Create a new sorted linked list and extend it with the new nodes.
 
 **147. Insertion Sort List**
 
+Approach
+- create a list 'res' that original only contains a dummy node of MIN value
+- insert head node into res list and cut head off input list
+
 **Approach: New list with a dummy node**
 
     public ListNode insertionSortList(ListNode head) {
+
+        if (head == null || head.next == null) return head;
         
-        if (head == null || head.next == null) {
-            return head;
-        }
-        ListNode p = head;
-        // create a new list with a dummy node 
-        ListNode newHead = new ListNode(Integer.MIN_VALUE);
-        while (p != null) {
-            ListNode q = newHead;
-            while (q.next != null && p.val > q.next.val) {
-                q = q.next;
+        // Create ListNode of the Minimum Integer Value
+        ListNode res = new ListNode(Integer.MIN_VALUE);
+
+        // Loop while head exists
+        while(head!=null){
+            // Create a dummy node
+            ListNode dummy = res;
+
+            // Loop while next exists
+            while(dummy.next!=null && dummy.next.val < head.val) {
+                // Re-set our dummy
+                dummy = dummy.next;
             }
-            ListNode next = q.next;
-            q.next = new ListNode(p.val);
-            q.next.next = next;
-            p = p.next;
+
+            //insert head into res list and cut head off input list
+            ListNode next_node = head.next;
+            head.next = dummy.next;
+            dummy.next = head;
+            head = next_node;
         }
-        return newHead.next;
-        
+
+        // Return the next item
+        return res.next;
     }
 
 **138. Copy List with Random Pointer**
@@ -1484,6 +1495,8 @@ random_index: the index of the node (range from 0 to n-1) where random pointer p
 
 4- repeat 1,2,3 with each node
 
+5- the variable 'random_index' here is very misleading cuz it is not needed when deep copying
+
 **Code:**
 
     public Node copyRandomList(Node head) {
@@ -1491,7 +1504,7 @@ random_index: the index of the node (range from 0 to n-1) where random pointer p
         // head of the new list
         Node dummy = new Node(0);
         Node cur = dummy;
-        //mapping between the node in origial list and the corresponding node in new list
+        //mapping between the node in original list and the corresponding node in new list
         Map<Node, Node> map = new HashMap<>();
         while (head != null){
             // deep copy if needed
@@ -1562,7 +1575,7 @@ class LRUCache {
             res = map.get(key);
             // remove the key and add it to the tail of the list
             LRUList.remove(Integer.valueOf(key));
-            LRUList.add(key);
+            LRUList.add(key); // add the most recently used at the end
             System.out.println(LRUList);
         }
         return res;
@@ -1577,7 +1590,7 @@ class LRUCache {
             System.out.println("removed key: " + first);
         }
         map.put(key, value);
-        LRUList.add(key);
+        LRUList.add(key);// add the most recently used at the end
         
     }
 }
@@ -1604,7 +1617,7 @@ private Node head, tail;
 
 public LRUCache(int capacity) {
 
-     // initialise all the global vars here
+     // initialize all the global vars here
 	this.capacity = capacity;
 	map = new HashMap<>();
 	head = new Node(0,0);           // head points to most recently used key
@@ -1618,7 +1631,7 @@ public int get(int key) {    O(1)
 	Node n = map.get(key);
 	if(n == null) return -1;        // no such key exists, so return -1
 	remove(n);                      // else we remove the node from tail
-	add(n);                         // and add it add the head, because now it is most recently used
+	add(n);                         // and add it to the head, because now it is most recently used
 	return n.value;     
 }
 
@@ -1706,10 +1719,10 @@ class LFUCache {
         Node prev;
         Node next;
         
-        public Node(int key, int val, int freq){
+        public Node(int key, int val){
             this.key = key;
             this.val = val;
-            this.freq = freq;
+            this.freq = 1; // new node appears for the first time
         }
     }
     
@@ -1718,8 +1731,8 @@ class LFUCache {
         Node tail;
         
         public DLL(){
-            this.head = new Node(0,0,0);
-            this.tail = new Node(0,0,0);
+            this.head = new Node(0,0);
+            this.tail = new Node(0,0);
             head.next = tail;
             tail.prev = tail;
         }
@@ -1732,7 +1745,7 @@ class LFUCache {
     int min;
     int capacity;
     Map<Integer, Node> map;
-    List<DLL> list;
+    List<DLL> list; // list of DLL, nodes in each DLL has same frequency
     
     
     public LFUCache(int capacity) {
@@ -1751,7 +1764,7 @@ class LFUCache {
         n.freq++;  
         // get the DLL it should be added to
         DLL dll;
-        if (n.freq > list.size()) {
+        if (n.freq > list.size()) { 
             dll = new DLL();
             list.add(dll);
         }
@@ -1777,7 +1790,7 @@ class LFUCache {
                 // remove from map
                 map.remove(toDel.key);
             }
-            Node node = new Node(key, value, 1);
+            Node node = new Node(key, value);
             DLL dll;
             if (list.size() == 0) { // if this is the first node inserted
                 dll = new DLL();
@@ -1807,13 +1820,13 @@ class LFUCache {
     
 
     
-    public void remove(Node n){
+    public void remove(Node n){// this method is only for removing a node that is just used. 
         n.prev.next = n.next;
         n.next.prev = n.prev;
         // check if min dll is empty after removing a node
         // n.freq is updated before so must -1 to get its prev freq
         DLL dll = list.get(min-1);
-        if ((n.freq - 1) == min && dll.isEmpty()){ 
+        if ((n.freq - 1) == min && dll.isEmpty()){ // if it is previously the only node of min frequency
             min++;
         }
     }
@@ -1871,7 +1884,7 @@ class Solution {
         while (n1 != null && n2 != null){
             int sum = n1.val + n2.val + add;
             int val = sum % 10;
-            add = sum /10; // either 1 or 0
+            add = sum /10; // OR (sum - 10)
             cur.next = new ListNode(val);
             cur = cur.next;
             n1 = n1.next;
