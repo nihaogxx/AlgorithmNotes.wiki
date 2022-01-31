@@ -1,3 +1,7 @@
+Size of an int: 4 bytes / 32 bits
+Range of an int/signed int: -pow(2,31) ~ pow(2,31)-1
+Range of an unsigned int: 0 ~ pow(2,32)-1
+
 
 **7. Reverse Integer**
 
