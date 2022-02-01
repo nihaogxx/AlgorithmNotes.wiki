@@ -1,4 +1,5 @@
 Size of an int: 4 bytes / 32 bits
+Size of an long: 8 bytes / 64 bits
 Range of an int/signed int: -pow(2,31) ~ pow(2,31)-1
 Range of an unsigned int: 0 ~ pow(2,32)-1
 
@@ -17,7 +18,7 @@ Assume we are dealing with an environment which could only store integers within
         while(x!=0){
             int mod = x%10;
             result = result * 10 + mod;
-            if(result > 0x7fffffff || result < -0x7fffffff) // handle overflow
+            if(result > 0x7fffffff || result < -0x7fffffff) // handle overflow: (result > Math.pow(2,31)-1 || result < -Math.pow(2,31))
             {
                 return 0;
             }
@@ -31,7 +32,7 @@ Assume we are dealing with an environment which could only store integers within
 **165. Compare Version Numbers**
 
 Compare two version numbers version1 and version2.
-If version1 > version2 return 1; if version1 < version2 return -1;otherwise return 0.
+If version1 > version2 return 1; if version1 < version2 return -1; otherwise return 0.
 
 You may assume that the version strings are non-empty and contain only digits and the . character.
 
@@ -71,119 +72,122 @@ Explanation: The first version number does not have a third level revision numbe
 
 **Code:**
 
-  public static int compareVersion(String version1, String version2) {
+    public int compareVersion(String version1, String version2) {
+        
+        String s1 = "";
+        String s2 = "";
 
-    // to store the value on current level/section
-    String s1 = "";
-    String s2 = "";
-    
-    // first index of '.'
-    int i = version1.indexOf('.');
-    int j = version2.indexOf('.');
+        int i = version1.indexOf('.');
+        int j = version2.indexOf('.');
 
-    while (i != -1 && j != -1) {// both have more '.'
+        while (i != -1 && j != -1) {// both have more '.'
 
-      s1 = version1.substring(0, i);
-      s2 = version2.substring(0, j);
+            s1 = version1.substring(0, i);
+            s2 = version2.substring(0, j);
 
-      // compare the value on current level
-      if (Integer.valueOf(s1) > Integer.valueOf(s2)) {
-        return 1;
-      }
-      if (Integer.valueOf(s1) < Integer.valueOf(s2)) {
-        return -1;
-      } else {// equal on this level
-
-        version1 = version1.substring(i + 1);
-        version2 = version2.substring(j + 1);
-
-        i = version1.indexOf('.');
-        j = version2.indexOf('.');
-      }
-
-    }
-
-    if (i != -1) { // v1 has more '.'
-
-      s1 = version1.substring(0, i);
-      version1 = version1.substring(i + 1);
-
-    } else {
-
-      s1 = version1;
-      version1 = "";
-    }
-
-    if (j != -1) { //or else v2 has more '.'
-
-      s2 = version2.substring(0, j);
-      version2 = version2.substring(j + 1);
-    } else {
-      
-      s2 = version2;
-      version2 = "";
-    }
-
-    if (Integer.valueOf(s1) > Integer.valueOf(s2)) {
-      return 1;
-    }
-    if (Integer.valueOf(s1) < Integer.valueOf(s2)) {
-      return -1;
-    } 
-    
-    else { //equal on this level
-
-      StringBuilder s = new StringBuilder();
-
-      if (!version1.isEmpty()) { // more chars on version1
-
-        for (int x = 0; x < version1.length(); x++) {
-
-          if (version1.charAt(x) != '.') { // copy the digit chars left
-
-            s.append(version1.charAt(x));
-          }
-        }
-        if (Integer.valueOf(s.toString()) > 0) {
-          return 1;
-        }
-        return 0;
-
-
-      }
-
-      if (!version2.isEmpty()) { // or else more chars on version2
-
-        if (!version2.isEmpty()) { // more chars on version1
-
-          for (int x = 0; x < version2.length(); x++) {
-
-            if (version2.charAt(x) != '.') { // copy the digit chars left
-
-              s.append(version2.charAt(x));
+            if (Integer.valueOf(s1) > Integer.valueOf(s2)) {
+                return 1;
             }
-          }
-          if (Integer.valueOf(s.toString()) > 0) {
-            return -1;
-          }
-          return 0;
+            if (Integer.valueOf(s1) < Integer.valueOf(s2)) {
+                return -1;
+            } else {// equal on this level
 
+                version1 = version1.substring(i + 1);
+                version2 = version2.substring(j + 1);
+
+                i = version1.indexOf('.');
+                j = version2.indexOf('.');
+            }
 
         }
 
-      }
-      if (version1.isEmpty() && version2.isEmpty()) {
-        return 0;
-      } else if (version1.isEmpty()) {
-        return -1;
-      } else if (version2.isEmpty()) {
-        return 1;
-      }
-      return Integer.valueOf(version1) - Integer.valueOf(version2);
+        if (i != -1) { // v1 has more '.'
+            s1 = version1.substring(0, i);
+            version1 = version1.substring(i + 1);
+        } else {
+            s1 = version1;
+            version1 = "";
+        }
 
+        if (j != -1) { //or else v2 has more '.'
+            s2 = version2.substring(0, j);
+            version2 = version2.substring(j + 1);
+        } else {
+            s2 = version2;
+            version2 = "";
+        }
+
+        if (Integer.valueOf(s1) > Integer.valueOf(s2)) {
+            return 1;
+        }
+        if (Integer.valueOf(s1) < Integer.valueOf(s2)) {
+            return -1;
+        } else { //equal on this level
+
+            if (!version1.isEmpty()) { // more chars on version1 (version2 must be empty now)
+
+                for (int x = 0; x < version1.length(); x++) {
+
+                    if (version1.charAt(x) != '.' && version1.charAt(x) != '0') {
+                        return 1;
+                    }
+                }
+                return 0;
+            }
+
+            if (!version2.isEmpty()) { // or else more chars on version2 (version1 must be empty now)
+            
+                for (int x = 0; x < version2.length(); x++) {
+
+                    if (version2.charAt(x) != '.' && version2.charAt(x) != '0') {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
+            
+            if (version1.isEmpty() && version2.isEmpty()) {
+                return 0;
+            } 
+
+        }
+        return Integer.valueOf(version1) - Integer.valueOf(version2);
     }
-  }
 
+**Approach 2** Slower
+1- split two input strings into arrays
+2- compare arrays at each position till at least one of the arrays is finished
+3- check if the unfinished array contains any non-zero element 
+
+**Code**
+
+    public int compareVersion(String version1, String version2) {
+        
+        String[] a1 = version1.split("[.]"); // not '.' or "." !!! a dot is not a common delimiter, must use [.] or \\. 
+        String[] a2 = version2.split("[.]");
+        
+        int i;
+        
+        for (i = 0; i < Math.min(a1.length, a2.length); i++){
+            if (Integer.valueOf(a1[i]) < Integer.valueOf(a2[i])) return -1;
+            if (Integer.valueOf(a1[i]) > Integer.valueOf(a2[i])) return 1;
+        }
+        if (i < a1.length) {
+            for (int j = i; j < a1.length; j++){
+                if (Integer.valueOf(a1[j]) > 0) return 1;
+            }
+            return 0;
+        }
+        
+        if (i < a2.length) {
+            for (int j = i; j < a2.length; j++){
+                if (Integer.valueOf(a2[j]) > 0) return -1;
+            }
+            return 0;
+        }
+        
+        return 0;
+    }
 
 66. Plus One
 
@@ -202,7 +206,7 @@ Explanation: The array represents the integer 123.
 
 **Code:**
 
-    public int[] plusOne(int[] digits) {
+public int[] plusOne(int[] digits) {
         
     for (int i = digits.length - 1; i >= 0; i--) {
 
@@ -220,22 +224,17 @@ Explanation: The array represents the integer 123.
 
           result[0] = 1;
 
-          for (int j = 1; j < result.length-1; j++) {
+          for (int j = 1; j < result.length; j++) {
 
             result[j] = 0;
           }
-
           return result;
-
-
         }
-
-      }
-      
+      }    
     }
 
     return digits;
-    }
+}
 
 **8. String to Integer (atoi)**
 
@@ -288,90 +287,71 @@ Explanation: The number "-91283472332" is out of the range of a 32-bit signed in
 
 **Approach:**
 
-- The instruction is super unclear. 
-
 - a valid number would be a '+' or '-' at the head of a trimmed string with digits immediately following it, or a digit at the head. e.g. "+12..", "-12..", "12..", "   -12..", "    +12.." "   12..) 
 
 
 **Code:**
 
   public static int myAtoi(String str) {
-
-    int res = 0;
-    str = str.trim();
-    if (str.isEmpty()) return res;
-
-    int i = 0;
-    boolean isNegative = false;
-
-    if (!(str.charAt(0) == '+' || str.charAt(0) == '-' || Character.isDigit(str.charAt(0)))){
-
-      return res;
-    }
-    else if (str.charAt(0) == '-') {
-
-      isNegative = true;
-      i++;
-    }
-
-    else if (str.charAt(0) == '+'){
-
-      i++;
-    }
-
-    for (; i < str.length(); i++){
-
-      //if ((str.charAt(i) == '+' && str.charAt(i-1) == '-') || (str.charAt(i) == '-' && str.charAt(i-1) == '+')) return res;
-
-      if(Character.isDigit(str.charAt(i))) {
-
-        int j  = i;
-
-        while (j < str.length() && Character.isDigit(str.charAt(j))) {
-
-          int digit = str.charAt(j) - '0';
-
-          if (!isNegative){
-
-            if (res > (Integer.MAX_VALUE - digit)/10) {
-
-              return Integer.MAX_VALUE;
-            }
-
-          }
-          else {
-
-            // overflow: Integer.MAX_VALUE + 1; res * 10 + digit. cannot simply put (long) ahead to handle overflow
-
-            if (res > ((Integer.MAX_VALUE - digit)/10)){
-
-              // when res * 10 + digit = Integer.MAX_VALUE + 1, then -(res * 10 + digit) = Integer.MIN_VALUE
-              // otherwise -(res * 10 + digit) overflow, also return Integer.MIN_VALUE
-              return Integer.MIN_VALUE;
-            }
-
-          }
-
-          res = res * 10 + digit;
-
-          j++;
-
+        
+        int res = 0;
+        str = str.trim();
+        if (str.isEmpty()) return res;
+        
+        int i = 0;
+        boolean isNegative = false;
+        // not operator or digit
+        if (!(str.charAt(0) == '+' || str.charAt(0) == '-' || Character.isDigit(str.charAt(0)))){
+            
+            return res;
+        } 
+        else if (str.charAt(0) == '-') {
+            
+            isNegative = true;
+            i++;
         }
+        
+        else if (str.charAt(0) == '+'){
+            
+            i++;
+        }
+            
+        if(i < str.length() && Character.isDigit(str.charAt(i))) {
+                
+            int j  = i;
+                
+            while (j < str.length() && Character.isDigit(str.charAt(j))) {
+                    
+                int digit = str.charAt(j) - '0';
 
-        break;
-      }
+                if (!isNegative){
+                    // check for overflows before resetting value of res
+                    //cannot simply put (long) ahead to handle overflow
+                    if (res > (Integer.MAX_VALUE - digit)/10) { 
 
-      else break; // if the char next to '-'/'+' or at the head is not numerical digits, returns 0: "+-2", "-   2", "word 2)
+                        return Integer.MAX_VALUE;
+                    }
+                }
+                else {
+                    // when res * 10 + digit >= Integer.MAX_VALUE + 1, return Integer.MIN_VALUE, thus
+                    // when res * 10 + digit > Integer.MAX_VALUE return Integer.MIN_VALUE
+                    if (res > ((Integer.MAX_VALUE - digit)/10)){ // overflows || == MIN
 
-    }
+                        return Integer.MIN_VALUE;
+                    }
+                }
 
-    if (isNegative) {
-
-      res = 0 -res;
-
-    }
-
-    return res;
+                res = res * 10 + digit; 
+                j++;
+            }
+        }
+        
+        if (isNegative) {
+                        
+            res = -res;
+        }    
+            
+        return res;
   }
 
 **258. Add Digits**
