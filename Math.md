@@ -518,22 +518,38 @@ Both num1 and num2 contain only digits 0-9.
 Both num1 and num2 do not contain any leading zero, except the number 0 itself.
 You must not use any built-in BigInteger library or convert the inputs to integer directly.
 
+**Approach**
+
+https://www.youtube.com/watch?v=hDueaAjITi4&ab_channel=happygirlzt
+
+           1  2  3  num1  j
+           4  5  6  num2  i
+------------------------------
+           7  3  8
+        6  1  5
+     4  9  2  
+length of res array:  (length1 + length2 - 1) ~ (length1 + length2)
+When num2 has only one digit, the length of res of either length1(e.g. 12*5) or (length1+1)(e.g.12*9)
+For every extra digit of num2, the length of res increment by 1
+Therefor the possible longest length of res array is (length1+1) + (length2-1) = (length1 + length2)
+
+
 **Code:**
 
     public String multiply(String num1, String num2) {
         
-        int firstLength = num1.length();
-        int secondLength = num2.length();
+        int length1 = num1.length();
+        int length2 = num2.length();
         
         StringBuilder sb = new StringBuilder();
-        int[] resArr = new int[firstLength + secondLength]; // !!!
+        int[] resArr = new int[length1 + length2]; // !!!
         
-        for(int i= firstLength-1; i>=0; i-- ){
-            for(int j= secondLength-1; j>=0; j-- ){
+        for(int i= length2-1; i>=0; i-- ){
+            for(int j= length1-1; j>=0; j-- ){
                 int temp = (num1.charAt(i)-'0')*(num2.charAt(j)-'0');
                 temp += resArr[i+j+1];
-                resArr[i+j+1] = temp%10;
-                resArr[i+j] += temp/10;
+                resArr[i+j+1] = temp%10; // current digit
+                resArr[i+j] += temp/10; // carry
             }
         }
         boolean nonZeroFound = false;
@@ -574,17 +590,20 @@ The divisor will never be 0.
 Assume we are dealing with an environment which could only store integers within the 32-bit signed integer range: [−231,  231 − 1]. For the purpose of this problem, assume that your function returns 231 − 1 when the division result overflows.
 
 
-Approach: Bit-Manipulation
+Approach: Bit-Manipulation https://www.youtube.com/watch?v=uD1Cw1JbD8E&ab_channel=basketwangCoding
 
-1- shift the divisor by 1 repeatedly till it's smaller than dividend.
+1- shift the divisor by 1 repeatedly till it's smaller than dividend. num << 1 = num * 2
 
 2- record the multiple, which is 1 << shift-1
 
-3- set the dividend to dividend - multiple * divisor, and repeat the the above code till d < v
+3- set the dividend to (dividend - multiple * divisor), and repeat the the above code till d < v
+
+4- simply deducting by divisor causes Time Limit Exceeded 
 
 **Code:**
 
     public int divide(int dividend, int divisor) {
+
         if (divisor == dividend) return 1;
         if (dividend == 0) return 0;
         if (divisor == 1) return dividend; 
@@ -606,19 +625,16 @@ Approach: Bit-Manipulation
         while (d >= v) {
             
             int shift = 0;
-            while (d >= v << shift) {
+            while (d >= v << shift) { // v is not modified
                 
                 shift++;
             }
             
-            res += 1 << (shift -1);
+            res += 1 << (shift -1);// 1 << (shift -1) to get multiple
             d -= v << (shift-1);
             
         }
-        
-        
         return sign * res;
-        
     }
 
 **69. Sqrt(x)**
@@ -659,9 +675,8 @@ Explanation: The square root of 8 is 2.82842..., and since
       else if (num < x) left = pivot + 1;
       else return pivot;
     }
-
-    return right;
-
+    return right;// now left > right, we should return the smaller number which is right
+}
 
 **Approach/Code2:** Slower
 
@@ -721,7 +736,6 @@ n is a 32-bit signed integer, within the range [−2^31, 2^31 − 1]
         for (long i = 0; i < N; i++)
             ans = ans * x;
         return ans;
-        
     }
 
 **Approach 2**: Fast Power Algorithm Recursive  O(lgn)
@@ -794,7 +808,7 @@ Output: false
         long guessSquared;
         while (left <= right) {
             x = left + (right - left) / 2;
-            guessSquared = (long)x * (long)x; // cast each x to long, long(x*x) overflows
+            guessSquared = (long)x * (long)x;  // cast each x to long, long(x*x) overflows
             if (guessSquared == num) {
                 return true;
             }
@@ -840,8 +854,8 @@ Explanation: There are 4 prime numbers less than 10, they are 2, 3, 5, 7.
             return 0;
         }
         boolean[] ps = new boolean[n];
-        ps[0] = false;
-        ps[1] = false;
+        //ps[0] = false;
+        //ps[1] = false;
         for(int i = 2; i < ps.length; i++){
             ps[i] = true;
         }
@@ -999,16 +1013,16 @@ A solution set is:
 
 1- sort the array
 
-2- at each position in the array, assume the triplet starts with the current number, and try find the twoSum target among the following elements using two pointers
+2- at each position in the array, assume the triplet starts with the current number, and try find the twoSum target among the following elements using two pointers. For example [-4, -2, -1, 0, 1], when at index 0, we have checked combinations including [-4,-2],[-4,-1],[-4,0],[-4,1], so when we at index 1, we don't need to check the combination including [-2,-4]
 
 3- when traversing the array, as well as when moving the two pointers, skip duplicates because "The solution set must not contain duplicate triplets."
 
 Code: 
 
     public List<List<Integer>> threeSum(int[] nums) {
-        if (nums.length < 3 || nums == null) return list;
-        Arrays.sort(nums);
         List<List<Integer>> res = new ArrayList<>();
+        if (nums.length < 3 || nums == null) return res;
+        Arrays.sort(nums);
         
         for (int i = 0; i<nums.length-2; i++) {
             
@@ -1063,8 +1077,8 @@ Code:
                 int twoSum = nums[left] + nums[right];
                 if (twoSum == - start) {
                     res.add(Arrays.asList(start, nums[left], nums[right]));
-                    left = moveRight(nums, left+1);
-                    right = moveLeft(nums, right-1);
+                    left = moveRight(nums, left+1);// not left
+                    right = moveLeft(nums, right-1);// not right
                 }
                 else if (twoSum > -start){
                     right = moveLeft(nums, right-1);
@@ -1238,11 +1252,12 @@ class Solution {
 **Find all happy numbers between 1 - 1000**
 
 class Solution {
-    public List<Integers> isHappy(int n) {
+    public List<Integers> isHappy(int n) {// input not needed
         
         Set<Integer> set = new HashSet<>();
         
-        for (int i = 0; i < 1000; i++){
+        for (int i = 1; i <= 1000; i++){
+            n = i;
             Set<Integer> seen = new HashSet<>();
             // for each number != 1    
             while (n > 1){
@@ -1257,7 +1272,7 @@ class Solution {
                     break;
                 }
                 if (sum < n){
-                    if(set.contains(sum)){
+                    if(set.contains(sum)){// sum is a happy number
                         set.add(n);
                     }
                     break;
