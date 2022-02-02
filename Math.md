@@ -1367,22 +1367,14 @@ class Solution {
                 nums[j] /= 2;
             }
             int zeros = n - ones;
-            res += zeros * ones;
+            res += zeros * ones;// e.g.[0,0,...1,1,...] say we have X 0s and Y 1s, the distance between the first 0 and each of the 1s is 1, so total distance is Y*1, and we have X 0s, so total is X*Y
         }
         return res;
     }
 }
 
 825. Friends Of Appropriate Ages
-Medium
 
-253
-
-548
-
-Add to List
-
-Share
 Some people will make friend requests. The list of their ages is given and ages[i] is the age of the ith person. 
 
 Person A will NOT friend request person B (B != A) if any of the following conditions are true:
@@ -1430,7 +1422,7 @@ class Solution {
     //so A can friend request B if and only if 0.5 * age[A] + 7 < age[B] <= age[A]
     public int numFriendRequests(int[] ages) {
 
-        int[] count = new int[121];
+        int[] count = new int[121];// 0 ~ 120 years old
         for (int age: ages) count[age]++; // O(n)
 
         int ans = 0;
@@ -1440,7 +1432,6 @@ class Solution {
                 int countB = count[ageB];
                 if (ageA * 0.5 + 7 >= ageB) continue;
                 if (ageA < ageB) continue;
-                //if (ageA < 100 && 100 < ageB) continue;
                 ans += countA * countB;
                 // since one cannot friend request himself
                 if (ageA == ageB) ans -= countA;
