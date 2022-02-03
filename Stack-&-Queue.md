@@ -548,7 +548,7 @@ class Solution {
                 operand = (int) Math.pow(10, n) * (int) (ch - '0') + operand;
                 n++;
 
-            } else if (ch != ' ') { // an operator
+            } else if (ch != ' ') { // an operator or ( )
                 if (n != 0) { // has a suspended number
                     // Save the operand on the stack
                     // As we encounter some non-digit.
@@ -617,17 +617,17 @@ e.g.4: 14/2*7 (must be processed from left to right)
 
 public int calculate(String s) {
 
-    Stack<Integer> st = new Stack<>();
+    Stack<Integer> st = new Stack<>();// only push operands not operators
     s = s.trim();
     s = "+" + s;
-    char sign = '+';
+    char sign = '+'; // previous operator
     int res = 0;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
 
       if (Character.isDigit(c)) { // update the current number
         res = res * 10 + (c - '0');
-      } else if (c != ' ') { // a operator
+      } else if (c != ' ') { // an operator
 
         switch (sign) {
           case '+':
@@ -729,7 +729,7 @@ We're trying to make each operator followed by a digit, so we need to prefix a "
         
         Stack<String> st = new Stack<> ();
         int res = 0; // current number
-        char op = 'x'; // to store * or / temporarily
+        char op = 'x'; // to store previous * or /Z¸¸¸
         
         for (int i = 0; i < s.length(); i++){
             char c = s.charAt(i);
@@ -738,7 +738,7 @@ We're trying to make each operator followed by a digit, so we need to prefix a "
                 res = res * 10 +  (c - '0');
             }
             else if (c == '+' || c == '-' || c == '*' || c == '/'){
-                // op is * or /    
+                // check if previous operator is * or /    
                 if (op != 'x') {
                     if (op == '/'){
                         res = Integer.valueOf(st.pop()) / res;
@@ -766,6 +766,7 @@ We're trying to make each operator followed by a digit, so we need to prefix a "
             else res = res * Integer.valueOf(st.pop());
         }
         st.push(String.valueOf(res));
+
         // should be processed from left to right
         Stack<String> rev = new Stack<>();
         while (!st.isEmpty()) {
