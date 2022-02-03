@@ -86,14 +86,12 @@ class MyQueue {
     }
     
     /** Removes the element from in front of queue and returns that element. */
-    public int pop() {
-        int res = front;
+    public int pop() { 
         while (s1.size() > 1) {
-            front = s1.pop();
+            front = s1.pop(); // new front after popping
             s2.push(front);
         }
-        
-        s1.pop();
+        int res = s1.pop();
         while (!s2.isEmpty()){
             s1.push(s2.pop());
         }
@@ -174,7 +172,7 @@ class MyStack {
             top = q1.poll();
             q2.add(top);
         }
-        int res = q1.poll();
+        int res = q1.poll(); 
         Queue<Integer> temp = q1;
         q1 = q2;
         q2 = temp;
@@ -314,7 +312,7 @@ Output: "/c"
             switch(str){
                 case ".":// current directory, do nothing
                     break;
-                case "": // if there are two "/" in a row, will be splited as "", do nothing
+                case "": // if there are two "/" in a row, will be spplited as "", do nothing
                     break;
                 case "..": // go up by one level if possible
                     if (!s.isEmpty()){
@@ -346,7 +344,7 @@ The string "dir\n\tsubdir1\n\t\tfile1.ext\n\t\tsubsubdir1\n\tsubdir2\n\t\tsubsub
 dir
     subdir1
         file1.ext
-        subsubdir1
+        subsubdir1        
     subdir2
         subsubdir2
             file2.ext
@@ -425,7 +423,7 @@ s = "2[abc]3[cd]ef", return "abcabccdcdcdef".
         char[] chs = s.toCharArray();
         
         Stack<StringBuffer> strs = new Stack<>(); 
-        strs.push(new StringBuffer()); //push a sb for the outermost level, which is where final res to be stored
+        strs.push(new StringBuffer()); //an empty sb for the outermost level, which is where final res to be stored
 		
         Stack<Integer> cnts = new Stack<>();
         int num = 0;// current number
