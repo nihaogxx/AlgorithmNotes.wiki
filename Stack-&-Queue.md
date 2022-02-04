@@ -1686,12 +1686,14 @@ class MedianFinder {
     /** initialize your data structure here. */
     public MedianFinder() {
         greaters = new PriorityQueue<>(); // min heap by default
-        smallers = new PriorityQueue<>(new Comparator<Integer>(){
-            @Override
-            public int compare(Integer a, Integer b){
-                return b-a;
-            }
-        });
+        smallers = new PriorityQueue<>((a, b) -> b - a);
+
+//        smallers = new PriorityQueue<>(new Comparator<Integer>(){
+//            @Override
+//            public int compare(Integer a, Integer b){
+//                return b-a;
+//            }
+//        });
     }
     
     public void addNum(int num) {
