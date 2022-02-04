@@ -31,17 +31,14 @@ class MinStack {
     
     public void push(int x) {
         stack.push(x);
-        if (minStack.isEmpty() || x <= minStack.peek()) {
-            minStack.push(x);
-        }
+        int min = (minStack.isEmpty()) ? 0 : minStack.peek();
+        minStack.push(x < min ? x : min);
     }
     
     
     public void pop() {
-        if (stack.peek().equals(minStack.peek())) {
-            minStack.pop();
-        }
-        stack.pop();
+         maxStack.pop();
+         return stack.pop();
     }
     
     
@@ -804,6 +801,7 @@ Example 1:
 Given s = "324",
 
 You should return a NestedInteger object which contains a single integer 324.
+
 Example 2:
 
 Given s = "[123,[456,[789]]]",
@@ -910,10 +908,20 @@ Return a NestedInteger object containing a nested list with 2 elements:
 **Code:**
 
     public NestedInteger deserialize(String s) {
-        int len = s.length();
-        List<NestedInteger> stack = new ArrayList<>();
+
+        //"[123,456,[788,799,833],[[]],10,[]]"
+        // [123,[456]] VS [123,456]
+        // [123,[456]] -> 
+        // new NI.add(new NI(123))
+        //       .add(new NI.add(new NI(456))
+        // [123,456] ->
+        // new NI.add(new NI(123))
+        //       .add(new NI(456))
         
-        stack.add(new NestedInteger());
+        if (s.charAt(0) != '[') return new NestedInteger(Integer.valueOf(s));
+        
+        int len = s.length();
+        Stack<NestedInteger> stack = new Stack<>();
         
         int i = 0;
         
@@ -932,21 +940,24 @@ Return a NestedInteger object containing a nested list with 2 elements:
                     number *= -1;
                 }
                 
-                stack.get(stack.size() - 1).add(new NestedInteger(number));
+                stack.peek().add(new NestedInteger(number));
                 
                 continue; // i has already been incremented
                 
             } else if (s.charAt(i) == '[') {
-                stack.add(new NestedInteger());
+                stack.push(new NestedInteger());
             } else if (s.charAt(i) == ']') {
-                NestedInteger removed = stack.remove(stack.size() - 1);
-                stack.get(stack.size() - 1).add(removed);
+                NestedInteger removed = stack.pop();
+                if (!stack.isEmpty()){
+                    stack.peek().add(removed);
+                }  
+                else stack.push(removed); // the outmost []
             } 
-            
             i++;
         }
-        
-        return stack.get(0).getList().get(0); //we pushed a NestedInteger({}) into the stack before traversing s
+        return stack.pop();
+        // we can also push a NestedInteger({}) into the stack before traversing s
+        // then return stack.pop().getList().get(0); cuz final result is added to it as the the first element
         e.g.[123,[456,[789]]] -> {[123,[456,[789]]]};  "123" -> {"123"}
     }
 
@@ -1157,7 +1168,7 @@ Explanation: Another possible reconstruction is ["JFK","SFO","ATL","JFK","ATL","
         
         PriorityQueue<String> nexts = map.get(curr);
         while(nexts != null && !nexts.isEmpty()){ // [["JFK","KUL"],["JFK","NRT"],["NRT","JFK"]]
-            String next = nexts.poll();
+            String next = nexts.poll();//visited
             dfs(map, res, next);
         }
         res.add(0, curr);
@@ -1224,8 +1235,8 @@ public class NestedIterator implements Iterator<Integer> {
 
     @Override
     public Integer next() { // we always call hasNext() first in main method so no need to justify here again.
+        // check outer iterator to see if the current element is an integer or list, if we are within a list, return inner iterator
         return (itg.isInteger()) ? itg.getInteger() : nestItr.next();
-       
     }
 
     @Override
@@ -1234,13 +1245,14 @@ public class NestedIterator implements Iterator<Integer> {
         if (nestItr != null && nestItr.hasNext()){ // the inner nested list has a next integer
             return true;
         }
+        // current inner list has no more next, going out of the list and continuing with the outer list
         while(itr.hasNext()){ // "[[], 2]" 
             itg = itr.next();
             if (itg.isInteger()) { // return true when see an integer (it's like a base case)
                 return true;
             }
-            // a nested list
-            // initialize(nestItr=null)/reinitialize(!nestItr.hasNext()) the inner iterator
+            // encounter another nested list
+            // reinitialize the inner iterator(move the inner iterator to the new nested list
             nestItr = new NestedIterator(itg.getList()); 
             // call hasNext() recursively on nestItr till we find an integer
             if (nestItr.hasNext()){
@@ -1401,7 +1413,7 @@ class FreqStack {
     HashMap<Integer, Integer> freq; // mapping between numbers and their frequencies
     HashMap<Integer, Stack<Integer>> group; // mapping between frequencies and a stack of numbers of particular frequency
     int max;
-    // Stack<Integer> s;
+
     public FreqStack() {
         this.freq = new HashMap<>();
         this.group = new HashMap<>();
@@ -1410,9 +1422,16 @@ class FreqStack {
     
     public void push(int x) {
         int count = freq.getOrDefault(x, 0) + 1;
+
+        // increase frequency
         freq.put(x, count);
+
+        // update group map
         group.computeIfAbsent(count, k -> new Stack<Integer>()).push(x);
-        // group.put(count, group.get(count).push(x));
+        // group.computeIfAbsent(count, k -> new Stack<Integer>())
+        // group.get(count).push(x)
+
+        // update max
         if (count > max){
             max = count;
         }
@@ -1427,7 +1446,10 @@ class FreqStack {
             max--;
         }
         freq.put(top, freq.get(top)-1);
-        
+        //no need to update the group map cuz when we push 5 three times, 5 is pushed into the stacks for freq1, freq2, and freq3
+        // 1 - <5,7,4>
+        // 2 - <5,7>
+        // 3 - <5>
         return top;
     }
 }
@@ -1519,16 +1541,18 @@ The last four operations won't be called when stack is empty.
         public int popMax() {
             int max = peekMax();
             Stack<Integer> buffer = new Stack();
-            while (top() != max) buffer.push(pop());
+            while (top() != max) buffer.push(pop()); // not buffer.push(stack.pop())!!! 
             pop();
-            while (!buffer.isEmpty()) push(buffer.pop());
+            while (!buffer.isEmpty()){
+                  push(buffer.pop()); // not stack.push(buffer.pop())!!!
+            }
             return max;
         }
     }
 
 **Code2:** . O(lg(n)) TreeMap + DoubleLinkedList
 
-    TreeMap<Integer, List<Node>> map;
+    TreeMap<Integer, List<Node>> map; // store elements in natural ascending order
     DoubleLinkedList dll;
 
     public MaxStack() {
@@ -1556,7 +1580,7 @@ The last four operations won't be called when stack is empty.
     }
 
     public int peekMax() {
-        return map.lastKey();
+        return map.lastKey();// Returns the last (highest) key currently in this map.
     }
 
     public int popMax() {
@@ -1583,7 +1607,8 @@ class DoubleLinkedList {
         Node x = new Node(val);
         x.next = tail;
         x.prev = tail.prev;
-        tail.prev = tail.prev.next = x;
+        tail.prev = x;
+        x.prev.next = x;
         return x;
     }
 
@@ -1685,8 +1710,6 @@ class MedianFinder {
             // move the greatest in smallers to greaters
             greaters.add(smallers.poll());
         }
-        
-        
     }
     
     public double findMedian() {
