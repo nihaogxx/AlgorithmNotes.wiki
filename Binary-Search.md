@@ -1,3 +1,6 @@
+**Tips**
+- use while (start + 1 < end) to avoid overflow or situations when start >= end
+- use while (start <= end) for finding target and exclude mid when moving start/end -> start = mid-1; end = mid-1
 
 **278. First Bad Version** Easy
 
@@ -29,17 +32,18 @@ public class Solution extends VersionControl {
     
     
     public int helper(int start, int end){
-        while(start < end){ // cannot = here, may lead to ETL when start overflows, start always = end 
+        while(start < end){ // cannot = here, may lead to ETL 
             int mid = start + (end - start) / 2; // (start + end)/2 may lead to int overflow, e.g. start = end = 2147483647
             
             if (!isBadVersion(mid)){
                 start = mid + 1; // may overflow here, but doesnt matter cuz if start overflows then start = end = max, will break next round.
             }
             else { // isBadVersion(mid)
-                end = mid;
+                end = mid;// if while (start = end), when start = mid and end = start + 1, now end = mid = start. going to the loop again, it is always mid = start = end -> ETL
             }
         }
-        // start = end. return -1 when there is no bad version
+        // when out of the loop, start = end
+
         return (isBadVersion(start)) ? start : -1;
     }
 }
@@ -77,7 +81,28 @@ Example 2:
 Input: [1,3,5,6], 2
 Output: 1
 
-**Code:**
+**Code1:** Best
+
+    public int searchInsert(int[] nums, int target) {
+        return helper(nums, 0, nums.length-1, target);
+    }
+    
+    public int helper(int[] nums, int start, int end, int target){
+        
+        while (start + 1 < end) {// start < end when breaks
+            int mid = start + (end - start)/2;
+            if (nums[mid] == target) return mid;
+            
+            if (nums[mid] < target)  start = mid;
+            else end = mid;
+        }
+        if (target <= nums[start]) return start;
+        else if (target <= nums[end]) {
+            return end;
+        } else return end+1; 
+    }
+
+**Code2:**
 
 class Solution {
 
@@ -169,10 +194,10 @@ class Solution {
         while (start <= end) {
             int pivot = (start + end) / 2;
             // when there are only two elements, the second one must be the pivot cuz we have 
-            //ruled out the possibility that there is no rotation (pivot is at the first position) 
+            //ruled out the possibility that there is no rotation (pivot is at position 0) 
             //at the first line of code. so we actually will never hit the case where start = end.
             if (nums[pivot] > nums[pivot + 1])
-                return pivot + 1;
+                return pivot + 1; // not pivot!
             
             else {
                 if (nums[pivot] < nums[start]) //pivot is at left part
@@ -238,15 +263,15 @@ public int search(int[] nums, int target) {
       int mid = start + (end - start) / 2;
       if (nums[mid] == target) return mid;
       else if (nums[mid] > nums[start]) { // left part is unrotated
-        if (target >= nums[start] && target <= nums[mid]) end = mid-1; 
-        else start = mid + 1;
+        if (target >= nums[start] && target < nums[mid]) end = mid-1;  // excluding mid cuz mid is checked already
+        else start = mid + 1; // 4 5 6 7 8 1 2 3 (mid = 7, target = 8) || 4 5 6 7 8 1 2 3 (mid = 7, target = 2) -> 8 1 2 3
       }
       else {// right part is unrotated
-        if (target <= nums[end] && target >= nums[mid]) start = mid+1;
+        if (target <= nums[end] && target > nums[mid]) start = mid+1;
         else end = mid - 1;
       }
     }
-
+    // only two elements left
     if (nums[start] == target) return start;
     if (nums[end] == target) return end;
     return -1;
@@ -292,8 +317,8 @@ class Solution {
             } else if (nums[mid] < nums[left]) {
                 if (nums[mid] <= target && nums[right] >= target) left = mid + 1;
                 else right = mid - 1;
-            } else {
-                // cut left off cuz nums[left] = nums[mid] and nums[mid] was checked not = taget 
+            } else { // 5 6 7 5 5 5 5 || 555555
+                // cut left off cuz nums[left] = nums[mid] and nums[mid] was checked not = target 
                 // so no need to check nums[left]
                 left++;
             }
@@ -341,21 +366,22 @@ class Solution {
         // otherwise cause indexOutOfBounds exception on (nums[mid] > nums[mid+1])
         if (nums[start] < nums[end]) return 0; 
         
-        while (start <= end) {
+        while (start + 1 < end) {
             int mid = start + (end - start)/2;
             if (nums[mid] > nums[mid+1]){
                 return mid+1;
             }
             else {
                 if (nums[mid] < nums[start]){ // pivot is in left part
-                    end = mid - 1; 
+                    end = mid; 
                     
                 }
-                //when end - start = 1, then mid = start, and nums[mid] = nums[start], we handle it same way we handle (nums[mid] > nums[start])
                 // pivot is in left part 
-                else start = mid + 1; 
+                else start = mid; 
             }
         }
+            
+        if (nums[start] > nums[end]) return end;
         return 0;// no rotation
     }
     
@@ -393,11 +419,31 @@ Your solution should be in logarithmic complexity.
 
 1- since the num[0] and nums[n] can be a peak too, so the peak of a descending array is its head and the peak of an ascending array is its end.
 
-2- we find the mid point and see weather it's on a descending or ascending array by comparing nums[mid] to nums[mid+1]. 
+2- we find the mid point and see whether it's on a descending or ascending array by comparing nums[mid] to nums[mid+1]. 
 
 3- if ascending (nums[mid+1] > nums[mid]), then peak must be on the right, else on the left.
 
-**Code:**
+**Code1:**
+
+    public int findPeakElement(int[] nums) {
+        
+        if(nums == null || nums.length == 0) return -1;
+        if (nums.length == 1) return 0;
+        if (nums.length == 2) return (nums[1] > nums[0]) ? 1 : 0;
+        
+        int start = 0, end = nums.length-1;
+        while (start + 1 < end){
+            int mid =  start + (end-start)/2;
+            if (nums[mid] > nums[mid+1]){ // on a descending array
+                end = mid;
+            }else start = mid;
+        }
+        // keep start and end
+        return (nums[end] > nums[start]) ? end : start;
+        
+    }
+
+**Code2:**
 
     public int findPeakElement(int[] nums) {
         
@@ -420,7 +466,7 @@ Your solution should be in logarithmic complexity.
     public int findPeakElement(int[] nums) {
 
         for (int i = 0; i < nums.length - 1; i++) {
-            if (nums[i] > nums[i + 1])
+            if (nums[i] > nums[i + 1]) // only moves i when nums[i] < nums[i+1]
                 return i;
         }
         return nums.length - 1;
