@@ -578,7 +578,7 @@ Output: [-1,-1]
     }
 
 
-**658. Find K Closest Elements** Medium
+**658. Find K Closest Elements** Medium https://www.youtube.com/watch?v=3ifFNvdfjyg
  sorted array, two integers k and x, find the k closest elements to x in the array. The result should also be sorted in ascending order. If there is a tie, the smaller elements are always preferred.
 
 Example 1:
@@ -635,7 +635,7 @@ class Solution {
     }
 }
 
-**410. Split Array Largest Sum** Hard
+**410. Split Array Largest Sum** Hard  https://www.youtube.com/watch?v=_k-Jb4b7b_0&t=911s
 
 Given an array which consists of non-negative integers and an integer m, you can split the array into m non-empty continuous subarrays. Write an algorithm to minimize the largest sum among these m subarrays.
 
@@ -707,7 +707,7 @@ class Solution {
     }
 }
 
-**1231. Divide Chocolate** Hard
+**1231. Divide Chocolate** Hard https://www.youtube.com/watch?v=AtewfTorv0g
 
 You have one chocolate bar that consists of some chunks. Each chunk has its own sweetness given by the array sweetness.
 
