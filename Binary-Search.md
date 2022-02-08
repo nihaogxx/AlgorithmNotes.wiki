@@ -632,7 +632,10 @@ The result can be in any order.
     }
 
 
-**Approach2:** Two Sets O(m+n) - O(m+n) 
+**Approach2:** One Set O(m+n) - O(Math.Min(m,n)) 
+- have a set for one array to store digits it has
+- traverse the other array, if digit is contained in the set, add to the res list
+- remember to remove the digit from the set when we find it in the second array to avoid duplicates in res list
 
 **350. Intersection of Two Arrays II**
 
@@ -725,7 +728,7 @@ public int[] intersect(int[] nums1, int[] nums2) {
 
 **Approach2:** Sorting (faster)   O(nlogn+mlogm) - O(1)
 
-same as last problem. one way to optimize memory complexity is to use nums1 to store result.
+same as the previous problem. one way to optimize memory complexity is to use nums1 to store result.
 
 **Code:**
 
