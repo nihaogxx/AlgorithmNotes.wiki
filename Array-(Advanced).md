@@ -1995,3 +1995,231 @@ class Solution {
         // F,G
     }
 }
+
+**349. Intersection of Two Arrays** Easy
+
+Given two arrays, write a function to compute their intersection.
+
+Example 1:
+
+Input: nums1 = [1,2,2,1], nums2 = [2,2]
+Output: [2]
+
+Example 2:
+
+Input: nums1 = [4,9,5], nums2 = [9,4,9,8,4]
+Output: [9,4]
+Note:
+
+Each element in the result must be unique.
+The result can be in any order.
+
+**Approach1:** Sorting  O(nlogn + mlgm) - O(1)  Time Complexity O(n) if the array are already sorted
+
+**Code:**
+
+    public int[] intersection(int[] nums1, int[] nums2) {
+
+            public int[] intersection(int[] nums1, int[] nums2) {
+        if (nums1.length == 0 || nums2.length == 0) return new int[0];
+        
+        Arrays.sort(nums1);
+        Arrays.sort(nums2);
+        
+        List<Integer> list = new ArrayList<>();
+        int i = 0, j = 0;
+        
+        while (i < nums1.length && j < nums2.length){
+            if (nums1[i] == nums2[j]){
+                if (!list.contains(nums1[i])){
+                    list.add(nums1[i]);
+                }
+                i++;
+                j++;
+            }
+            else if(nums1[i] < nums2[j]){
+                i++;
+            }
+            else j++;
+        }
+
+        int[] res = new int[list.size()]; // can use nums1 to store result. see next problem
+        for (int x = 0; x < res.length; x++) {
+            res[x] = list.get(x);           
+        }
+        return res;
+    }
+
+
+**Approach2:** One Set O(m+n) - O(Math.Min(m,n)) 
+- have a set for one array to store digits it has
+- traverse the other array, if digit is contained in the set, add to the res list
+- remember to remove the digit from the set when we find it in the second array to avoid duplicates in res list
+
+**350. Intersection of Two Arrays II**
+
+Given two arrays, write a function to compute their intersection.
+
+Example 1:
+
+Input: nums1 = [1,2,2,1], nums2 = [2,2]
+Output: [2,2]
+
+Example 2:
+
+Input: nums1 = [4,9,5], nums2 = [9,4,9,8,4]
+Output: [4,9]
+Note:
+
+Each element in the result should appear as many times as it shows in both arrays.
+The result can be in any order.
+
+Follow up:
+
+What if the given array is already sorted? How would you optimize your algorithm? (approach2: O(m+n) if sorted - O(1))
+
+What if nums1's size is small compared to nums2's size? Which algorithm is better? (approach1 cuz we save memory by use a hashmap for only the smaller array)
+
+What if elements of nums2 are stored on disk, and the memory is limited such that you cannot load all elements into the memory at once:
+
+- If nums1 fits into the memory, we can use Approach 1 to collect counts for nums1 into a hash map. Then, we can sequentially load and process nums2.
+
+- If neither of the arrays fit into the memory, we can apply some partial processing strategies:
+
+     - Split the numeric range into subranges that fits into the memory. Modify Approach 1 to collect counts 
+       only within a given subrange, and call the method multiple times (for each subrange).
+
+     - Use an external sort for both arrays. Modify Approach 2 to load and process arrays sequentially.
+
+
+**Approach1:** HashMap  O(m+n) - O(min(m+n))
+
+For the previous problem, we used a hash set to achieve a linear time complexity. Here, we need to use a hash map to track the count for each number.
+
+We collect numbers and their counts from one of the arrays into a hash map. Then, we iterate along the second array, and check if the number exists in the hash map and its count is positive. If so - add the number to the result and decrease its count in the hash map.
+
+It's a good idea to check array sizes and use a hash map for the smaller array. It will reduce memory usage when one of the arrays is very large.
+
+Algorithm
+
+If nums1 is larger than nums2, swap the arrays.
+
+For each element in nums1:
+
+Add it to the hash map m.
+
+Increment the count if the element is already there.
+Initialize the insertion pointer (k) with zero.
+
+Iterate along nums2:
+
+If the current number is in the hash map and count is positive:
+
+Copy the number into nums1[k], and increment k.
+
+Decrement the count in the hash map.
+
+Return first k elements of nums1.
+
+For our solutions here, we use one of the arrays to store the result. As we find common numbers, we copy them to the first array starting from the beginning. 
+
+**Code:**
+
+public int[] intersect(int[] nums1, int[] nums2) {
+
+    if (nums1.length > nums2.length) {
+        return intersect(nums2, nums1);
+    }
+    HashMap<Integer, Integer> m = new HashMap<>();
+    for (int n : nums1) {
+        m.put(n, m.getOrDefault(n, 0) + 1);
+    }
+    int k = 0;
+    for (int n : nums2) {
+        int cnt = m.getOrDefault(n, 0);
+        if (cnt > 0) {
+            nums1[k++] = n;
+            m.put(n, cnt - 1);
+        }
+    }
+    return Arrays.copyOfRange(nums1, 0, k);
+}
+
+**Approach2:** Sorting (faster)   O(nlogn+mlogm) - O(1)
+
+same as the previous problem. one way to optimize memory complexity is to use nums1 to store result.
+
+**Code:**
+
+public int[] intersect(int[] nums1, int[] nums2) {
+
+    Arrays.sort(nums1);
+    Arrays.sort(nums2);
+    int i = 0, j = 0, k = 0;
+    while (i < nums1.length && j < nums2.length) {
+        if (nums1[i] < nums2[j]) {
+            ++i;
+        } else if (nums1[i] > nums2[j]) {
+            ++j;
+        } else {
+            nums1[k++] = nums1[i++];
+            ++j;
+        }
+    }
+    return Arrays.copyOfRange(nums1, 0, k);
+}
+
+
+**300. Longest Increasing Subsequence** Medium
+
+Given an unsorted array of integers, find the length of longest increasing subsequence.
+
+Example:
+
+Input: [10,9,2,5,3,7,101,18]
+Output: 4 
+Explanation: The longest increasing subsequence is [2,3,7,101], therefore the length is 4. 
+
+Note:
+
+There may be more than one LIS combination, it is only necessary for you to return the length.
+Your algorithm should run in O(n2) complexity.
+
+Follow up: Could you improve it to O(n log n) time complexity?
+
+**Approach1:** DP . O(n^2)
+
+1- use an array to store the length of the longest subsequence ending at each position
+
+2- return the max number of the array
+
+3- cannot use linear DP like we do with 376. Wiggle Subsequence, cuz one if the longest wiggles must start with the first element, but a LIS can not include the first element
+
+**Code:**
+
+public int lengthOfLIS(int[] nums) {
+        
+        if (nums == null || nums.length == 0) return 0;
+        // the length of the longest subsequence ending at each position
+        int[] dp = new int[nums.length];
+        dp[0] = 1;
+        int max = 1;
+        // subsequence ending at i 
+        // [4,10,4,3,8,9]
+        for (int i = 1; i < nums.length; i++) {
+            int maxVal = 0;
+            // subsequence ending at each position prior to i
+            for (int j = 0; j < i; j++) {
+                
+                // if nums[i] < nums[j], then nums[i] can't be the end of an ascending sequence
+                if (nums[i] > nums[j]){
+                        maxVal = Math.max(maxVal, dp[j]);
+                }
+            }
+            // find the longest previous subsequence and plus 1
+            dp[i] = maxVal + 1; 
+            max = Math.max(max, dp[i]);
+        }
+        
+        return max;
+    }
