@@ -76,6 +76,48 @@ class StockSpanner {
  */
 
 
+**496. Next Greater Element I**
+
+The next greater element of some element x in an array is the first greater element that is to the right of x in the same array.
+
+You are given two distinct 0-indexed integer arrays nums1 and nums2, where nums1 is a subset of nums2.
+
+For each 0 <= i < nums1.length, find the index j such that nums1[i] == nums2[j] and determine the next greater element of nums2[j] in nums2. If there is no next greater element, then the answer for this query is -1.
+
+Return an array ans of length nums1.length such that ans[i] is the next greater element as described above.
+
+ 
+
+Example 1:
+
+Input: nums1 = [4,1,2], nums2 = [1,3,4,2]
+Output: [-1,3,-1]
+Explanation: The next greater element for each value of nums1 is as follows:
+- 4 is underlined in nums2 = [1,3,4,2]. There is no next greater element, so the answer is -1.
+- 1 is underlined in nums2 = [1,3,4,2]. The next greater element is 3.
+- 2 is underlined in nums2 = [1,3,4,2]. There is no next greater element, so the answer is -1.
+
+**Code**
+
+    public int[] nextGreaterElement(int[] nums1, int[] nums2) {
+        
+        HashMap<Integer, Integer> nextGreater = new HashMap<>();
+        Stack<Integer> stack = new Stack<>();
+        
+        for (int num : nums2){
+            while (!stack.isEmpty() && stack.peek() < num) { // num is the next greater element of top
+                nextGreater.put(stack.pop(), num);
+            }
+            stack.push(num);
+        }
+        //reconstruct nums1
+        for (int i = 0; i < nums1.length; i++){
+            nums1[i] = nextGreater.getOrDefault(nums1[i], -1);
+        }
+        return nums1;
+    }
+
+
 **503. Next Greater Element II** Medium
 
 Given a circular array (the next element of the last element is the first element of the array), print the Next Greater Number for every element. The Next Greater Number of a number x is the first greater number to its traversing-order next in the array, which means you could search circularly to find its next greater number. If it doesn't exist, output -1 for this number.
@@ -88,31 +130,59 @@ The number 2 can't find next greater number;
 The second 1's next greater number needs to search circularly, which is also 2.
 Note: The length of given array won't exceed 10000.
 
-**Code:**  O(n) - O(n) but extra space is O(1)
+**Approach**
+
+- how to find if a string is a rotation of another string
+- "aeiou" -> "eioua"
+- duplicate "aeiou" -> "aeiouaeiou"
+- since "eioua" is a substring of "aeiouaeiou", then it is a rotation 
+
+**Code1:** O(n)-O(n) Stack https://www.youtube.com/watch?v=ARkl69eBzhY
+
+    public int[] nextGreaterElements(int[] nums) {
+        int n = nums.length;
+        int[] res = new int[n]; 
+        Arrays.fill(res, -1); 
+        Stack<Integer> stack = new Stack<>(); // push index of the current number
+        
+        // [1,2,1,1,2,1]
+        for (int i = 0; i < 2*n; i++){
+            while (!stack.isEmpty() && nums[stack.peek()] < nums[i % n]){ // i = 3,4,5
+                res[stack.pop()] = nums[i % n];
+            }
+            if(i < n) stack.push(i);
+        }
+        
+        return res;
+    }
+
+
+**Code2:**  O(n) - O(1) 
 
 class Solution {
+
     public int[] nextGreaterElements(int[] nums) {
+
         int n = nums.length;
         int[] res = new int[n]; // for the index of next greater number
         
-        for (int i = n*2 -2; i >= 0; i--){ // -2 NOT -1!!!
+        for (int i = n*2 -2; i >= 0; i--){ // -2 NOT -1!!! [1,2,3,4,1,2,3,4] -> the farthest it can go is from 4 -> [4,1,2,3]
             // set each to -1
-            res[i % n] = -1;
+            res[i % n] = -1; //[-1,-1,-1,-1]
             int j = i+1;
             while (j < n*2-1) {
                 if (nums[i%n] < nums[j%n]){
                     res[i%n] = j % n;
                     break;
                 }
-                else if (res[j%n] == -1) break;
+                else if (res[j%n] == -1) break; // (nums[i%n] > nums[j%n]) && nums[j%n] has no next greater number, then nums[i%n] has no next greater number 
                 
                 else {
-                    j = res[j%n];
+                    j = res[j%n]; // (nums[i%n] > nums[j%n]) && nums[j%n] has a next greater number, so we move j to the next greater number and compare nums[i%n] and nums[j%n] again
                 }
             }
 
         }
-        
         
         for (int i = 0; i < n; i++) {
             if (res[i] != -1){
@@ -164,9 +234,9 @@ horse -> rorse (replace 'h' with 'r')
 rorse -> rose (remove 'r')
 rose -> ros (remove 'e')
 
-**Approach:** DP
+**Approach:** DP https://www.youtube.com/watch?v=Q4i_rqON2-E
 
-1- dis[i][j] means distance from word1[0..i] to word2[0..j] i,j represents length not index
+1- dis[i][j] means distance from word1[0..i-1] to word2[0..j-1] i,j represents length not index
 
 2- at each point, we have three options: 1. replace a char, if same char then no need. 2. add a char to l1. 3. remove a char from l1
 
@@ -178,8 +248,8 @@ class Solution {
         
         int l1 = word1.length();
         int l2 = word2.length();
-        // dis[i][j] means distance from word1[0..i] to word2[0..j] i,j represents length not index
-        //since we are refering to 0-l in length, so l+1 in total
+        // dis[i][j] means distance from word1[0..i-1] to word2[0..j-1] i,j represents length not index
+        //since we are referring to 0-l in length, so l+1 in total to include empty string
         int[][] dis = new int[l1+1][l2+1];
         
         //initialize dis[i][0] and dis[0][j]
@@ -218,7 +288,7 @@ Example:
 Input: [0,1,0,2,1,0,1,3,2,1,2,1]
 Output: 6
 
-**Approach:**
+**Approach:** https://www.youtube.com/watch?v=StH5vntauyQ&t=763s
 
 1- at each building, we get the highest building on the left and that on the right, and get the min height between them, the rain trapped is (minHeight-selfHeight)
 
@@ -302,7 +372,7 @@ Input: s = "leetcode", wordDict = ["leet", "code"]
 Output: true
 Explanation: Return true because "leetcode" can be segmented as "leet code".
 
-**Code:**
+**Code:** https://www.youtube.com/watch?v=ptlwluzeC1I&t=550s
 
 compare to 472. Concatenated Words (No dp)
 
@@ -312,14 +382,14 @@ class Solution {
         Set<String> set = new HashSet<>(wordDict);
         
         boolean[] breakable = new boolean[s.length()+1];
-        breakable[0] = true; // ""
+        breakable[0] = true; // "" is breakable
         // break s at i
         for (int i = 1; i <= s.length(); i++){
             // break substring s.(0, i) at j
             for (int j = 0; j < i; j++){
                 // if substring before j is breakable
                 if (breakable[j] && wordDict.contains(s.substring(j, i))) {
-                    breakable[i] = true;
+                    breakable[i] = true;// substring(0,i-1) is breakable
                     break;
                 }
             }
