@@ -666,9 +666,11 @@ class Solution {
     // since we need the largest portion to be as small as possible, so we try to split the array evenly
     // the lower bound of max portion is the max number in the array(if m = size of array), the upper bound is sum of array(if m = 1)
     // given a candidate C, if each portion cannot exceed C, how many groups(k) we can get? 
+    // why it cannot exceed C (<=C) but not just exceeds C? cuz we are looking for the minimum, so we give it an upper bound and try to minimize the upperbound
     // case1: if k > m, it means C is too small, we move the lower bound -> return false
     // case2: if k < m, it means C is too large, we move the upper bound -> return true
     // case3: if k = m, we try to find a smaller valid C, we move the upper bound  -> return true
+    // e.g. [10,12,10|12,12,9|10,12,10] -> a valid C = 25, but it can be even smaller which is 23, 24
 
     public int splitArray(int[] nums, int m) {
         
@@ -682,7 +684,7 @@ class Solution {
         while (lo < hi){
             int mid = lo + (hi-lo)/2;
             if (canDivide(nums, mid, m)){ // case2 or case3
-                hi = mid;
+                hi = mid; // it's mid not mid-1 cuz canDevide include case3(C is valid), so mid can be the final result
             }
             else lo = mid + 1; // case1
         }
@@ -690,8 +692,9 @@ class Solution {
         return lo;
     }
     
-    private boolean canDivide(int[] nums, int val, int m){//divide into as few groups as possible
-        int sum = 0, count = 1;
+    private boolean canDivide(int[] nums, int val, int m){//divide into as fewer groups as possible
+
+        int sum = 0, count = 1; // count starts as 1 cuz we increase count only when encounter a new portion. if start as 0, the last portion will not be counted because no new portion follows it. Another way to think is that when we increment count, we are counting the current portion not the previous portion, and originally the first number is the first portion by itself 
         
         for (int i : nums){
             if (sum + i > val){
@@ -738,9 +741,11 @@ Explanation: You can divide the chocolate to [1,2,2], [1,2,2], [1,2,2]
 
 class Solution {
     public int maximizeSweetness(int[] sweetness, int K) {
+
     // since we need the smallest portion to be as large as possible, so we try to split the array evenly
     // the lower bound of min portion is the min number in the array(if k = size of array), the upper bound is sum of array(if k = 1)
     // given a candidate C, if each portion can just exceed C, how many groups(n) we can get? 
+    // why it just exceeds C (>C) instead of cannot exceed C? cuz we are looking for the max, so we give it a lower bound and try to maximize the lower bound
     // case1: if n > m, it means C is too small, we move the lower bound -> return true
     // case2: if n = m, we try to find a larger valid C, we move the lower bound -> return true
     // case3: if n < m, it means C is too large, we move the upper bound -> return false
@@ -772,7 +777,7 @@ class Solution {
         for (int i : nums){
             sum += i; 
             if (sum >= val){ // equal or just exceeds C
-                count++; // i is the start of a new portion
+                count++; // i is the end of current portion
                 sum = 0;
             }
         }
