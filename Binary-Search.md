@@ -745,7 +745,7 @@ class Solution {
     // since we need the smallest portion to be as large as possible, so we try to split the array evenly
     // the lower bound of min portion is the min number in the array(if k = size of array), the upper bound is sum of array(if k = 1)
     // given a candidate C, if each portion can just exceed C, how many groups(n) we can get? 
-    // why it just exceeds C (>C) instead of cannot exceed C? cuz we are looking for the max, so we give it a lower bound and try to maximize the lower bound
+    // why it equals or just exceeds C (>=C) instead of cannot exceed C? cuz we are looking for the max, so we give it a lower bound and try to maximize the lower bound
     // case1: if n > m, it means C is too small, we move the lower bound -> return true
     // case2: if n = m, we try to find a larger valid C, we move the lower bound -> return true
     // case3: if n < m, it means C is too large, we move the upper bound -> return false
