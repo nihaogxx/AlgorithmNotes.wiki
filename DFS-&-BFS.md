@@ -1,4 +1,4 @@
-**127. Word Ladder Medium**
+**127. Word Ladder Medium** https://www.youtube.com/watch?v=vWPCm69MSfs
 
 Given two words (beginWord and endWord), and a dictionary's word list, find the length of shortest transformation sequence from beginWord to endWord, such that:
 
@@ -25,7 +25,7 @@ Output: 5
 Explanation: As one shortest transformation is "hit" -> "hot" -> "dot" -> "dog" -> "cog",
 return its length 5.
 
-**Approach:**  BFS  Time O(numberOfWords * lenOfWord * 26) - Space O(numberOfWords + lenOfWord):  Queue for BFS in worst case would need space for all words, for each word we have a **temporary** array of the size of word 
+**Approach:**  BFS  Time O(lenOfWordList * lenOfBeginWord * 26) - Space O(lenOfWordList * lenOfBeginWord):  Queue for BFS in worst case would need space for all words in the WordList, for each word we have a **temporary** array of the size of word 
 
 1- create a set to store all the words in dict so we can easy access to word and avoid duplicates
 
@@ -35,34 +35,34 @@ return its length 5.
 
 4- increment level by one for the next level.
 
-**Code:**  BFS
+**Code:**  BFS (need the shortest path so use BFS)
 
 class Solution {
     public int ladderLength(String beginWord, String endWord, List<String> wordList) {
-        
+        if (!dict.contains(endWord)) return 0;
         Set<String> set = new HashSet<>(wordList);  // create a set from wordList
         Queue<String> q = new LinkedList<>();
         q.add(beginWord);
         int level = 0;
         
-        while (!q.isEmpty()) {
+        while (!q.isEmpty()) { // worst case for complexity is lenOfWordList
             int size = q.size(); // size of each level
             
-            while (size-- > 0){
+            while (size-- > 0){ // = while(size>0) { size--; ...}
                 String word = q.poll();
                 if (word.equals(endWord)) {
                     return level + 1;
                 }
                 char[] wordUnit = word.toCharArray(); // string cannot be modified
                 // traverse the array and replace each char with a - z, if the modified string is contained in set, then add it to q
-                for (int i = 0; i < wordUnit.length; i++){
+                for (int i = 0; i < wordUnit.length; i++){ // lenOfWord
                     char cur = wordUnit[i];
-                    for (char c = 'a'; c <= 'z'; c++){
+                    for (char c = 'a'; c <= 'z'; c++){// 26
                         wordUnit[i] = c;
                         String modifiedS = String.valueOf(wordUnit); // = new String(wordUnit)
                         if (set.contains(modifiedS)) {
                             q.add(modifiedS);
-                            set.remove(modifiedS); // remember to remove!
+                            set.remove(modifiedS); // remember to remove to avoid visited word being processed again!
                         }
                     }
                     wordUnit[i] = cur; // change it back to original char
@@ -74,7 +74,7 @@ class Solution {
     }
 }
 
-126. Word Ladder II Hard
+126. Word Ladder II Hard https://www.youtube.com/watch?v=vZNFOBEfib4&t=1064s
 
 Given two words (beginWord and endWord), and a dictionary's word list, find all shortest transformation sequence(s) from beginWord to endWord, such that:
 
@@ -113,45 +113,45 @@ class Solution {
         // if it's in dict, infinte loop
         if (dict.contains(beginWord)) dict.remove(beginWord);
         
-        // must use Set to avoid duplicates
-        // with Queue: if two words land on one word, then we will insert that new word twice in the queue, 
-        // then all its children will be added to the relation twice.
+        // can be a queue or set
         Set<String> set = new HashSet<>();
         set.add(beginWord);
         boolean stop = false;
         Map<String, List<String>> relation = new HashMap<>();
         
-        while (!set.isEmpty()) {
-            // if found endWord, stop
+        while (!set.isEmpty()) {            
             if (stop) break;
-            
-            // delete them all from dict only after this level is done,
-            // because multiple words can land on same word
-            // we need to find all possibilities.
+
+            dict.removeAll(set);// instead of removing one by one
+
+            // must use Set to avoid duplicates
+            // with Queue: if two words land on one word, then we will insert that new word twice in the queue, 
+            // then all its children will be added to the relation twice.
             Set<String> wordsForNextLevel = new HashSet<>();
             
             for (String word : set){
                 
-                if (word.equals(endWord)) {
-                    stop = true;
-                    continue;
-                }
                 char[] wordUnit = word.toCharArray(); // string cannot be modified
-                // traverse the array and replace each char with a - z, if the modified string is contained in dict, then add it to set
+                // traverse the array and replace each char with a - z, if the modified string is contained in dict, add it to wordsForNextLevel, except that it is the endword
                 for (int i = 0; i < wordUnit.length; i++){
                     char cur = wordUnit[i];
                     for (char c = 'a'; c <= 'z'; c++){
                         wordUnit[i] = c;
                         String modifiedS = String.valueOf(wordUnit); // = new String(wordUnit)
                         if (dict.contains(modifiedS)) {
-                            // cannot add modifiedS to set here -> concurrent modification exception
-                            
+                            if (modifiedS.equals(endWord)){
+                                stop = true; // do not add to wordsForNextLevel
+                                // cannot break in case other strings also land on the endword, so we need to record their relation too.
+                            }
+                            else {
+                                // cannot add modifiedS directly to set here -> concurrent modification exception
+                                wordsForNextLevel.add(modifiedS);
+                            }
                             // record the relation
                             if (!relation.containsKey(word)){
                                 relation.put(word, new LinkedList<>());
                             }
                             relation.get(word).add(modifiedS);
-                            wordsForNextLevel.add(modifiedS);
                         }
                     }
                     wordUnit[i] = cur; // change it back to original char
@@ -159,7 +159,6 @@ class Solution {
             }
             set.clear();
             set.addAll(wordsForNextLevel);
-            dict.removeAll(wordsForNextLevel); // remove themselves from dict
             wordsForNextLevel.clear();
         }
         System.out.println(relation);
@@ -167,7 +166,6 @@ class Solution {
         list.add(beginWord);
         dfs(relation, res, endWord, beginWord, list);
         return res;
-    
     }
     
     public void dfs(Map<String, List<String>> relation, List<List<String>> res, String endWord, String curWord, List<String> list) {
@@ -189,7 +187,6 @@ class Solution {
         
     }
 }
-
 
 **773. Sliding Puzzle** Hard
 
@@ -253,7 +250,7 @@ class Solution {
         //BFS
         while (!queue.isEmpty()) {
             int size = queue.size();
-            for (int i = 0; i < size; i++) {
+            for (int i = 0; i < size; i++) {// while(size-- > 0)
                 String cur = queue.poll();
                 if (cur.equals(target)) {
                     return res;
@@ -262,10 +259,10 @@ class Solution {
                 int x = index / n;
                 int y = index % n;
                 for (int j = 0; j < 4; j++){
-                    int nx = x + dirR[j];
-                    int ny = y + dirC[j];
-                    if (nx >= 0 && nx <m && ny >= 0 && ny < n){
-                        int indexToSwap = nx * n + ny; 
+                    int newX = x + dirR[j];
+                    int newY = y + dirC[j];
+                    if (newX >= 0 && newX <m && newY >= 0 && newY < n){
+                        int indexToSwap = newX * n + newY; 
                         String next = swap(cur, index, indexToSwap);
                         if (visited.contains(next)){
                             continue;
@@ -291,7 +288,7 @@ class Solution {
     }
 }
 
-**269. Alien Dictionary** Hard
+**269. Alien Dictionary** Hard 
 
 There is a new alien language which uses the latin alphabet. However, the order among letters are unknown to you. You receive a list of non-empty words from the dictionary, where words are sorted lexicographically by the rules of this new language. Derive the order of letters in this language.
 
@@ -308,11 +305,11 @@ Input:
 
 Output: "wertf"
 
-**Approach1:**  Kahn's algorithm + BFS
+**Approach1:**  topological sorting + BFS  O(n*lenOfLongestWord)  https://www.youtube.com/watch?v=LA0X_N-dEsg
 
-    1- build the dependency between chars using Map<Character, List<Character>> or List<Character>[]
-    2- record the indegree of each char
-    3- use a queue to store all chars that have 0 indegree
+    1- build the dependency between chars using Map<Character, Set<Character>> 
+    2- record the indegree of each char using int[26]
+    3- use a queue to store all chars that have 0 indegree as the entry point
     4- while the queue is not empty, get the head of it, add it to the res, and decrease the indegree of all its adjacent chars by 1
 
 
@@ -323,19 +320,14 @@ class Solution {
     public String alienOrder(String[] words) {
     
         Queue<Character> q = new LinkedList<>(); // chars of 0 indegree
-        Map<Character, Integer> degrees = new HashMap<>(); // indgrees of each node, can use an array
-        Map<Character, List<Character>> map = new HashMap<>(); // dependency, can use an array instead
+        int[] degrees = new int[26]; // indgrees of each node, can use an array
+        Map<Character, Set<Character>> map = new HashMap<>(); // dependency, can use an array instead
         
         for (int i = 0; i < words.length; i++){  // O(lenOfWords)
-            // build lists
+            // build graph
             for (int j = 0; j < words[i].length(); j++){ //O(lenOfLongestWord)
                 char c = words[i].charAt(j);
-                if (!map.containsKey(c)){
-                    map.put(c, new LinkedList<>());
-                }
-                if (!degrees.containsKey(c)){
-                    degrees.put(c, 0);
-                }
+                map.putIfAbsent(c, new HashSet<>());
             }
             
             if (i > 0){
@@ -350,7 +342,7 @@ class Solution {
                         // add dependency: c2 -> c1
                         map.get(c2).add(c1);
                         // increase the indegree of c1
-                        degrees.put(c1, degrees.get(c1) + 1);
+                        degrees[c1-'a']++;
                         break; // !!!!!
                     }
                 }
@@ -358,8 +350,8 @@ class Solution {
         }
         
         String res = "";
-        for (Character c : degrees.keySet()){ // O(numberOfUniqueCharacters) = O(26) = O(1)
-            if (degrees.get(c) == 0){ // 0 indgree
+        for (Character c : map.keySet()){ // O(numberOfUniqueCharacters) = O(26) = O(1)
+            if (degrees[c-'a'] == 0){ // 0 indegrees
                 q.add(c);
             }
         }
@@ -369,19 +361,15 @@ class Solution {
             res += c;
             for (Character next : map.get(c)){
                 // decrease the indegree of all c's adjacent nodes
-                degrees.put(next, degrees.get(next)-1);
-                if (degrees.get(next) == 0){
+                degrees[next-'a']--;
+                if (degrees[next-'a'] == 0){
                     q.add(next);
                 }
             }
             
         }
-        // there is a cycle, so there exsits some node(s) whose indegree can never be 0
-        if (res.length() < map.size()) { 
-            res = "";
-        }
-        
-        return res;
+        // if there is a cycle, res size will be less than map size 
+        return res.length() == map.size() ? "" : res;
         
     }
 
@@ -465,7 +453,7 @@ class Solution {
 
 }
 
-**46. Permutations** Medium  雨露均沾 DFS
+**46. Permutations** Medium  雨露均沾 DFS https://www.youtube.com/watch?v=T909rebQJ70
 
 Given a collection of distinct integers, return all possible permutations.
 
