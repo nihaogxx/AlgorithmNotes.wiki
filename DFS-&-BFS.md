@@ -1,3 +1,6 @@
+**Topological Sorting** https://www.youtube.com/watch?v=z-mB8ZL6mjoc
+
+
 **127. Word Ladder Medium** https://www.youtube.com/watch?v=vWPCm69MSfs
 
 Given two words (beginWord and endWord), and a dictionary's word list, find the length of shortest transformation sequence from beginWord to endWord, such that:
@@ -495,7 +498,7 @@ class Solution {
             res.add(new LinkedList(list));
             return;
         }
-        // consider all the numbers everytime
+        // consider all the numbers every time
         for (int i = 0; i < nums.length; i++){
             if (visited[i])  continue;
             visited[i] = true;
@@ -503,13 +506,14 @@ class Solution {
             helper(nums, res, visited, list);
             visited[i] = false;
             list.remove(list.size()-1);
-            
         }
-        
-    }
-    
+    }   
 }
 
+           (1)T _1_ (12)F              _2_               _3_
+    (2)T _2_ (6)F (7)T _3_ (11)F
+   (3)T _3_ (5)F    (8)T _2_ (10)F
+  (4)return               (9)return
 
 **77. Combinations** Medium
 
