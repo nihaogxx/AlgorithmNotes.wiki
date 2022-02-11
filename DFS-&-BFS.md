@@ -473,6 +473,15 @@ Output:
   [3,2,1]
 ]
 
+
+//           (1)T 1 (12)F              2             3
+
+    (2)T 2 (6)F   (7)T 3 (11)F
+
+   (3)T 3 (5)F     (8)T 2 (10)F
+
+  (4)return            (9)return
+
 **Code:**  
 
 class Solution {
@@ -510,13 +519,6 @@ class Solution {
     }   
 }
 
-           (1)T 1 (12)F              2             3
-
-    (2)T 2 (6)F   (7)T 3 (11)F
-
-   (3)T 3 (5)F     (8)T 2 (10)F
-
-  (4)return            (9)return
 
 
 **77. Combinations** Medium
