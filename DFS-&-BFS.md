@@ -511,9 +511,13 @@ class Solution {
 }
 
            (1)T _1_ (12)F              _2_               _3_
+
     (2)T _2_ (6)F (7)T _3_ (11)F
+
    (3)T _3_ (5)F    (8)T _2_ (10)F
+
   (4)return               (9)return
+
 
 **77. Combinations** Medium
 
