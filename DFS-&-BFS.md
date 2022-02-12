@@ -42,6 +42,7 @@ return its length 5.
 
 class Solution {
     public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+
         if (!dict.contains(endWord)) return 0;
         Set<String> set = new HashSet<>(wordList);  // create a set from wordList
         Queue<String> q = new LinkedList<>();
