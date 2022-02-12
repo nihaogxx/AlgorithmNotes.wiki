@@ -41,6 +41,7 @@ return its length 5.
 **Code:**  BFS (need the shortest path so use BFS)
 
 class Solution {
+
     public int ladderLength(String beginWord, String endWord, List<String> wordList) {
 
         if (!dict.contains(endWord)) return 0;
