@@ -456,7 +456,10 @@ class Solution {
 
 }
 
-**46. Permutations** Medium  雨露均沾 DFS https://www.youtube.com/watch?v=T909rebQJ70
+**46. Permutations** Medium  雨露均沾 DFS 
+
+https://www.youtube.com/watch?v=0e_MkZ6iFJw
+https://www.youtube.com/watch?v=T909rebQJ70
 
 Given a collection of distinct integers, return all possible permutations.
 
@@ -472,6 +475,11 @@ Output:
   [3,1,2],
   [3,2,1]
 ]
+
+**Approach**
+- permutation: each index expand to all the other indexes
+1->2, 1->3, 2->1, 2->3, 3->1, 3->2 : [1,2] [1,3] [2,1] [2,3] [3,1] [3,2]
+- so we need a boolean[] to visit and un-visit each number so that they can be reused when forming each chain
 
 
            (1)T 1 (12)F              2              3
@@ -507,13 +515,18 @@ class Solution {
             res.add(new LinkedList(list));
             return;
         }
-        // consider all the numbers every time
+        // consider all the numbers in nums every time
         for (int i = 0; i < nums.length; i++){
-            if (visited[i])  continue;
-            visited[i] = true;
+            if (visited[i])  continue;  
+            // if nums has duplicates [1,1,2]:
+            // if (i > 0 && nums[i] == nums[i-1] && !visited[i-1])  continue;
+            // if visited[i-1], it means nums[i-1] and nums[i] are on the same chain, so can have duplicates
+            // otherwise they are on the same level, need to skip
+            visited[i] = true;  // 1
             list.add(nums[i]);
-            helper(nums, res, visited, list);
-            visited[i] = false;
+            helper(nums, res, visited, list); // nums = {1,2,3}, but now only 2, 3 are unvisited
+            // when nums are all visited, return 
+            visited[i] = false; // 3 is back to unvisited after return. and since **there is no other unvisited number after 3 in nums so this loop is finished**, return to 2. In this loop there is one more unvisited number after 2, and that is 3
             list.remove(list.size()-1);
         }
     }   
@@ -521,7 +534,7 @@ class Solution {
 
 
 
-**77. Combinations** Medium
+**77. Combinations** Medium https://www.youtube.com/watch?v=mlmpQB_yJfc
 
 Given two integers n and k, return all possible combinations of k numbers out of 1 ... n.
 
@@ -564,10 +577,10 @@ class Solution {
             res.add(new LinkedList<>(list));
             return;
         }
-        
+
         for (int i = index; i <= n; i++){
             list.add(i);
-            helper(n, k, index+1, res, list);
+            helper(n, k, index+1, res, list); // since we pass index+1 so will never visit a number twice when forming one chain
             list.remove(list.size()-1);
         }
     }
@@ -649,7 +662,7 @@ The length of both given strings is in range [1, 10,000].
 
 **Code:** 
 
-no need to get all permutations, only need the counts of each char in s1
+no need to get all permutations, only need the counts of each char in s1 cuz we can rearrange s1 as needed.
 
 time: O(l1 + (l2-l1)*26 + l2) = O(l1 + l2)
 
@@ -672,11 +685,9 @@ class Solution {
             }
             
             counts[s2.charAt(i) - 'a']--;
-            if (i >= s2.length()-1){     // O(l2-l1) * 26
             for (int j = 0; j < 26; j++){
                 if (counts[j] != 0) break;
                 if (j == 25) return true;
-            }
             }
         }
         return false;
@@ -700,9 +711,9 @@ class Solution {
     
     // 2- each section can have 1, 2, or 3 digits
     
-    // 3- each sectin must  =< 255
+    // 3- each section must  =< 255
     
-    // 4- 0 can only stand alone: .0. is ok    .012 not ok
+    // 4- 0 can only stand alone as the first digit: .0. is ok    .012 not ok
     
     public List<String> restoreIpAddresses(String s) {
         List<String> res = new LinkedList<>();
@@ -723,12 +734,12 @@ class Solution {
             return;
         }
         // for each section, there can be 1 ~ 3 digits, try to extract this section of length 1,2,or3
-        for (int i = 1; i <= 3; i++){  // index + i is the excluded boundary
+        for (int i = 1; i <= 3; i++){  
             if (index + i > s.length()) break;
             // rule 4
-            if (s.charAt(index) == '0' && i != 1) break;
+            if (s.charAt(index) == '0' && i != 1) break;// ".0." is already passed when i=1, so no need to continue the loop
             // extract this section
-            String temp = s.substring(index, index + i); 
+            String temp = s.substring(index, index + i); // index + i is the excluded boundary
             int val = Integer.valueOf(temp);
             
             if (val <= 255) { // this section is valid, continue building
@@ -784,7 +795,7 @@ class Solution {
         // for each word, try to divide it into two parts at each point
         // check if the left part exists in the set
         // and right part is a valid concatenated word
-        for (int i = 1; i < word.length(); i++)
+        for (int i = 1; i < word.length(); i++) // Not i <= word.length(). we want to exclude the case of dfs("") which returns false. also it is covered in base case 
             if (set.contains(word.substring(0, i)) && dfs(word.substring(i), set))
                 return true;
         
