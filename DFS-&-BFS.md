@@ -762,10 +762,13 @@ Output: ["catsdogcats","dogcatsdog","ratcatdogcat"]
 Explanation: "catsdogcats" can be concatenated by "cats", "dog" and "cats"; 
  "dogcatsdog" can be concatenated by "dog", "cats" and "dog"; 
 "ratcatdogcat" can be concatenated by "rat", "cat", "dog" and "cat".
-Note:
-The number of elements of the given array will not exceed 10,000
-The length sum of elements in the given array will not exceed 600,000.
-All the input string will only include lower case letters.
+
+Constraints:
+
+1 <= words.length <= 10^4
+0 <= words[i].length <= 30
+words[i] consists of only lowercase English letters.
+0 <= sum(words[i].length) <= 10^5
 The returned elements order does not matter.
 
 **Code:**
@@ -803,7 +806,7 @@ class Solution {
     }
 }
 
-**139. Word Break** Medium
+**139. Word Break** Medium https://www.youtube.com/watch?v=ptlwluzeC1I&t=413s
 
 Given a non-empty string s and a dictionary wordDict containing a list of non-empty words, determine if s can be segmented into a space-separated sequence of one or more dictionary words.
 
@@ -817,9 +820,57 @@ Input: s = "leetcode", wordDict = ["leet", "code"]
 Output: true
 Explanation: Return true because "leetcode" can be segmented as "leet code".
 
+Constraints:
+
+1 <= s.length <= 300
+1 <= wordDict.length <= 1000
+1 <= wordDict[i].length <= 20
+s and wordDict[i] consist of only lowercase English letters.
+All the strings of wordDict are unique.
+
+
+**Approach1** similar to 472. Concatenated Words
+- difference: in 472 the length of any word <=30 but in this problem s.length <= 300
+  so in case of "aaa..." which has 300 'a', it will ETL if we do not record visited substring
+
 **Code:**
 
-compare to 472. Concatenated Words (No dp)
+    public boolean wordBreak(String s, List<String> wordDict) {
+        if (s.length() == 0) return false;
+        Set<String> set = new HashSet<>(wordDict);
+        Set<String> visited = new HashSet<>();
+        return dfs(s, set, visited);
+    }
+    
+    public boolean dfs(String s, Set<String> set, Set<String> visited){
+        if (set.contains(s)) return true;
+        
+        // i = 1
+        // "aaaa" -> visited
+        // "a aaa" -> "aaa" visited
+        // "a aa" -> "aa" visited
+        // "a a"  -> "a" visited
+        // i = 2
+        // "aa aa" -> "aa" is already visited. if "aa" is breakable it will return true when i = 1 and we will not come to i = 2. 
+        // so if "aa" is visited and we still come here, then "aa" is not breakable
+
+        if (visited.contains(s)) return false; 
+        
+        visited.add(s);
+        
+        for (int i = 1; i < s.length(); i++) {
+            if (set.contains(s.substring(0, i)) && dfs(s.substring(i), set, visited)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+**Approach2**  DP
+- use a boolean[] to record if a visited substring is breakable or not
+
+**Code:**
 
 class Solution {
     public boolean wordBreak(String s, List<String> wordDict) {
