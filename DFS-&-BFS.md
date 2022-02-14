@@ -986,7 +986,7 @@ Given word = "ABCCED", return true.
 Given word = "SEE", return true.
 Given word = "ABCB", return false.
 
-**Code:** . DFS
+**Code:** . DFS - O(r*c*lenOfWord)
 
 class Solution {
 
@@ -997,7 +997,7 @@ class Solution {
         
         for (int i = 0; i < r; i++){
             for (int j = 0; j < c; j++){
-                if (board[i][j] == word.charAt(0) ){
+                if (board[i][j] == word.charAt(0) ){ // will work without this line
                     if (dfs(i, j, 0, word, board)) return true;
                 }
             }
@@ -1009,7 +1009,7 @@ class Solution {
     
     public boolean dfs(int i, int j, int count, String word, char[][] board){
         
-        if (count == word.length()) return true;
+        if (count == word.length()) return true; // when count(index) out of bounds
         
         int r = board.length;
         int c = board[0].length;
@@ -1105,7 +1105,7 @@ class Solution {
         //when 2nd number is 2: 3rd number is 3
         // when 2nd number is 23: no 3rd number
     // when 1st number is 12: 2nd number is 3
-        // when 2nd number is 23: no 3rd number
+        // when 2nd number is 3: no 3rd number
     // when 1st number is 123: no 2nd number
     
     
@@ -1117,14 +1117,15 @@ class Solution {
         dfs(res, num, "", target, 0, 0, 0);
         
         return res;
-        
     }
+
     // pos: the starting point of the next number
     // path: current expression
     // cal: evaluation of current expression
     // prev: used for * operation e.g. path: 1+2*3=cal -> prev = 2*3 = 6 -> when *2, cal = cal-prev+prev*2
+
     private void dfs(List<String> res, String num, String path, int target, int pos, long cal, long prev) {
-        
+        b 
         // if have processed the entire string num
         if (pos == num.length()){
             if (cal == target){
@@ -1158,6 +1159,9 @@ class Solution {
 } 
 
 **301. Remove Invalid Parentheses** Hard
+
+https://www.youtube.com/watch?v=k4LX7OSl2bY
+https://www.youtube.com/watch?v=2k_rS_u6EBk
 
 Remove the minimum number of invalid parentheses in order to make the input string valid. Return all possible results.
 
@@ -1216,7 +1220,7 @@ class Solution {
                     
                     if (s.charAt(j) == pattern[1] && (j == lastRemoved || s.charAt(j) != s.charAt(j-1))) {// avoid duplicate
                         // "(())()(",   "()()()(" 
-                        dfs(pattern, res, s.substring(0, j) + s.substring(j+1), i, j); // delete char at j
+                        dfs(pattern, res, s.substring(0, j) + s.substring(j+1), i, j); // delete char at j. Substring before i is well balanced now
                     }
                 }
                 // since each dfs triggered at j will process the entire s eventually (we pass the entire s as parameter)
