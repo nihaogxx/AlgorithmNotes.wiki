@@ -1,4 +1,4 @@
-**144. Binary Tree Preorder Traversal**
+**144. Binary Tree Preorder Traversal** root > Left > right
 
 Given a binary tree, return the preorder traversal of its nodes' values.
 
@@ -93,7 +93,8 @@ Output: [1,3,2]
             while (cur != null) {
                 stack.push(cur); 
                 cur = cur.left;
-            }
+            } // now cur has no left child
+
             //pop the top and add to the list
             cur = stack.pop();
             list.add(cur.val);
@@ -107,7 +108,7 @@ Output: [1,3,2]
         return list;
     }
 
-**145. Binary Tree Postorder Traversal** Bottom > Top, Left > Right
+**145. Binary Tree Postorder Traversal** Bottom > Top, Left > Right || Left > right > rootΩ
 
 Given a binary tree, return the postorder traversal of its nodes' values.
 
@@ -146,7 +147,7 @@ Output: [3,2,1]
             }
             // if has right child, add the right part in the next round
             // but before that we should set cur.right to null, otherwise infinite loop
-            // since after adding its right part, it will check if it has right child again, we dont want it to add the right part again.
+            // since after adding its right part, it will check if it has right child again, we don't want it to add the right part again.
             else {
                 TreeNode temp = cur;
                 cur = cur.right;
@@ -230,13 +231,13 @@ return its level order traversal as:
         if (levels.size() == level) // the start of a level
             levels.add(new ArrayList<Integer>());
 
-         // fulfil the current level
+         // fulfill the current level
          levels.get(level).add(node.val);
 
          // process child nodes for the next level
          if (node.left != null)
             helper(node.left, level + 1);
-         if (node.right != null)
+         if (node.right != null) // if node has left child, then the list for node.right is already created
             helper(node.right, level + 1);
     }
     
@@ -351,6 +352,7 @@ Space complexity : The number of recursive calls is bound by the height of the t
 
     public boolean isSymmetric(TreeNode root) {
         return isMirror(root, root);
+        // when at the root, there is no subtree at the same level to compare, so we make it compare to itself
     }
     
     public boolean isMirror(TreeNode t1, TreeNode t2) {
@@ -390,8 +392,8 @@ Output:
 **Code: ** 
 
     public TreeNode invertTree(TreeNode root) {
-        if (root == null) return root;
-        // if is a leaf, return root (work without it)
+        if (root == null) return root;// Or if (root != null) {...} return root
+
         TreeNode left = invertTree(root.left);
         TreeNode right = invertTree(root.right);
         root.left = right;
@@ -430,8 +432,11 @@ Space complexity : O(N). Here we use the space for a stack call and for a paths 
 
     
       public void construct_paths(TreeNode root, String path, LinkedList<String> paths) {
+        // the base case is not: if (root == null) paths.add(path)
+        // because when reaching a null node, its parent may have right child, in which case we do not add the cur path as it's not finished yet
+
         if (root != null) {
-            path += Integer.toString(root.val);
+            path += Integer.toString(root.val);// String.valueOf(root.val)
             if ((root.left == null) && (root.right == null))  // if reach a leaf
                 paths.add(path);  // update paths
             else {
@@ -558,38 +563,35 @@ Return:
 
 **Code:** BackTracking (compare with 131)
 
-
-    public List<List<Integer>> pathSum(TreeNode root, int sum) {
+    public List<List<Integer>> pathSum(TreeNode root, int targetSum) {
         List<List<Integer>> res = new LinkedList<List<Integer>>();
         List<Integer> path = new LinkedList<Integer>();
-        helper(root, 0, sum, res, path);
+        helper(root, targetSum, res, path);
         return res;
     }
     
-    public void helper(TreeNode root, int curSum, int sum, List<List<Integer>> res, List<Integer> path){
+    public void helper(TreeNode root, int sum, List<List<Integer>> res, List<Integer> path){
         
         if (root != null) {
-            curSum += root.val;
+            sum -= root.val;
             path.add(root.val);
             if (root.left == null && root.right == null){// reach a leaf
-                if (curSum == sum) {
+                if (sum == 0) {
                     res.add(new LinkedList<Integer>(path));
                 }
                 
             }
             else {
                 if (root.left != null) {// if null, then path wont add more node, but still move the last in the path
-                    helper(root.left, curSum, sum, res, path);
+                    helper(root.left, sum, res, path);
                     path.remove(path.size()-1); // list is passed by reference
                 }
                 if (root.right != null){
-                    helper(root.right, curSum, sum, res, path);
+                    helper(root.right, sum, res, path);
                     path.remove(path.size()-1);
                 }
             }
-            
         }
-        
     }
 
 **938. Range Sum of BST** Easy
@@ -716,7 +718,7 @@ Given binary tree [3,9,20,null,null,15,7],
         
         // only has one child
         if (root.left == null && root.right != null) {
-            return 1 + minDepth(root.right);
+            return 1 + minDepth(root.right);// cannot compare to minDepth(root.left) which returns 0
         }
         if (root.right == null && root.left != null) {
             return 1 + minDepth(root.left);
@@ -870,7 +872,7 @@ Given the following tree [3,9,20,null,null,15,7]:
     return 1 + Math.max(height(root.left), height(root.right));
   }
 
-**250. Count Univalue Subtrees**
+**250. Count UniValue Subtrees**
 
 Given a binary tree, count the number of uni-value subtrees.
 
