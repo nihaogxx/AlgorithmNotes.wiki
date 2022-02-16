@@ -934,20 +934,18 @@ class Solution {
     }
 }
 
-**366. Find Leaves of Binary Tree** (compare to 102)
+**366. Find Leaves of Binary Tree** (compare to 107)
 
 Given a binary tree, collect a tree's nodes as if you were doing this: Collect and remove all leaves, repeat until the tree is empty.
 
 For example:
 Given binary tree [3,9,20,null,null,15,7]
 
-
-   
-    3
-   / \
-  9  20
-    /  \
-   15   7
+              3
+             / \
+            9   20
+              /    \
+             15     7
 
 
 [
@@ -955,6 +953,9 @@ Given binary tree [3,9,20,null,null,15,7]
   [20],
   [3]
 ]
+
+**Approach** PostOrder
+Need to exhaust each branch to get to the leaves and then add nodes from there
 
 **Code:**  Bottom -> Top, Left -> Right
 
