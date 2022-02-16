@@ -370,18 +370,18 @@ Space complexity : The number of recursive calls is bound by the height of the t
 Example:
 
 Input:        
-     4
-   /   \
-  2     7
- / \   / \
-1   3 6   9
+                 4
+               /   \
+              2     7
+             / \   / \
+            1   3 6   9
 Output:
 
-     4
-   /   \
-  7     2
- / \   / \
-9   6 3   1
+                 4
+               /   \
+              7     2
+             / \   / \
+            9   6 3   1
 
 **Approach:** Recursive  O(n) - O(n): O(height) on stack, in worst case height = n
 
@@ -412,11 +412,11 @@ Example:
 
 Input:
 
-   1
- /   \
-2     3
- \
-  5
+             1
+           /   \
+          2     3
+           \
+            5
 
 Output: ["1->2->5", "1->3"]
 
@@ -466,13 +466,13 @@ Example:
 
 Given the below binary tree and sum = 22,
 
-      5
-     / \
-    4   8
-   /   / \
-  11  13  4
- /  \      \
-7    2      1
+                        5
+                       / \
+                      4   8
+                     /   / \
+                    11  13  4
+                   /  \      \
+                  7    2      1
 
 **Approach1:** 
 
