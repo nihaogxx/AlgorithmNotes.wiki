@@ -934,11 +934,25 @@ class Solution {
     }
 }
 
-**366. Find Leaves of Binary Tree**
+**366. Find Leaves of Binary Tree** (compare to 102)
 
 Given a binary tree, collect a tree's nodes as if you were doing this: Collect and remove all leaves, repeat until the tree is empty.
 
-**Code:**  Bottom -> Top
+For example:
+Given binary tree [3,9,20,null,null,15,7],
+    3
+   / \
+  9  20
+    /  \
+   15   7
+return its zigzag level order traversal as:
+[
+  [9,15,7],
+  [20],
+  [3]
+]
+
+**Code:**  Bottom -> Top, Left -> Right
 
 class Solution {
     
@@ -954,8 +968,8 @@ class Solution {
             return -1;
         }
         
-        int lHeight = getHeight(root.left, result);
-        int rHeight = getHeight(root.right, result);
+        int lHeight = getHeight(root.left, result); // exhaust left
+        int rHeight = getHeight(root.right, result); // exhaust right
         
         int nodeHeight = Math.max(lHeight, rHeight) + 1;
         
@@ -1024,6 +1038,8 @@ Approach2: DFS + recurssion
 1- build the List<List<Integer>> res by adding a new empty list when the current level >= res.size()
 
 2- traverse the tree and add nodes to their corresponding list by their level
+
+3- difference with 102: in 102 we add nodes to current level lists as we build the list, in this problem we build the whole res list and then add nodes
 
 **Code:**
 
