@@ -165,11 +165,11 @@ Given a binary tree, return the level order traversal of its nodes' values. (ie,
 
 For example:
 Given binary tree [3,9,20,null,null,15,7],
-    3
-   / \
-  9  20
-    /  \
-   15   7
+              3
+             / \
+            9   20
+              /    \
+             15     7
 return its level order traversal as:
 [
   [3],
@@ -547,13 +547,13 @@ Example:
 
 Given the below binary tree and sum = 22,
 
-      5
-     / \
-    4   8
-   /   / \
-  11  13  4
- /  \    / \
-7    2  5   1
+                   5
+                  / \
+                 4   8
+                /   / \
+               11  13  4
+              /  \    / \
+             7    2  5   1
 Return:
 
 [
@@ -653,6 +653,7 @@ Example 1:
 
 Input:
 
+
    1
     \
      3
@@ -697,11 +698,11 @@ Example:
 
 Given binary tree [3,9,20,null,null,15,7],
 
-    3
-   / \
-  9  20
-    /  \
-   15   7
+              3
+             / \
+            9   20
+              /    \
+             15     7
 
 **Approach1:** Recursion  O(height) on stack, in worst case height = n
 
@@ -777,11 +778,12 @@ Example:
 
 Given binary tree [3,9,20,null,null,15,7],
 
-    3
-   / \
-  9  20
-    /  \
-   15   7
+              3
+             / \
+            9   20
+              /    \
+             15     7
+
 return its depth = 3.
 
 **Approach1:** Bottom -> Top   O(n) - O(n): O(height) on stack, in worst case height = n
@@ -839,11 +841,11 @@ Example 1:
 
 Given the following tree [3,9,20,null,null,15,7]:
 
-    3
-   / \
-  9  20
-    /  \
-   15   7
+              3
+             / \
+            9   20
+              /    \
+             15     7
 
 **Approach:** Recursion
 
