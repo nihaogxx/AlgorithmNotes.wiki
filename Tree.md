@@ -224,27 +224,27 @@ return its level order traversal as:
 
 **Code2: **
 
-    List<List<Integer>> levels = new ArrayList<List<Integer>>();
+    public List<List<Integer>> levelOrder(TreeNode root) {
 
-    public void helper(TreeNode node, int level) {
-        // start the current level
-        if (levels.size() == level) // the start of a level
-            levels.add(new ArrayList<Integer>());
-
-         // fulfill the current level
-         levels.get(level).add(node.val);
-
-         // process child nodes for the next level
-         if (node.left != null)
-            helper(node.left, level + 1);
-         if (node.right != null) // if node has left child, then the list for node.right is already created
-            helper(node.right, level + 1);
+        List<List<Integer>> levels = new ArrayList<List<Integer>>();
+        if (root == null) return levels;
+        helper(root, 1, levels);
+        return levels;
     }
     
-    public List<List<Integer>> levelOrder(TreeNode root) {
-        if (root == null) return levels;
-        helper(root, 0);
-        return levels;
+    public void helper(TreeNode node, int level, List<List<Integer>> levels) {
+    // start the current level
+    if (level == levels.size() + 1) // the start of a level
+        levels.add(new ArrayList<Integer>());
+
+     // fulfill the current level
+     levels.get(level-1).add(node.val);
+
+     // process child nodes for the next level
+     if (node.left != null)
+        helper(node.left, level + 1, levels);
+     if (node.right != null) // if node has left child, then the list for node.right is already created
+        helper(node.right, level + 1, levels);
     }
 
 **429. N-ary Tree Level Order Traversal** Medium
@@ -997,11 +997,11 @@ Given a binary tree, return the bottom-up level order traversal of its nodes' va
 
 For example:
 Given binary tree [3,9,20,null,null,15,7],
-    3
-   / \
-  9  20
-    /  \
-   15   7
+              3
+             / \
+            9   20
+              /    \
+             15     7
 
 return its bottom-up level order traversal as:
 [
@@ -1094,11 +1094,11 @@ Given a binary tree, return the zigzag level order traversal of its nodes' value
 
 For example:
 Given binary tree [3,9,20,null,null,15,7],
-    3
-   / \
-  9  20
-    /  \
-   15   7
+              3
+             / \
+            9   20
+              /    \
+             15     7
 return its zigzag level order traversal as:
 [
   [3],
@@ -1172,7 +1172,7 @@ class Solution {
         
         List<Integer> res = new LinkedList<>();
         if (root == null) return res;
-        Queue<TreeNode> q = new LinkedList<>(); // Queue doesnt support get()
+        Queue<TreeNode> q = new LinkedList<>(); // Queue doesn't support get()
         q.add(root);
 
         
@@ -1206,7 +1206,7 @@ class Solution {
 
 class Solution {
     
-    int max = Integer.MIN_VALUE;
+    int max = -1;
     public List<Integer> rightSideView(TreeNode root) {
         
         List<Integer> res = new LinkedList<>();
@@ -1218,8 +1218,8 @@ class Solution {
         
         if (root != null) {
             
-            if (level > max){
-                list.add(root.val);
+            if (level > max){ // start of a new level (right is the front)
+                list.add(root.val); 
                 max = level;
             }
             
@@ -1365,7 +1365,7 @@ If the current node itself is one of p or q, we would mark a variable mid as Tru
 If either of the left or the right branch returns True, this means one of the two nodes was found below.
 If at any point in the traversal, any two of the three flags left, right or mid become True, this means we have found the lowest common ancestor for the nodes p and q.
 
-**Code:**
+**Code:** DFS
 
 class Solution {
 
@@ -1378,13 +1378,13 @@ class Solution {
     // we get the res when flags from two subtrees both return true at one node, not when we find both nodes
     // so we need a helper function returning a boolean
     public boolean findNodes(TreeNode root, TreeNode p, TreeNode q){ 
-        if(res != null) return false; // return right away when res is found
+        if(res != null) return false; // return right away when res is found. work without this line
         if (root == null) return false;
         // base case: find one of them
         int mid = (root == p || root == q) ? 1:0;
         
-        int left = findNodes(root.left, p, q) ? 1:0;
-        int right = findNodes(root.right, p, q) ? 1:0;
+        int left = findNodes(root.left, p, q) ? 1:0; // 2
+        int right = findNodes(root.right, p, q) ? 1:0; // 0
         if (mid + left + right >= 2) {
             res = root;
         }
@@ -1406,7 +1406,7 @@ Until we find p and q both, keep storing the parent pointers in a dictionary.
 Once we have found both p and q, we get all the ancestors for p using the parent dictionary and add to a set called ancestors.
 Similarly, we traverse through ancestors for node q. If the ancestor is present in the ancestors set for p, this means this is the first ancestor common between p and q (while traversing upwards) and hence this is the LCA node.
 
-**Code:**
+**Code:** BFS
 
 class Solution {
 
@@ -1558,7 +1558,7 @@ One possible answer is: [0,-3,9,-10,null,5], which represents the following heig
         // slow is the mid node
         TreeNode n = new TreeNode (slow.val);
         prev.next = null;
-        TreeNode right = sortedListToBST(slow.next);
+        TreeNode right = sortedListToBST(slow.next); // this is why we don't need a helper function as we do with sorted array which needs start and end index to be passed.
         TreeNode left = sortedListToBST(head);
         n.left = left;
         n.right = right;
@@ -1635,8 +1635,7 @@ class BSTIterator {
     }
 }
 
-
-
+  
 ****Approach2：**** Time O(n)  Space O(n)
 
 1- in-order traverse the tree to add each node in ascending order to a list
