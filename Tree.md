@@ -1940,7 +1940,8 @@ It's guaranteed that the values of the tree are unique.
 
 1- if node p has a right child, then the successor of node p is the smallest node on its right subtree
 
-2- if it has no right child, then its successor is the parent of its lowest ancestor who is a left child. so we need a variable to track that parent.
+2- if it has no right child, then its successor is the parent of (its lowest left-child ancestor || itself if it is a left child). so we need a variable to track that parent.
+
 
 3- while looking for node p, if p is smaller than current node, then the next node we are visiting should be its left child. so we set the variable parent to the current node, and call recursively on its left child.
 
@@ -1949,6 +1950,16 @@ It's guaranteed that the values of the tree are unique.
 5- once we found node p, return its successor(res) according to above cases. 
 
 6- since we need to pass res all the way back upwards, we need to make it global so each recursive call returns the same value. 
+
+e.g.
+
+                              11 
+                              /
+                             8
+                            / \
+                           7  10
+target = 10: 10 has no right child, so its successor is 11, which is the parent of 10's lowest left-child ancestor - 8
+target = 7: 7 has no right child, and itself is a left child, so its successor is its parent.
 
 **Code:**
 
@@ -2014,9 +2025,9 @@ Output: 4
 
 **Approach:**  O(h) O(1)
 
-1- we create three variables: 1. parent to track the parent of the current node, so that when we go beyond the tree, we still have the access to the last visited node; 2. parentL to store the parent of the current node's lowest ancestor who is a left child, we need that if the target is greater than the last visited node; 3. parentR to store the parent of the current node's lowest ancestor who is a right child, we need that if the target is smaller than the last visited node.
+1- we create three variables: 1. parent to track the parent of the current node, so that when we go beyond the tree, we still have the access to the last visited node; 2. parentL to store the parent of the current node's lowest left-child ancestor(the smallest number greater than parent), we need that if the target is greater than the last visited node; 3. parentR to store the parent of the current node's lowest right-child ancestor (the greatest number smaller than parent), we need that if the target is smaller than the last visited node.
 
-2- if the target is greater than the last visited node(parent), then we get the difference between its value and parent's value, also we get the diff between its value and parentL's value, then compare the two diffs. Because parentL is the smallest node greater than parent.
+2- if the target is greater than the last visited node(parent), then we get the difference between its value and parent's value, also we get the diff between its value and parentL's value (the smallest number greater than parent), then compare the two diffs. Because parentL is the smallest node greater than parent.
 
 3- if the target is smaller than the last visited node(parent), then we get the difference between its value and parent's value, also we get the diff between its value and parentR's value, then compare the two diffs. Because parentR is the greatest node smaller than parent.
 
@@ -2031,7 +2042,7 @@ Output: 4
         TreeNode parent = null;
         
         while (root != null) {
-            if (target > root.val){
+            if (target > root.val){ // right child
                 parentR = root;
                 parent = root;
                 root = root.right;
@@ -2048,7 +2059,7 @@ Output: 4
         }
         if (target < parent.val) {
             
-            if (parentR == null) return parent.val;
+            if (parentR == null) return parent.val; // no number is smaller than it
             
             double diff1 = Math.abs((double)parent.val - target);
             double diff2 = Math.abs((double)parentR.val - target);
@@ -2172,7 +2183,11 @@ class Solution {
         q.add(root);
         
         while (!q.isEmpty()){
-            Node n = q.remove(0);
+            // no need to track size of the queue cuz we r not doing anything at the end of each level. 
+            // if n.next is null then it is the end of cur level and no need to modify its next pointer(remain null)
+            // at each level we modify the next pointers of nodes on the next level.
+            // so when we visit next level, we know if a given node has a next node
+            Node n = q.remove(); // q.poll() 
             if (n.left != null) {
                 n.left.next = n.right;
                 q.add(n.left);
@@ -2180,7 +2195,7 @@ class Solution {
             if (n.right != null){
                 q.add(n.right);
                 if (n.next != null) {
-                    n.right.next = n.next.left;
+                    n.right.next = n.next.left; // since it is a perfect binary tree, if n.next != null, then n.next must have a left child
                 }
             }
             
@@ -2209,8 +2224,9 @@ Initially, all next pointers are set to NULL.
 
 1- We can make use of the next pointers that we already computed to traverse the tree breadth-first.
 
-2- When going from right to left on a given level (instead of left to right), we can just keep track of the next right neighbor for the nodes to the left while updating the next pointers. 
+2- Since it is not a perfect binary tree, n.right.next doesn't necessarily point to n.next.left 
 
+3 - When going from right to left on a given level (instead of left to right), we can just keep track of the next right neighbor for the nodes to the left while updating the next pointers. 
 
 **Code:**
 
@@ -2222,16 +2238,16 @@ class Solution {
         q.add(root);
         Node next = null; // for each level
         while (!q.isEmpty()){
-            int size = q.size();
+            int size = q.size(); // need variable size since we are resetting next for each level
             while (size-- > 0){
                 Node n = q.poll();
                 // traverse from right to left because we need to keep track of the next right pointer
-                if (n.right != null){
+                if (n.right != null){// always point to next
                     q.add(n.right);
                     n.right.next = next;
                     next = n.right;
                 }
-                if (n.left != null){
+                if (n.left != null){// always point to next
                     q.add(n.left);
                     n.left.next = next;
                     next = n.left;
@@ -2255,13 +2271,13 @@ Examples 1:
 
 Input: [3,9,20,null,null,15,7]
 
-   3
-  /\
- /  \
- 9  20
-    /\
-   /  \
-  15   7 
+                  3
+                 / \
+                /   \
+               9    20
+                    / \
+                   /   \
+                  15    7 
 
 Output:
 
@@ -2528,6 +2544,11 @@ Return 3, which is the length of the path [4,2,1,3] or [5,2,1,3].
 
 Note: The length of path between two nodes is represented by the number of edges between them.
 
+**Algorithm**
+
+- the longest path can cross any node as the turning node (there is only one turning node in each longest path)
+- traverse the tree with DFS. From bottom to top, at each node return the longest path it can contribute.
+- at each node, after its right and left child return, the longest path crossing this node = left longest path + right longest path. then update the max 
 
 **Method:** DFS  Time O(n) - Space O(h)  https://www.youtube.com/watch?v=3vZV-6qPDmE
 
@@ -2651,6 +2672,19 @@ Example:
      / \
     1   y
 
+
+class node {
+
+    public String value;
+    public node L, R;
+    public node(String value) {
+        this.value = value;
+    }
+    public int getInt() {
+        return Integer.valueOf(value);
+    }
+}
+
 **Approach:**  time O(numberOfNodes) - Space on stack O(height of the highest tree) 
 
 1- node = "Assign": update map with new key-value pair and then return 0
@@ -2672,10 +2706,11 @@ HashMap<String, Integer> lookup = new HashMap<String, Integer>();
 public int eval(node n) {
 
         if (n == null) return 0;
+        // base case: a leaf
         if (n.L == null && n.R == null) { // a string or an int
             try {
-                return n.getInt();
-            } catch (NumberFormatException e) {
+                return n.getInt(); // "1" -> 1
+            } catch (NumberFormatException e) { "y" cannot -> int
                 //lookup symbol table
                 return lookup.get(n.value);
             }
@@ -2684,7 +2719,7 @@ public int eval(node n) {
         if (isOperator(n)) {
             int l = eval(n.L);
             int r = eval(n.R);
-            switch (n.value.charAt(0)) {
+            switch (n.value.charAt(0)) { // n.val is a string
                 case '+': return l + r;
                 case '-': return l - r;
                 case '*': return l * r;
@@ -2698,7 +2733,7 @@ public int eval(node n) {
             return result;
         }
 
-        throw new IllegalArgumentException("unknown node value " + n.value);
+        throw new IllegalArgumentException("unknown node value " + n.value);// return 0
     }
 
     public boolean isOperator(node n) {
@@ -2706,17 +2741,6 @@ public int eval(node n) {
         return n.value.equals("+") || n.value.equals("-") || n.value.equals("*") || n.value.equals("/");
     }
 
-class node {
-
-    public String value;
-    public node L, R;
-    public node(String value) {
-        this.value = value;
-    }
-    public int getInt() {
-        return Integer.valueOf(value);
-    }
-}
 
 **Distance Between 2 Nodes in BST**
 
@@ -2743,7 +2767,7 @@ Space complexity: O(h).
 public int bstDistance(TreeNode root, int node1, int node2) {
 
     if (root == null) return -1;
-    TreeNode lca = lca(root, node1, node2);
+    TreeNode lca = lca(root, node1, node2); // lowest common ancestor
     return getDistance(lca, node1) + getDistance(lca, node2);
 }
 
@@ -2823,9 +2847,7 @@ is in cur node's subtree. so the distance should be [(the distance between root 
             res = lenP + lenQ - (len * 2);
         }
 
-        if (mid + left + right > 0) return true;
-
-        return false;
+        return (mid + left + right > 0) 
     }
 
 **Construct Tree from ancestor matrix**
