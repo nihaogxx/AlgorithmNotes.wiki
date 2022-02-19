@@ -2954,7 +2954,7 @@ class Main {
 		boolean[] parent = new boolean[N];
 
 		// Traverse the TreeMap in sorted order (default behavior)
-		for (Map.Entry<Integer, List<Integer>> entry: multimap.entrySet())
+		for (Map.Entry<Integer, List<Integer>> entry: multimap.entrySet())// key : keyset -> row : map.get(key)
 		{
 			for (int row: entry.getValue())
 			{
@@ -3215,8 +3215,8 @@ class BinaryTree
             head = root; 
         else
         { 
-            root.left = prev; 
-            prev.right = root; 
+            root.prev = prev; 
+            prev.next = root; 
         } 
         prev = root; 
    
@@ -3232,6 +3232,10 @@ Given the root of a binary tree, find the maximum average value of any subtree o
 
 
 Example 1:
+
+              5
+             / \
+            6   1
 
 Input: [5,6,1]
 Output: 6.00000
@@ -3348,9 +3352,9 @@ class Solution {
         int left = helper(root.left);
         int right = helper(root.right);
         // the max path sum that passes the cur node
-        max = Math.max(max, root.val + Math.max(left, 0) + Math.max(right, 0));
+        max = Math.max(max, root.val + left + right, 0);
         
-        return root.val + Math.max(Math.max(left, right), 0);// max path sum ending at the cur node, at most one child can be used
+        return root.val + Math.max(left, right);// max path sum ending at the cur node, at most one child can be used
     }
 }
 
