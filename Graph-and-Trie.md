@@ -1,4 +1,6 @@
-**Critical Routers/Articulation Points**
+**1192.Critical Routers/Articulation Points**
+
+https://www.youtube.com/watch?v=mKUsbABiwBI
 
 public class ArticulationPoint<T> {
 
@@ -14,19 +16,19 @@ public class ArticulationPoint<T> {
         Map<Vertex<T>, Integer> lowTime = new HashMap<>();
         Map<Vertex<T>, Vertex<T>> parent = new HashMap<>();
 
-        DFS(visited,articulationPoints,startVertex, visitedTime, lowTime, parent);
+        DFS(visited, articulationPoints, startVertex, visitedTime, lowTime, parent, 0);
         return articulationPoints;
     }
 
     private void DFS(Set<Vertex<T>> visited,
             Set<Vertex<T>> articulationPoints, Vertex<T> vertex,
             Map<Vertex<T>, Integer> visitedTime,
-            Map<Vertex<T>, Integer> lowTime, Map<Vertex<T>, Vertex<T>> parent) {
+            Map<Vertex<T>, Integer> lowTime, Map<Vertex<T>, Vertex<T>> parent, int time) {
         visited.add(vertex);
         visitedTime.put(vertex, time);
         lowTime.put(vertex, time);
         time++;
-        int childCount =0;
+        int childCount = 0;
         boolean isArticulationPoint = false;
         for(Vertex<T> adj : vertex.getAdjacentVertexes()){
             //if adj is same as parent then just ignore this vertex.
@@ -37,12 +39,14 @@ public class ArticulationPoint<T> {
             if(!visited.contains(adj)) {
                 parent.put(adj, vertex);
                 childCount++;
-                DFS(visited, articulationPoints, adj, visitedTime, lowTime, parent);
+                DFS(visited, articulationPoints, adj, visitedTime, lowTime, parent, time);
 
                 if(visitedTime.get(vertex) <= lowTime.get(adj)) {
                     isArticulationPoint = true;
-                } else {
+                } else { //lowTime.get(adj) < visitedTime.get(vertex): adj can reach its parent's ancestor, a cycle detected 
+
                     //below operation basically does lowTime[vertex] = min(lowTime[vertex], lowTime[adj]);
+                    // 当前节点见过的最小节点 = 我的adj见过的最小节点
                     lowTime.compute(vertex, (currentVertex, time) ->
                         Math.min(time, lowTime.get(adj))
                     );
@@ -125,7 +129,7 @@ After typing mou, mous and mouse the system suggests ["mouse","mousepad"]
 class TrieNode {
     
     TrieNode[] children = new TrieNode[26];
-    PriorityQueue<String> pq = new PriorityQueue<>((a,b) ->  b.compareTo(a));
+    PriorityQueue<String> pq = new PriorityQueue<>((a,b) ->  b.compareTo(a)); // ascending
     
     TrieNode() {       
         for(int i=0;i<26;i++) {
@@ -147,15 +151,16 @@ class Solution {
         
         for(String s: products) {
             
-            insert(s);
+            insert(s); // build graph
         }
+        crawl = root;
         for(int i=0;i<searchWord.length();i++) {
             
             int index = searchWord.charAt(i) - 'a';
             
             if(crawl.children[index] !=null) {
                 
-                 crawl = crawl.children[index];
+                crawl = crawl.children[index];
                 List<String> inres = new ArrayList<>(crawl.pq);
                 Collections.sort(inres);
                 result.add(inres);
@@ -189,8 +194,8 @@ class Solution {
             crawl.pq.add(word);
             if(crawl.pq.size() > 3)
                 crawl.pq.poll();
-            
         }
+
     }
 }
 
@@ -211,7 +216,7 @@ Output:  Following words of dictionary are present
          GEEKS
          QUIZ
 
-**Approach1:** BFS on the matrix  Time: O((M*N)^2) - Space: O(M*N) for boolean[] + O(M*N) on stack for each staring node = O(M*N)
+**Approach1:** DFS on the matrix  Time: O((M*N)^2) - Space: O(M*N) for boolean[] + O(M*N) on stack for each staring node = O(M*N)
 
 1- for each cell in the matrix, treat them as starting point and perform DFS
 
@@ -221,6 +226,8 @@ static List<String> findWords(char boggle[][]) {
         List<String> res = new LinkedList<>();
         // Consider every character and look for all words 
         // starting with this character  O(M*N)
+        int M = boggle.length;
+        int N = boggle.length[0];
         for (int i = 0; i < M; i++) 
             for (int j = 0; j < N; j++) 
                 // Mark all characters as not visited, or use a set
@@ -242,12 +249,14 @@ static List<String> findWords(char boggle[][]) {
         // If str is present in dictionary, then print it 
         if (isWord(str)) 
             res.add(str); 
-  
+        int[] Rdir = {-1, 0, 1, 0};
+        int[] Cdir = {0, 1, 0, -1};
         // Traverse 8 adjacent cells of boggle[i][j] 
-        for (int row = i - 1; row <= i + 1 && row < M; row++) 
-            for (int col = j - 1; col <= j + 1 && col < N; col++) 
-                if (row >= 0 && col >= 0 && !visited[row][col]) 
-                    findWordsUtil(boggle, visited, row, col, str); 
+        for (int x = 0; x < 4; x++) 
+            int newR = i + Rdir[x];
+            int newC = j + Cdir[x]; 
+                if (newR >= 0 && newR < M && newC >= 0 && newC < N && !visited[newR][newC]) 
+                    findWordsUtil(boggle, visited, newR, newC, str); 
    
     } 
 
@@ -267,13 +276,13 @@ static List<String> findWords(char boggle[][]) {
 
         List<String> res = new LinkedList<>();
         TrieNode root = new TrieNode();
-        for (String word : words){
-            insertWordInTrie(word, root);
+        for (String word : words){ // len of words
+            insertWordInTrie(word, root); // len of the longest word
         }
         // treat each element in the board as a starting point, can try to find the word
-        for (int i = 0; i < board.length; i++){
-            for (int j = 0; j < board[0].length; j++){
-                findWords(board, i, j, res, root);
+        for (int i = 0; i < board.length; i++){ // M
+            for (int j = 0; j < board[0].length; j++){ // N
+                findWords(board, i, j, res, root); // M*N
             }
         }
         return res;
@@ -338,6 +347,7 @@ Constraints
 
 It is guaranteed that  and  contain lowercase English letters only.
 The input doesn't have any duplicate  for the  operation.
+
 Output Format
 
 For each find partial operation, print the number of contact names starting with  on a new line.
@@ -405,7 +415,7 @@ public class Solution {
                 root.children[c-'a'] = new TrieNode();
             }
             root = root.children[c-'a'];
-            root.count++; // 
+            root.count++; 
         }
     }
 
@@ -415,7 +425,7 @@ public class Solution {
         TrieNode[] children = new TrieNode[26];
     }
 
-    private static final Scanner scanner = new Scanner(System.in);
+    private static final Scanner scanner = new Scanner(System.in);// read
 
     public static void main(String[] args) throws IOException {
 
