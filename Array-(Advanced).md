@@ -1,3 +1,19 @@
+**4. Median of Two Sorted Arrays** Hard
+
+Given two sorted arrays nums1 and nums2 of size m and n respectively, return the median of the two sorted arrays.
+
+The overall run time complexity should be O(log (m+n)).
+
+Example 1:
+
+Input: nums1 = [1,3], nums2 = [2]
+Output: 2.00000
+Explanation: merged array = [1,2,3] and median is 2.
+
+**Approach:**
+The idea is simple, calculate the median of both the arrays and discard one half of each array.
+https://www.geeksforgeeks.org/median-of-two-sorted-arrays-of-different-sizes/
+
 **289. Game of Life**
 
 According to the Wikipedia's article: "The Game of Life, also known simply as Life, is a cellular automaton devised by the British mathematician John Horton Conway in 1970."
