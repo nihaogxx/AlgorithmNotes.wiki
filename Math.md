@@ -1036,29 +1036,28 @@ Code:
         return res;
     }
     
-    public void twoSum(int[] arr, int left, int targetSum, List<List<Integer>> res) {
-        int right = arr.length -1;
+ public void twoSum(int[] arr, int left, int targetSum, List<List<Integer>> res) {
+    int right = arr.length -1;
+    
+    while (left<right) {
         
-        while (left<right) {
+        int sum = arr[right] + arr[left];
+        
+        if (sum == targetSum) { // found the triplet
+            res.add(Arrays.asList(-targetSum, arr[left], arr[right]));
+            left++;
+            right--;
+            while (left < right && arr[left] == arr[left - 1])
+              left++; // skip same element to avoid duplicate triplets
+            while (left < right && arr[right] == arr[right + 1])
+              right--; // skip same element to avoid duplicate triplets
             
-            int targetDiff = targetSum - arr[left];
-            
-            if (targetDiff == arr[right]) { // found the triplet
-                res.add(Arrays.asList(-targetSum, arr[left], arr[right]));
-                left++;
-                right--;
-                while (left < right && arr[left] == arr[left - 1])
-                  left++; // skip same element to avoid duplicate triplets
-                while (left < right && arr[right] == arr[right + 1])
-                  right--; // skip same element to avoid duplicate triplets
-                
-            } else if (targetDiff > arr[right])
-                left++; // we need a pair with a bigger sum
-            else
-                right--; // we need a pair with a smaller sum
-        }    
-    }
-
+        } else if (sum < targetSum)
+            left++; // we need a pair with a bigger sum
+        else
+            right--; // we need a pair with a smaller sum
+    }    
+}
 **Code2:**
 
     public List<List<Integer>> threeSum(int[] nums) {
