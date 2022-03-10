@@ -1247,3 +1247,62 @@ class Solution {
         }
     }
 }
+
+17. Letter Combinations of a Phone Number Medium
+
+Given a string containing digits from 2-9 inclusive, return all possible letter combinations that the number could represent. Return the answer in any order.
+
+A mapping of digit to letters (just like on the telephone buttons) is given below. Note that 1 does not map to any letters.
+
+**Code**
+
+class Solution {
+
+    public List<String> letterCombinations(String digits) {
+        List<String> res = new ArrayList<>();
+        if (digits == null || digits.length() == 0) return res;
+        
+        helper(digits, 0, "", res);
+        return res;
+    }
+    
+    public void helper(String digits, int pos, String cur, List<String> res){
+        
+        if (pos == digits.length()){
+            res.add(cur);
+        }
+        else {
+            
+            String letters = getLetters(digits.charAt(pos));
+            for (int i = 0; i < letters.length(); i++){
+                System.out.println("cur: " + cur);
+                char ch = letters.charAt(i);
+                //cur = cur + ch; cannot reset cur cuz it should remain the same for this level! just pass cur+ch 
+                helper(digits, pos+1, cur+ch, res);
+            }
+        }
+    }
+    
+    public String getLetters(char ch){// can use a map too
+
+        switch(ch){
+            case '2':
+                return "abc";
+            case '3':
+                return "def";
+            case '4':
+                return "ghi";
+            case '5':
+                return "jkl";
+            case '6':
+                return "mno";
+            case '7':
+                return "pqrs";
+            case '8':
+                return "tuv";
+            case '9':
+                return "wxyz";
+        }
+        return "";
+    }
+}
