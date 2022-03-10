@@ -1395,7 +1395,7 @@ Input:
 ]
 Output: 1->1->2->3->4->4->5->6
 
-**Approach:** O(NlogN) - O(1)  where N is the total number of nodes 
+**Approach:** Brute Force O(NlogN) - O(1)  where N is the total number of nodes 
 
 Traverse all the linked lists and collect the values of the nodes into an array.
 
@@ -1406,6 +1406,7 @@ Create a new sorted linked list and extend it with the new nodes.
 **Code:**
 
     public ListNode mergeKLists(ListNode[] lists) {
+
         Stack<Integer> s = new Stack<>();
         
         for (int i = 0; i < lists.length; i++) {
@@ -1435,6 +1436,38 @@ Create a new sorted linked list and extend it with the new nodes.
         }
         
         return head;
+    }
+
+
+**Approach2** PriorityQueue O(Nlogk) N is the total length of all lists, k is the number of lists.
+
+**Code**
+
+    public ListNode mergeKLists(ListNode[] lists) {
+
+        if (lists == null || lists.length == 0) return null;
+        
+        ListNode dummy = new ListNode(-1);
+        ListNode cur = dummy;
+        PriorityQueue<ListNode> pq = new PriorityQueue<>(lists.length, (a,b) -> (a.val-b.val)); // O(logk) -> minHeap
+        
+        for (ListNode head : lists){
+            if (head != null){
+                pq.add(head);
+            }
+        }
+        
+        while(!pq.isEmpty()){
+            ListNode node = pq.poll();
+            ListNode next = node.next;
+            if (next != null){
+                pq.add(next);
+            }
+            cur.next = node;
+            cur = cur.next;
+        }
+        
+        return dummy.next;
     }
 
 **147. Insertion Sort List**
