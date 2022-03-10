@@ -17,6 +17,7 @@ Do not allocate extra space for another array, you must do this by modifying the
 **Code**:
 
     public int removeElement(int[] nums, int val) {
+
         int leng = nums.length;
         int i = 0;
 
@@ -30,15 +31,30 @@ Do not allocate extra space for another array, you must do this by modifying the
                 leng--;
     
             } else {
-
                 i++;
             }
-
         }
-
         return  leng;
     }
 
+**Code2**
+
+    public int removeElement(int[] nums, int val) {
+
+        if (nums == null || nums.length == 0) return 0;
+        
+        int l = 0, r = nums.length-1;
+        
+        while (l < r){
+            if (nums[l] == val){
+                nums[l] = nums[r];
+                r--;
+            }
+            else l++;
+        }
+        // l = r
+        return (nums[l] == val) ? l : l+1;
+    }
 
 **26**. Remove Duplicates from **Sorted** Array
 
