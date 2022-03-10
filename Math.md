@@ -1021,6 +1021,7 @@ A solution set is:
 Code: 
 
     public List<List<Integer>> threeSum(int[] nums) {
+
         List<List<Integer>> res = new ArrayList<>();
         if (nums.length < 3 || nums == null) return res;
         Arrays.sort(nums);
@@ -1037,6 +1038,7 @@ Code:
     }
     
  public void twoSum(int[] arr, int left, int targetSum, List<List<Integer>> res) {
+
     int right = arr.length -1;
     
     while (left<right) {
@@ -1058,6 +1060,7 @@ Code:
             right--; // we need a pair with a smaller sum
     }    
 }
+
 **Code2:**
 
     public List<List<Integer>> threeSum(int[] nums) {
