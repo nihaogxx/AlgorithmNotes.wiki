@@ -974,6 +974,36 @@ public int longestValidParentheses(String s) {
         return max;
     }
 
+**Code2**
+
+    public int longestValidParentheses(String s) {
+        // )()())        (()())
+        // 002040        002046
+        if (s == null || s.length() == 0) return 0;
+        int[] dp = new int[s.length()]; // longest valid parentheses till cur position
+        dp[0] = 0;
+        int max = 0;
+        
+        for (int i = 1; i < s.length(); i++){
+            if (s.charAt(i) == ')'){
+                if (s.charAt(i-1) == '('){ //....(
+                    dp[i] = (i>=2) ? dp[i-2] + 2 : 2; // ....()
+                }
+                else { // ....)
+                    int j = i - dp[i-1] - 1; //  ()() ')' -> j = -1
+                    if (j >= 0 && s.charAt(j) == '('){ // () '(' ()() ')'
+                        dp[i] = (j-1>=0) ? dp[i-1]+2+dp[j-1] : dp[i-1]+2;
+                    }
+                }
+            }
+            // else '(' -> default 0
+            
+            max = Math.max(max, dp[i]);
+        
+        }
+        return max;
+    }
+
 
 **392. Is Subsequence**
 
