@@ -1,3 +1,67 @@
+**36. Valid Sudoku** Medium
+
+Determine if a 9 x 9 Sudoku board is valid. Only the filled cells need to be validated according to the following rules:
+
+Each row must contain the digits 1-9 without repetition.
+Each column must contain the digits 1-9 without repetition.
+Each of the nine 3 x 3 sub-boxes of the grid must contain the digits 1-9 without repetition.
+Note:
+
+A Sudoku board (partially filled) could be valid but is not necessarily solvable.
+Only the filled cells need to be validated according to the mentioned rules.
+
+
+    public boolean isValidSudoku(char[][] board) {
+        /*
+        00 01 02 03 04 05 06 07 08
+        10 11 12 13 14 15 16 17 18
+        20 21 22 23 24 25 26 27 28
+        30 31 32 33 34 35 36 37 38
+        40 41 42 43 44 45 46 47 48
+        50 51 52 53 54 55 56 57 58
+        60 61 62 63 64 65 66 67 68
+        70 71 72 73 74 75 76 77 78
+        80 81 82 83 84 85 86 87 88
+        */
+        int n = board.length;
+		// for rows and columns
+        for(int i=0; i<n; i++) {
+            HashSet<Character> row = new HashSet<>();
+            HashSet<Character> col = new HashSet<>();
+            for(int j=0; j<n; j++) {
+                if(board[i][j]!='.' && !row.add(board[i][j])) {
+                    // System.out.println(i+" "+j);
+                    return false;
+                }
+                if(board[j][i]!='.' && !col.add(board[j][i])) {
+                    // System.out.println(i+" "+j);
+                    return false;
+                }
+            }
+        }
+        /*
+        00 03 06
+        30 33 36
+        60 63 66
+        */
+		// for individual blocks
+        for(int r=0; r<n/3; r++) {
+            for(int c=0; c<n/3; c++) {
+                HashSet<Character> block = new HashSet<>();
+                for(int i=r*3; i<(r+1)*3; i++) {
+                    for(int j=c*3; j<(c+1)*3; j++) {
+                        // System.out.print(board[i][j]+" ");
+                        if(board[i][j]!='.' && !block.add(board[i][j])) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+
 **4. Median of Two Sorted Arrays** Hard
 
 Given two sorted arrays nums1 and nums2 of size m and n respectively, return the median of the two sorted arrays.
