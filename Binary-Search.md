@@ -84,22 +84,21 @@ Output: 1
 **Code1:** Best
 
     public int searchInsert(int[] nums, int target) {
-        return helper(nums, 0, nums.length-1, target);
-    }
-    
-    public int helper(int[] nums, int start, int end, int target){
+
+        if (nums == null || nums.length == 0) return -1;
         
-        while (start + 1 < end) {// start < end when breaks
-            int mid = start + (end - start)/2;
+        int l = 0, r = nums.length -1;
+        while (l + 1 < r){
+            int mid = l + (r-l)/2;
             if (nums[mid] == target) return mid;
-            
-            if (nums[mid] < target)  start = mid;
-            else end = mid;
+            if (nums[mid] < target) l = mid;
+            else r = mid;
         }
-        if (target <= nums[start]) return start;
-        else if (target <= nums[end]) {
-            return end;
-        } else return end+1; 
+        
+        if (target <= nums[l]) return l;
+        if (target <= nums[r]) return r;
+        else return r+1;
+        
     }
 
 **Code2:**
