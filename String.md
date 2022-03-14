@@ -1415,29 +1415,30 @@ Output: "1"
 
 **Code:**
 
-    public String countAndSay(int n) {
-       StringBuilder curr=new StringBuilder("1");
-	    	StringBuilder prev;
-	    	int count;
-	    	char say;
-	        for (int i=1;i<n;i++){
-	        	prev=curr;
-	 	        curr=new StringBuilder();       
-	 	        count=1;
-	 	        say=prev.charAt(0);
-	 	        
-	 	        for (int j=1,len=prev.length();j<len;j++){
-	 	        	if (prev.charAt(j)!=say){
-	 	        		curr.append(count).append(say);
-	 	        		count=1;
-	 	        		say=prev.charAt(j);
-	 	        	}
-	 	        	else count++;
-	 	        }
-	 	        curr.append(count).append(say);
-	        }	       	        
-	        return curr.toString();
+ public String countAndSay(int n) {
+
+        if (n == 0) return "";
+        if (n == 1) return "1";
+        
+        String curr = "1";
+        for (int i=1;i<n;i++){
+        	StringBuilder next = new StringBuilder();  
+ 	        int count=1;
+ 	        char say = curr.charAt(0);
+ 	        for (int j=1,len=curr.length();j<len;j++){
+ 	        	if (curr.charAt(j)!= say){
+ 	        		next.append(count).append(say);
+ 	        		count=1;
+ 	        		say=curr.charAt(j);
+ 	        	}
+ 	        	else count++;
+ 	        }
+ 	        next.append(count).append(say);
+            curr = next.toString();
+        }	       	        
+        return curr.toString();
     }
+ }
 
 **271.Encode and Decode Strings**
 
