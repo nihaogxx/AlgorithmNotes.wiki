@@ -641,6 +641,99 @@ class Solution {
     }
 }
 
+**39. Combination Sum** Medium
+
+Given an array of distinct integers candidates and a target integer target, return a list of all unique combinations of candidates where the chosen numbers sum to target. You may return the combinations in any order.
+
+The same number may be chosen from candidates an unlimited number of times. Two combinations are unique if the frequency of at least one of the chosen numbers is different.
+
+It is guaranteed that the number of unique combinations that sum up to target is less than 150 combinations for the given input.
+
+
+Example 1:
+
+Input: candidates = [2,3,6,7], target = 7
+Output: [[2,2,3],[7]]
+Explanation:
+2 and 3 are candidates, and 2 + 2 + 3 = 7. Note that 2 can be used multiple times.
+7 is a candidate, and 7 = 7.
+These are the only two combinations.
+
+**Code**
+
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+
+        List<List<Integer>> res = new ArrayList<>();
+        List<Integer> cur = new ArrayList<>();
+        Arrays.sort(candidates);
+        helper(res, candidates, target, 0, cur);
+        return res;
+    }
+    
+    public void helper(List<List<Integer>> res, int[] candidates, int target, int pos, List<Integer> cur) {
+        
+        if (target == 0) {
+            res.add(new ArrayList<Integer>(cur));
+            return;
+        }
+            
+        for (int i = pos; i < candidates.length; i++){  
+            if (candidates[i] > target) break; // the following must be greater than target too cuz array is sorted
+            cur.add(candidates[i]);
+            helper(res, candidates, target-candidates[i], i, cur); // pass i not i+1, cuz we can use the same int multiple times
+            cur.remove(cur.size()-1);     
+            
+        }
+    }
+
+
+40. Combination Sum II Medium
+
+Given a collection of candidate numbers (candidates) and a target number (target), find all unique combinations in candidates where the candidate numbers sum to target.
+
+Each number in candidates may only be used once in the combination.
+
+Note: The solution set must not contain duplicate combinations.
+
+Example 1:
+
+Input: candidates = [10,1,2,7,6,1,5], target = 8
+Output: 
+[
+[1,1,6],
+[1,2,5],
+[1,7],
+[2,6]
+]
+
+**Code**
+
+    public List<List<Integer>> combinationSum2(int[] candidates, int target) {
+
+        List<List<Integer>> res = new ArrayList<>();
+        List<Integer> cur = new ArrayList<>();
+        Arrays.sort(candidates);
+        helper(res, candidates, target, 0, cur);
+        return res;
+    }
+    
+    public void helper(List<List<Integer>> res, int[] candidates, int target, int pos, List<Integer> cur) {
+        
+        if (target == 0) {
+            res.add(new ArrayList<Integer>(cur));
+            return;
+        }
+            
+        for (int i = pos; i < candidates.length; i++){
+            if (i > pos && candidates[i] == candidates[i-1]) continue;
+            if (candidates[i] > target) break; // the following must be greater than target too cuz array is sorted
+            cur.add(candidates[i]);
+            helper(res, candidates, target-candidates[i], i+1, cur); 
+            cur.remove(cur.size()-1);     
+            
+        }
+    }
+
 **567. Permutation in String** Medium
 
 Given two strings s1 and s2, write a function to return true if s2 contains the permutation of s1. In other words, one of the first string's permutations is the substring of the second string.
