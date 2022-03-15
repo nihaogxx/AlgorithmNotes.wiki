@@ -500,11 +500,8 @@ class Solution {
         List<List<Integer>> res = new LinkedList<>();
         if (nums == null || nums.length == 0) return res;
         
-        boolean[] visited = new boolean[nums.length];
-        for (int i = 0; i < nums.length; i++){  
-            
-            visited[i] = false;
-        }
+        boolean[] visited = new boolean[nums.length]; // or use a hashset
+        
         List<Integer> list = new LinkedList<>();
         helper(nums, res, visited, list);
         return res;
@@ -534,6 +531,52 @@ class Solution {
     }   
 }
 
+**47. Permutations II** Medium
+
+Given a collection of numbers, nums, that might contain duplicates, return all possible unique permutations in any order.
+
+Example 1:
+
+Input: nums = [1,1,2]
+Output:
+[[1,1,2],
+ [1,2,1],
+ [2,1,1]]
+
+**Code**
+
+    public List<List<Integer>> permuteUnique(int[] nums) {
+        List<List<Integer>> res = new ArrayList<>();
+        if (nums == null || nums.length == 0) return res;
+        Arrays.sort(nums);
+        boolean[] visited = new boolean[nums.length];
+        List<Integer> list = new ArrayList<>();
+        helper(nums,res,visited,list);
+        return res;
+        
+    }    
+    
+    public void helper(int[] nums, List<List<Integer>> res, boolean[] visited, List<Integer> list){
+        
+        if (list.size() == nums.length){
+            res.add(new ArrayList<>(list)); // or check here if (res.contains(this list))
+            return;
+        }
+        
+        for (int i = 0; i < nums.length; i++){
+            // case 1: current number is visited
+            // case 2: current number = previous number && previous number is not visited. 
+            // In this case current number is the start of list. since it is a duplicate, we ignore
+            if (visited[i] || (i != 0 && nums[i] == nums[i-1] && !visited[i-1])) continue;
+            
+            list.add(nums[i]);
+            visited[i] = true;
+            helper(nums, res, visited, list);
+            list.remove(list.size()-1);
+            System.out.println(list);
+            visited[i] = false;
+        }
+    }
 
 
 **77. Combinations** Medium https://www.youtube.com/watch?v=mlmpQB_yJfc
