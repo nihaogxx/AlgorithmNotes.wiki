@@ -1084,7 +1084,7 @@ public int jump(int[] nums) {
         return minJumps[n-1];
     }
 
-**Method 2** O(n)Time**??**
+**Method 2** O(n)Time**??** Optimized
 
 1- use an int[] to record the minJumps from 0 to each node
 
