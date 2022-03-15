@@ -1,3 +1,58 @@
+44. Wildcard Matching Hard
+
+Given an input string (s) and a pattern (p), implement wildcard pattern matching with support for '?' and '*' where:
+
+'?' Matches any single character.
+'*' Matches any sequence of characters (including the empty sequence).
+The matching should cover the entire input string (not partial).
+
+Example 1:
+
+Input: s = "aa", p = "a"
+Output: false
+Explanation: "a" does not match the entire string "aa".
+Example 2:
+
+Input: s = "aa", p = "*"
+Output: true
+Explanation: '*' matches any sequence.
+
+
+**Code**  https://www.youtube.com/watch?v=9OnS06RYQiw
+
+    public boolean isMatch(String s, String p) {
+        if (s == null || p == null) return false;
+        int n = s.length();
+        int m = p.length();
+        // boolean[si][pi] represents if the first si elements in s matches the first pi elements in p
+        boolean[][] match = new boolean[n+1][m+1]; // i = 0...n, j = 0...m
+        
+        //initialize match[0][j]. no need to initialize for match[i][0] -> by default false
+        match[0][0] = true; 
+        for (int pi = 1; pi <= m; pi++){ // s0: ""
+            if (p.charAt(pi-1) == '*'){ // index in p is pi-1
+                // * represemts empty sequence
+                match[0][pi] = match[0][pi-1]; // "***" -> T ;  "a*" -> F
+            }
+        }
+        
+        for (int si = 1; si <= n; si++){
+            for (int pi = 1; pi <= m; pi++){
+                // "ab" "ab"  || "ab" "a?"
+                if (s.charAt(si-1) == p.charAt(pi-1) || p.charAt(pi-1) == '?'){
+                    match[si][pi] = match[si-1][pi-1];
+                }
+                else if (p.charAt(pi-1) == '*'){
+                    // * is empty sequence || * is any sequence
+                    // "ab" "ab*"          || "abcd" "ab*"
+                    match[si][pi] = match[si][pi-1] || match[si-1][pi];
+                }
+            }
+        }
+        return match[n][m];
+    }
+
+
 **901. Online Stock Span** Medium
 
 Write a class StockSpanner which collects daily price quotes for some stock, and returns the span of that stock's price for the current day.
