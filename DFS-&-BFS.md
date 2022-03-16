@@ -9,8 +9,11 @@ Given an integer n, return all distinct solutions to the n-queens puzzle. You ma
 Each solution contains a distinct board configuration of the n-queens' placement, where 'Q' and '.' both indicate a queen and an empty space, respectively.
 
 **Approach**
+
 https://www.youtube.com/watch?v=Xa-yETqFNEQ&t=6s 
+
 https://www.youtube.com/watch?v=Poh9n6RxNvw
+
 https://www.youtube.com/watch?v=_ey1pyQy7Bg
 
 
