@@ -1,5 +1,112 @@
 **Topological Sorting** https://www.youtube.com/watch?v=z-mB8ZL6mjoc
 
+**51. N-Queens** Hard
+
+The n-queens puzzle is the problem of placing n queens on an n x n chessboard such that no two queens attack each other.
+
+Given an integer n, return all distinct solutions to the n-queens puzzle. You may return the answer in any order.
+
+Each solution contains a distinct board configuration of the n-queens' placement, where 'Q' and '.' both indicate a queen and an empty space, respectively.
+
+**Approach**
+https://www.youtube.com/watch?v=Xa-yETqFNEQ&t=6s 
+https://www.youtube.com/watch?v=Poh9n6RxNvw
+https://www.youtube.com/watch?v=_ey1pyQy7Bg
+
+
+**Code**
+
+class Solution {
+
+    Set<Integer> col = new HashSet<>();
+    Set<Integer> diff = new HashSet<>(); // left diagonal
+    Set<Integer> sum = new HashSet<>(); // right diagonal
+    
+    public List<List<String>> solveNQueens(int n) {
+
+        List<List<String>> res = new ArrayList<>();
+        if (n <= 0) return res;
+        char[][] board = new char[n][n];
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < n; j++){
+                board[i][j] = '.';
+            }
+        }
+        helper(n, 0, board, res);
+        return res;
+    }
+    
+    public void helper(int n, int level, char[][] board, List<List<String>> res){
+
+        if (level == n){
+            List<String> temp = new ArrayList<>();
+            for (int i = 0; i < n; i++){
+                temp.add(String.valueOf(board[i])); // char array to String
+            }
+            res.add(temp);
+        }
+        
+        for (int i = 0; i < n; i++){
+            if (!col.contains(i) && !diff.contains(level-i) && !sum.contains(level+i)){
+                col.add(i);
+                diff.add(level-i);
+                sum.add(level+i);
+                board[level][i] = 'Q';
+                helper(n, level+1, board, res);
+                board[level][i] = '.';
+                col.remove(i);
+                diff.remove(level-i);
+                sum.remove(level+i);
+            }
+        }
+    }
+}
+
+
+**52. N-Queens II** Hard
+
+The n-queens puzzle is the problem of placing n queens on an n x n chessboard such that no two queens attack each other.
+
+Given an integer n, return the number of distinct solutions to the n-queens puzzle.
+
+**Code**
+
+class Solution {
+
+    int res = 0;
+    Set<Integer> col = new HashSet<>();
+    Set<Integer> diff = new HashSet<>(); // left diagonal
+    Set<Integer> sum = new HashSet<>(); // right diagonal
+    public int totalNQueens(int n) {
+
+        
+        if (n <= 0) return res;
+        helper(0, n);
+        return res;
+    }
+    
+    public void helper(int level, int n){ // level represents row
+        
+        if (level == n) {
+            res++;
+            return;
+        }
+        // run one level by one level, so row will never be the same
+        for (int i = 0; i < n; i++){ // i represents col
+            if (!col.contains(i) && !diff.contains(level-i) && !sum.contains(level+i)){
+                col.add(i);
+                diff.add(level-i);
+                sum.add(level+i);
+                helper(level+1, n);
+                col.remove(i);
+                diff.remove(level-i);
+                sum.remove(level+i);
+            }
+            
+        }
+    }
+}
+
 
 **127. Word Ladder Medium** https://www.youtube.com/watch?v=vWPCm69MSfs
 
