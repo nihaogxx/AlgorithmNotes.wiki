@@ -1,3 +1,45 @@
+**54. Spiral Matrix** Medium
+
+Given an m x n matrix, return all elements of the matrix in spiral order.
+
+**Code** DFS will lead to StackOverFlow
+
+    public List<Integer> spiralOrder(int[][] matrix) {
+
+        List<Integer> res = new ArrayList<>();
+        int m = matrix.length, n = matrix[0].length;
+        int rowBeg = 0, rowEnd = m - 1;
+        int colBeg = 0, colEnd = n - 1;
+        while (rowBeg <= rowEnd && colBeg <= colEnd) {// has unvisited row and col
+            // right
+            for (int i=colBeg; i<=colEnd; i++) {
+                res.add(matrix[rowBeg][i]);
+            }
+            rowBeg++;
+            // down
+            for (int i=rowBeg; i<=rowEnd; i++) {
+                res.add(matrix[i][colEnd]);
+            }
+            colEnd--;
+            if (rowBeg <= rowEnd) { // still have unvisited row
+                // left
+                for (int i=colEnd; i>=colBeg; i--) {
+                    res.add(matrix[rowEnd][i]);
+                }
+                rowEnd--;
+            }
+            if (colBeg <= colEnd) { // still have unvisited column
+                 // up
+                for (int i=rowEnd; i>=rowBeg; i--) {
+                    res.add(matrix[i][colBeg]);
+                }
+                colBeg++;
+            }
+        }
+        return res;
+    }
+
+
 **36. Valid Sudoku** Medium
 
 Determine if a 9 x 9 Sudoku board is valid. Only the filled cells need to be validated according to the following rules:
