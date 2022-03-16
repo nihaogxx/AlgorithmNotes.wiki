@@ -738,7 +738,7 @@ n is a 32-bit signed integer, within the range [−2^31, 2^31 − 1]
         return ans;
     }
 
-**Approach 2**: Fast Power Algorithm Recursive  O(lgn)
+**Approach 2**: Fast Power Algorithm Recursive  O(lgn) Binary search
 
 
 Assuming we have got the result of x ^ n, how can we get x ^ {2 * n}? Obviously we do not need to multiply x for another n times. Using the formula (x ^ n) ^ 2 = x ^ {2 * n}, we can get x ^ {2 * n}at the cost of only one computation. Using this optimization, we can reduce the time complexity of our algorithm.
