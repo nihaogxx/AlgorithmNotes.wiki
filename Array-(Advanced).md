@@ -510,6 +510,7 @@ class Solution {
         
         if(length < 2) return intervals;
         
+        // Arrays.sort(intervals, (a,b) -> a[0] - b[0]);
         Arrays.sort(intervals, new Comparator<int[]>(){
             @Override
             public int compare(int[] o1, int[] o2){
@@ -570,6 +571,62 @@ class Solution {
 //     }
 }
 
+**57. Insert Interval** Medium
+
+You are given an array of non-overlapping intervals intervals where intervals[i] = [starti, endi] represent the start and the end of the ith interval and intervals is sorted in ascending order by starti. You are also given an interval newInterval = [start, end] that represents the start and end of another interval.
+
+Insert newInterval into intervals such that intervals is still sorted in ascending order by starti and intervals still does not have any overlapping intervals (merge overlapping intervals if necessary).
+
+Return intervals after the insertion.
+
+Example 1:
+
+Input: intervals = [[1,3],[6,9]], newInterval = [2,5]
+Output: [[1,5],[6,9]]
+
+**Code**
+
+class Solution {
+
+public int[][] insert(int[][] intervals, int[] newInterval) { 
+
+        //use a list to store the output, since the length of answer could be more than intervals.length
+        LinkedList<int[]> output = new LinkedList<int[]>();
+		//corner case
+        if(intervals.length==0){
+            output.add(newInterval);
+        } 
+        for(int i=0;i<intervals.length;i++){
+		// compare the new insert interval's range with every interval;
+            int start = newInterval[0];
+            int end = newInterval[1];
+			/**
+			if cur interval end is smaller than new interval's start, 
+			it means we need to compare this new interval with the next invertal.
+			So just add the current interval to output.
+			*/
+            if(intervals[i][1]<start){
+                output.add(intervals[i]);            
+            }else if(end<intervals[i][0]){
+			/**
+			if cur interval start is larger than new interval's end, 
+			it means we need to add new interval to output and treat the cur interval as new interval, which need to be processed in the next round
+			*/
+                output.add(newInterval);
+                newInterval=intervals[i];
+            }else{
+			// need to merge, merge the intervals.
+                newInterval = new int[]{Math.min(start,intervals[i][0]), Math.max(end,intervals[i][1])};
+            }
+            if(i==intervals.length-1)
+			//if this is the last element of arr, need to insert the new interval to the tail.
+                output.add(newInterval);
+        }
+        
+        return output.toArray(new int[output.size()][2]);
+                        
+    }
+}
 
 **252. Meeting Rooms**
 
