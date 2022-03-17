@@ -40,6 +40,56 @@ Given an m x n matrix, return all elements of the matrix in spiral order.
     }
 
 
+**59. Spiral Matrix II** Medium
+
+Given a positive integer n, generate an n x n matrix filled with elements from 1 to n2 in spiral order.
+
+**Code**
+
+    public int[][] generateMatrix(int n) {
+
+        if (n == 0) return new int[][]{};
+        int[][] res = new int[n][n];
+        int cur = 0;
+        int rowBeg = 0;
+        int rowEnd = n-1;
+        int colBeg = 0;
+        int colEnd = n-1;
+        // when at row Beg, dir is right. when at rowEnd, dir is left
+        while(rowBeg <= rowEnd && colBeg <= colEnd){
+            // right
+            for (int i = colBeg; i <= colEnd; i++){
+                res[rowBeg][i] = ++cur;
+                System.out.println("adding " + res[rowBeg][i]);
+            }
+            rowBeg++;
+            // down
+            for (int i = rowBeg; i <= rowEnd; i++){
+                res[i][colEnd] = ++cur;
+                System.out.println("adding " + res[i][colEnd]);
+            }
+            colEnd--;
+            // left
+            if(colBeg <= colEnd){
+                for (int i = colEnd; i >= colBeg; i--){
+                    res[rowEnd][i] = ++cur;
+                    System.out.println("adding " + res[rowEnd][i]);
+                }
+                rowEnd--;
+            }
+            
+            // up
+            if(rowBeg <= rowEnd){
+                for (int i = rowEnd; i >= rowBeg; i--){
+                    res[i][colBeg] = ++cur;    
+                    System.out.println("adding " + res[i][colBeg]);
+                }
+                colBeg++;
+            }
+        }
+        return res;
+    }
+
 **36. Valid Sudoku** Medium
 
 Determine if a 9 x 9 Sudoku board is valid. Only the filled cells need to be validated according to the following rules:
