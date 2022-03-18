@@ -1,3 +1,32 @@
+**62. Unique Paths** Medium
+
+There is a robot on an m x n grid. The robot is initially located at the top-left corner (i.e., grid[0][0]). The robot tries to move to the bottom-right corner (i.e., grid[m - 1][n - 1]). The robot can only move either down or right at any point in time.
+
+Given the two integers m and n, return the number of possible unique paths that the robot can take to reach the bottom-right corner.
+
+The test cases are generated so that the answer will be less than or equal to 2 * 109.
+
+**Approach**:
+
+- when return the **number** of solutions only, usually it is a dp question
+- Backtracking causes TLE 
+
+**Code**
+
+    public int uniquePaths(int m, int n) {
+
+        if(m == 0 || n == 0) {
+            return 0;
+        }
+        int[][] dp = new int[m+1][n+1]; // adding one column on the left and one row on the top with each value in them being 0 to avoid out of bounds
+        for(int i = 1; i<= m ; i++) {
+            for(int j = 1; j<= n ; j++) {
+                dp[i][j] = (i == 1 && j ==1) ? 1 : dp[i-1][j] + dp[i][j-1]; // (i == 1 && j ==1): has 1 unique way.
+            }
+        }
+        return dp[m][n];
+    }
+
 44. Wildcard Matching Hard
 
 Given an input string (s) and a pattern (p), implement wildcard pattern matching with support for '?' and '*' where:
