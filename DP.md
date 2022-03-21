@@ -1,3 +1,28 @@
+**64. Minimum Path Sum** Medium
+
+Given a m x n grid filled with non-negative numbers, find a path from top left to bottom right, which minimizes the sum of all numbers along its path.
+
+Note: You can only move either down or right at any point in time.
+
+**Code** NOT backtracking
+
+    public int minPathSum(int[][] grid) {
+        
+        if(m == 0 || n == 0) {
+            return 0;
+        }
+        int[][] dp = new int[m+1][n+1]; // adding one colomn on the left and one row on the top with each value in them being 0 to avoid out of bounds
+        for(int i = 1; i<= m ; i++) {
+            for(int j = 1; j<= n ; j++) {
+                dp[i][j] = (i == 1 && j ==1) ? 1 : dp[i-1][j] + dp[i][j-1]; // (i == 1 && j ==1): has 1 unique way instead of 0.
+            }
+        }
+        return dp[m][n];
+    }
+
+
+
+
 **62. Unique Paths** Medium
 
 There is a robot on an m x n grid. The robot is initially located at the top-left corner (i.e., grid[0][0]). The robot tries to move to the bottom-right corner (i.e., grid[m - 1][n - 1]). The robot can only move either down or right at any point in time.
