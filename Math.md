@@ -668,15 +668,17 @@ Explanation: The square root of 8 is 2.82842..., and since
 
     long num;
     int pivot, left = 1, right = x / 2;
-    while (left <= right) {
+    while (left + 1 < right) {
       pivot = left + (right - left) / 2;
       num = (long)pivot * pivot;
-      if (num > x) right = pivot - 1;
-      else if (num < x) left = pivot + 1;
+      if (num > x) right = pivot - 1; // if mid = 5, sqrt of x = 4.3 then 5*5 > 4.3 so 5 can not be the right answer
+      else if (num < x) left = pivot; // if mid = 4, sqrt of x = 4.3 then 4*4 < 4.3 but 4 can still be the right answer
       else return pivot;
     }
-    return right;// now left > right, we should return the smaller number which is right
-}
+    // l + 1 = r
+    num = (long)r * r;
+    if (num <= x) return r;
+    return l;
 
 **Approach/Code2:** Slower
 
