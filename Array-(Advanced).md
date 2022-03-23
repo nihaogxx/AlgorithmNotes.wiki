@@ -1581,10 +1581,10 @@ public void sortColors(int[] nums) {
         
         for(int i=0; i<=r; i++){
             if(nums[i] == 0){
-                swap(nums, i, l++);
+                swap(nums, i, l++); // no need to i-- cuz the part before i is sorted already, so nums[i] must be 1 after swapping
             }
             else if(nums[i] == 2){
-                swap(nums, i--, r--);
+                swap(nums, i--, r--); // the part after i is not sorted yet, so after swapping need to check current nums[i] again.
             }
         }
     } 
