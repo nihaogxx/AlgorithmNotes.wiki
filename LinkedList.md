@@ -478,41 +478,24 @@ Output: 1->2->5
     public ListNode deleteDuplicates(ListNode head) {
         
         if (head == null || head.next == null) return head;
+        ListNode dummy = new ListNode(0, head);
+        ListNode pre = dummy;
         
-        boolean dup = false;
-        ListNode cur = head;
-        ListNode prev = null;
-        
-        while (cur.next != null){
-            
-            if (cur.next.val != cur.val && !dup) { // distinct number
-                prev = cur;
-                cur = cur.next;
-            }
-            else {
-                if (cur.next.val == cur.val) { 
-                    dup = true;
-                }
-                else if (dup) { 
-                    dup = false;                 
-                }     
-                if (cur == head) {
+        while(head != null){
+            if (head.next != null && head.val == head.next.val){ // start finding the duplicate subset
+                while(head.next != null && head.val == head.next.val){
                     head = head.next;
-                    cur = head;
-                } else {
-                    prev.next = cur.next;
-                    cur = cur.next;
-                }
+                } 
+                //            h
+                //pre->{subset}->...                
+                pre.next = head.next;
             }
+            else pre = pre.next;
+            
+            head = head.next;
         }
-        if (dup) {// if last node is duplicate
-            if(prev != null) { 
-                prev.next = null;
-            }
-            else head = null; // {1,1,2,2} -> {}
-        }
-        
-        return head;
+        return dummy.next;
+
     }
 
 
