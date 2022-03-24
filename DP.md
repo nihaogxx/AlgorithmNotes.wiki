@@ -1,3 +1,72 @@
+91. Decode Ways
+
+A message containing letters from A-Z can be encoded into numbers using the following mapping:
+
+'A' -> "1"
+'B' -> "2"
+...
+'Z' -> "26"
+To decode an encoded message, all the digits must be grouped then mapped back into letters using the reverse of the mapping above (there may be multiple ways). For example, "11106" can be mapped into:
+
+"AAJF" with the grouping (1 1 10 6)
+"KJF" with the grouping (11 10 6)
+Note that the grouping (1 11 06) is invalid because "06" cannot be mapped into 'F' since "6" is different from "06".
+
+Given a string s containing only digits, return the number of ways to decode it.
+
+The test cases are generated so that the answer fits in a 32-bit integer.
+
+**Approach**
+
+        // if itself is '0': cannot stand alone
+            // 1. if previous is '0' -> return 0;
+            // 2. if previous is not '0' but sum > 26 -> return 0
+            // 3. if previous is not '0' and sum <= 26 -> can group with previous char
+        // if itself is not '0': 
+            // 1. if previous is '0' -> stand alone
+            // 2. if previous is not '0' but sum > 26 -> stand alone
+            // 3. if previous is not '0' and sum <= 26 -> can stand alone or group with previous char
+        // The result of adding Java chars, shorts, or bytes is an int: '1' + '2' = 99
+
+**Code**
+
+    public int numDecodings(String s) {
+        
+        if (s == null || s.length() == 0 || s.charAt(0) == '0') return 0;
+        if (s.length() == 1) return 1;
+        int n = s.length();
+        int[] dp = new int[n]; 
+        dp[0] = 1; // dp[0] cannot be 0
+ 
+        // int sum = Integer.valueOf(String.valueOf(s.charAt(0)) + String.valueOf(s.charAt(1)));
+        // if (s.charAt(1) == '0') {
+        //     if (sum > 26) return 0; // "30"
+        //     else dp[1] = 1; // "20"  
+        // }
+        // else {
+        //     if (sum > 26) dp[1] = 1; // "3  6"
+        //     else dp[1] = 2; // "12"  "1  2"
+        // }
+        
+        for (int i = 1; i < n; i++){
+           int twoDigit = Integer.valueOf(String.valueOf(s.charAt(i-1)) + String.valueOf(s.charAt(i))); 
+           if (s.charAt(i) == '0') {
+               if (s.charAt(i-1) == '0' || twoDigit > 26) return 0; //"1001"
+               else dp[i] = (i > 1)? dp[i-2] : 1; //  must group with nums[i-1]
+           }
+           else if (s.charAt(i-1) == '0' || twoDigit > 26){ 
+               // "110 5"  "113 7"
+               dp[i] = dp[i-1]; //  stand alone
+           } 
+           else  {
+               dp[i] = (i > 1)? dp[i-1] + dp[i-2] : 2;
+           }
+        }
+        
+        return dp[n-1];
+    }
+
+
 70. Climbing Stairs Easy 
 
 You are climbing a staircase. It takes n steps to reach the top.
