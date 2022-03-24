@@ -794,6 +794,49 @@ class Solution {
     }
 }
 
+90. Subsets II Medium
+
+Given an integer array nums that may contain duplicates, return all possible subsets (the power set).
+
+The solution set must not contain duplicate subsets. Return the solution in any order.
+ 
+
+Example 1:
+
+Input: nums = [1,2,2]
+Output: [[],[1],[1,2],[1,2,2],[2],[2,2]]
+
+**Code**
+
+    public List<List<Integer>> subsetsWithDup(int[] nums) {
+
+        List<List<Integer>> res = new ArrayList<>();
+        Arrays.sort(nums); // for checking duplicates
+        for (int size = 0; size <= nums.length; size++){
+            helper(nums, res, new ArrayList<Integer>(), size, 0);
+        }
+        return res;
+    }
+    
+    public void helper(int[] nums, List<List<Integer>> res, ArrayList<Integer> list, int size, int pos){
+        if (list.size() == size){
+            res.add(new ArrayList<>(list));
+            return;
+        }
+        for (int i = pos; i < nums.length; i++){ 
+            // skip duplicates on the same level, but keep them when forming a combination
+            // when on the same level, pos remains the same: pos = 0, i = 0,1,2  
+            // when forming a combination, pos increases on the way cutting off any previous duplicate
+            if (i > pos && nums[i] == nums[i-1]) { 
+                continue;
+            }
+            list.add(nums[i]);
+            System.out.println(list);
+            helper(nums, res, list, size, i+1);// not pos+1!!! 
+            list.remove(list.size()-1);
+        }
+    }
+
 **39. Combination Sum** Medium
 
 Given an array of distinct integers candidates and a target integer target, return a list of all unique combinations of candidates where the chosen numbers sum to target. You may return the combinations in any order.
