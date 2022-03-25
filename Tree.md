@@ -803,29 +803,6 @@ return its depth = 3.
         
     }
 
-**Approach2:** Top -> Bottom
-
-**Code:**
-
-class Solution {
-    int max = 0;
-    public int maxDepth(TreeNode root) {
-        helper(root, 0);
-        return max;
-        
-    }
-    
-    public void helper(TreeNode p, int len){
-        
-        if (p != null){
-            
-            len++;
-            max = Math.max(max, len);
-            helper(p.left, len);
-            helper(p.right, len);
-        }
-    }
-}
 
 **110. Balanced Binary Tree**
 
@@ -863,16 +840,10 @@ Given the following tree [3,9,20,null,null,15,7]:
     }
     
     public int height(TreeNode root) {// same as MaxDepth
-    // An empty tree has height -1
-    if (root == null) {
-        return -1;
+        if (root == null) return 0;
+
+        return 1 + Math.max(height(root.left), height(root.right));
     }
-    if (root.left == null && root.right == null){// work without this line but slower
-        return 0;
-    }    
-        
-    return 1 + Math.max(height(root.left), height(root.right));
-  }
 
 **250. Count UniValue Subtrees**
 
@@ -2365,6 +2336,7 @@ For example, F(3, 7)F(3,7), the number of unique BST tree with the number 3 as i
 **Code1:** O(n^n)
 
     public int numTrees(int n) {
+
         if (n == 0) return 1;// not 0, otherwise 0 * any number will be 0
         if (n == 1) return 1;
         int res = 0;
@@ -2377,6 +2349,7 @@ For example, F(3, 7)F(3,7), the number of unique BST tree with the number 3 as i
 **Code2:** O(n^2) to avoid recursive call on same length n, we use dp to store the result of numTrees(int n) when n is 1, 2,...n
 
     public int numTrees(int n) {
+
         int[] dp = new int[n+1]; // one more for 0
         dp[0] = 1; 
         dp[1] = 1;
@@ -2411,6 +2384,7 @@ For example, F(3, 7)F(3,7), the number of unique BST tree with the number 3 as i
    }
 
    public static class TreeNode {
+
         int val;
         TreeNode left;
         TreeNode right;
@@ -2421,6 +2395,7 @@ For example, F(3, 7)F(3,7), the number of unique BST tree with the number 3 as i
     }
 
     public static class ListNode {
+
         int val;
         ListNode next;
 
@@ -2432,12 +2407,13 @@ For example, F(3, 7)F(3,7), the number of unique BST tree with the number 3 as i
 
 
     public static class BST {
+
         private ListNode head;
         private TreeNode root;
 
         BST(ListNode head) {
             this.head = sortList(head);
-            root = listToBST(head);
+            this.root = listToBST(this.head);
         }
 
         public TreeNode getRoot() {
@@ -2517,7 +2493,7 @@ For example, F(3, 7)F(3,7), the number of unique BST tree with the number 3 as i
             }
             // slow is the mid node
             TreeNode n  = new TreeNode (slow.val);
-            prev.next = null;
+            prev.next = null; // cannot use getMiddle() cuz we need prev to cut off the middle node
             n.right = listToBST(slow.next);
             n.left = listToBST(head);
             System.out.println("n value: " + n.val);
