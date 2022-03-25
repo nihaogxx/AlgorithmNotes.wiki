@@ -718,51 +718,16 @@ Given binary tree [3,9,20,null,null,15,7],
         }
         
         // only has one child
-        if (root.left == null && root.right != null) {
+        if (root.left == null) {
             return 1 + minDepth(root.right);// cannot compare to minDepth(root.left) which returns 0
         }
-        if (root.right == null && root.left != null) {
+        if (root.right == null) {
             return 1 + minDepth(root.left);
         }
         // has two children
         return 1 + Math.min(minDepth(root.left), minDepth(root.right));
     }
 
-**Approach2:** **DFS Iteration**
-
-Time complexity : in the worst case for a balanced tree we need to visit all nodes level by level up to the tree height, that excludes the bottom level only. This way we visit N/2 nodes, and thus the time complexity is O(N).
-
-Space complexity : is the same as time complexity here O(N).
-
-**Code:**
-
-  public int minDepth(TreeNode root) {
-
-    LinkedList<Pair<TreeNode, Integer>> stack = new LinkedList<>();
-    if (root == null) {
-      return 0;
-    }
-    else {
-      stack.add(new Pair(root, 1));
-    }
-
-    int current_depth = 0;
-    while (!stack.isEmpty()) {
-      Pair<TreeNode, Integer> current = stack.poll();
-      root = current.getKey();
-      current_depth = current.getValue();
-      if ((root.left == null) && (root.right == null)) {
-        break;
-      }
-      if (root.left != null) {
-        stack.add(new Pair(root.left, current_depth + 1));
-      }
-      if (root.right != null) {
-        stack.add(new Pair(root.right, current_depth + 1));
-      }
-    }
-    return current_depth;
-  }
 
 **[PostOrder]**
 
