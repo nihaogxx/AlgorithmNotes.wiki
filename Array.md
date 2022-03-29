@@ -1239,6 +1239,26 @@ public int maxProfit(int[] prices) {
         return maxProfit;
     }
 
+**Method3**
+
+    public int maxProfit(int[] prices) {
+
+        int[] profit = new int[prices.length];
+        profit[0] = 0;
+        for (int i = 1; i < profit.length; i++){
+            profit[i] = prices[i] - prices[i-1];
+        }
+        
+        int max = Integer.MIN_VALUE;
+        int preMax = profit[0];
+        for (int i = 0; i < profit.length; i++){
+            int curMax = (preMax > 0) ? profit[i] + preMax : profit[i];
+            preMax = curMax;
+            max = Math.max(max, preMax);
+        }
+        return max;
+    }
+
 
 **122. Best Time to Buy and Sell Stock II**
 
