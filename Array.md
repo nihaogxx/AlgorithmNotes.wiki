@@ -1274,6 +1274,7 @@ Note: You may not engage in multiple transactions at the same time (i.e., you mu
 **Code:**
 
 public int maxProfit(int[] prices) {
+
         int maxprofit = 0;
         for (int i = 1; i < prices.length; i++) {
             if (prices[i] > prices[i - 1])
@@ -1328,7 +1329,11 @@ public int maxProfit(int[] prices) {
 
             dp[i] = max;
         }
-        // if there are two transactions
+
+        // now we have the max profit we can get if we only make one transaction.
+        // at ith day, since we already know the maxProfit till i (dp[i]), we can get the max profit from one transaction after i, then add them up to update the max profit we can get from two transactions.
+        // then compare this max profit to the maxProfit from only one transaction.
+
         int newMax = max;
         int secondMax = 0 ;
         int highest = prices[prices.length - 1];
