@@ -1,3 +1,70 @@
+133. Clone Graph Medium
+
+Given a reference of a node in a connected undirected graph.
+
+Return a deep copy (clone) of the graph.
+
+Each node in the graph contains a value (int) and a list (List[Node]) of its neighbors.
+
+class Node {
+    public int val;
+    public List<Node> neighbors;
+}
+
+**Code**
+
+/*
+// Definition for a Node.
+class Node {
+    public int val;
+    public List<Node> neighbors;
+    public Node() {
+        val = 0;
+        neighbors = new ArrayList<Node>();
+    }
+    public Node(int _val) {
+        val = _val;
+        neighbors = new ArrayList<Node>();
+    }
+    public Node(int _val, ArrayList<Node> _neighbors) {
+        val = _val;
+        neighbors = _neighbors;
+    }
+}
+*/
+
+class Solution {
+    
+     
+    Map<Node, Node> map = new HashMap<>();
+    public Node cloneGraph(Node node) {
+
+        if (node == null) return null;
+        return dfs(node); // deep copy of node
+    }
+    
+    public Node dfs(Node node){
+
+        if (node == null) return null;
+        // if node is deep copied already
+        if (map.containsKey(node)){
+            return map.get(node); // return its deep copy
+        }
+        else{
+            // deep copy value along the way from top to bottom
+            Node newNode = new Node(node.val);
+            map.put(node, newNode); // must put new node to map before copy neighbors. 先找到所有的点
+            // deep copy neighbors 再完善关系（neighbor list is completed bottom to up while returning)
+            List<Node> list = new ArrayList<>();
+            for(Node nei : node.neighbors){
+                list.add(dfs(nei)); // add deep copy of nei
+            }
+            newNode.neighbors = list;
+            return newNode;
+        }
+    }
+}
+
 130. Surrounded Regions Medium
 
 Given an m x n matrix board containing 'X' and 'O', capture all regions that are 4-directionally surrounded by 'X'.
