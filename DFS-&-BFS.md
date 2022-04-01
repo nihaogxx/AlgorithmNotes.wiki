@@ -1,3 +1,77 @@
+130. Surrounded Regions Medium
+
+Given an m x n matrix board containing 'X' and 'O', capture all regions that are 4-directionally surrounded by 'X'.
+
+A region is captured by flipping all 'O's into 'X's in that surrounded region.
+
+**Code**
+
+class Solution {
+    
+    public void solve(char[][] board) {
+        
+        if (board == null || board.length == 0) return;
+        
+        int n = board.length;
+        int m = board[0].length;
+        
+        
+        for (int i = 0, j = 0; i < n; i++){
+            
+            if (board[i][j] == 'O'){
+                helper(board, i, j);
+            }
+        }
+        for (int i = 0, j = m-1; i < n; i++){
+            if (board[i][j] == 'O'){
+                helper(board, i, j);
+            }
+        }
+        for (int i = 0, j = 0; j < m; j++){
+            if (board[i][j] == 'O'){
+                helper(board, i, j);
+            }
+        }
+        for (int i = n-1, j = 0; j < m; j++){
+            if (board[i][j] == 'O'){
+                helper(board, i, j);
+            }
+        }
+        
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < m; j++){
+                if (board[i][j] == 'O'){
+                    board[i][j] = 'X'; 
+                }
+            }
+        }
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < m; j++){
+                if (board[i][j] == 'A'){
+                    board[i][j] = 'O'; 
+                }
+            }
+        }
+    }
+    
+    public void helper(char[][] board, int i, int j){
+
+        if(i < 0 || i >= board.length || j < 0 || j >= board[0].length) return;
+        if (board[i][j] == 'X' || board[i][j] == 'A') return; 
+
+        board[i][j] = 'A'; // no need to be flipped
+        System.out.println(i + ":" + j + "     " + board[i][j]);
+        
+        helper(board, i, j+1);
+        helper(board, i, j-1);
+        helper(board, i+1, j);
+        helper(board, i-1, j);
+        
+    }
+    
+}
+
+
 **Topological Sorting** https://www.youtube.com/watch?v=z-mB8ZL6mjoc
 
 **51. N-Queens** Hard
