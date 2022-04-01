@@ -3277,26 +3277,34 @@ Output: 42
  *     TreeNode(int x) { val = x; }
  * }
  */
+
 class Solution {
 
     int max = Integer.MIN_VALUE;
+
     public int maxPathSum(TreeNode root) {
-        
+        if (root == null) return max;
         helper(root);
         return max;
     }
     
-    public int helper(TreeNode root){
+    public int helper(TreeNode root){ // return the max path starting from the root.
         
         if (root == null) return 0;
-        
+ 
         int left = helper(root.left);
         int right = helper(root.right);
         // the max path sum that passes the cur node
-        max = Math.max(max, root.val + left + right, 0);
+        int cur = root.val;
+        if (left > 0) cur += left;
+        if (right > 0) cur += right;
+        max = Math.max(max, cur);
+        // since we need left and right value here, so we get max path from bottom up.
+ 
+        return (left < 0 && right < 0) ? root.val : root.val + Math.max(left, right);// max path sum ending at the cur node, at most one child can be used
         
-        return root.val + Math.max(left, right);// max path sum ending at the cur node, at most one child can be used
     }
+    
 }
 
 **863. All Nodes Distance K in Binary Tree** Medium
