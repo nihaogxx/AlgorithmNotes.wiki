@@ -533,8 +533,10 @@ public int canCompleteCircuit(int[] gas, int[] cost) {
                 tank = 0; 
             }
         }
-        
-        if (sum < 0){ // if i goes out of bounds, sum must be < 0
+        // if start goes out of bounds, sum must be < 0 cuz there is no valid start
+        // if start stays within bounds && sum > 0 then there must be a valid answer
+        // therefore, we only check sum
+        if (sum < 0){ 
             
             return -1;
         } 
