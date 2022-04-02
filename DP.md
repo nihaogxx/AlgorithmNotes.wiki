@@ -604,3 +604,46 @@ class Solution {
         return breakable[s.length()];
     }
 }
+
+140. Word Break II
+
+Given a string s and a dictionary of strings wordDict, add spaces in s to construct a sentence where each word is a valid dictionary word. Return all such possible sentences in any order.
+
+Note that the same word in the dictionary may be reused multiple times in the segmentation.
+
+**Code**   DFS
+
+class Solution {
+
+    public List<String> wordBreak(String s, List<String> wordDict) {
+
+        List<String> res = new ArrayList<>();
+        HashSet<String> dict = new HashSet<>(wordDict);
+        dfs(s, 0, dict, res, new StringBuilder());
+        return res;
+    }
+    
+    public void dfs(String s, int start, HashSet<String> dict, List<String> res, StringBuilder sb){
+
+        int n = s.length();
+        if (start == n){
+            res.add(sb.toString());
+            return;
+        }
+        for(int i = start+1; i <= n; i++){
+            if(dict.contains(s.substring(start, i))){
+                int lenBeforeAdding = sb.length();
+                if(lenBeforeAdding == 0){
+                    sb.append(s.substring(start, i));
+                }
+                else {
+                    sb.append(" ");
+                    sb.append(s.substring(start, i));
+                }
+                System.out.println(sb.toString());
+                dfs(s, i, dict, res, sb);
+                sb.delete(lenBeforeAdding, sb.length());
+            }
+        }
+    }
+}
