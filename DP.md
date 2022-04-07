@@ -588,7 +588,7 @@ class Solution {
         
         Set<String> set = new HashSet<>(wordDict);
         
-        boolean[] breakable = new boolean[s.length()+1];
+        boolean[] breakable = new boolean[s.length()+1]; // breakable[i] represents if substring(0,i) is breakable
         breakable[0] = true; // "" is breakable
         // break s at i
         for (int i = 1; i <= s.length(); i++){
@@ -605,7 +605,7 @@ class Solution {
     }
 }
 
-140. Word Break II
+140. Word Break II  https://www.youtube.com/watch?v=-lIPQo1jFpg
 
 Given a string s and a dictionary of strings wordDict, add spaces in s to construct a sentence where each word is a valid dictionary word. Return all such possible sentences in any order.
 
@@ -630,18 +630,17 @@ class Solution {
             res.add(sb.toString());
             return;
         }
-        for(int i = start+1; i <= n; i++){
-            if(dict.contains(s.substring(start, i))){
+        for(int i = start; i < n; i++){ // break after i
+            if(dict.contains(s.substring(start, i+1))){
                 int lenBeforeAdding = sb.length();
                 if(lenBeforeAdding == 0){
-                    sb.append(s.substring(start, i));
+                    sb.append(s.substring(start, i+1));
                 }
                 else {
                     sb.append(" ");
-                    sb.append(s.substring(start, i));
+                    sb.append(s.substring(start, i+1));
                 }
-                System.out.println(sb.toString());
-                dfs(s, i, dict, res, sb);
+                dfs(s, i+1, dict, res, sb);
                 sb.delete(lenBeforeAdding, sb.length());
             }
         }
