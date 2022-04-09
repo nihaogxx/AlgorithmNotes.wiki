@@ -4,6 +4,63 @@ Range of an int/signed int: -pow(2,31) ~ pow(2,31)-1
 Range of an unsigned int: 0 ~ pow(2,32)-1
 
 
+149. Max Points on a Line Hard
+
+Given an array of points where points[i] = [xi, yi] represents a point on the X-Y plane, return the maximum number of points that lie on the same straight line.
+
+**Code:**
+
+class Solution {
+    public int maxPoints(int[][] points) {
+
+        if(points.length < 2) return points.length;
+        
+        Set<String> visited = new HashSet();
+        int max = 1; // at least 1 node on a line
+        int n = points.length;
+
+        //traverse points from left to right
+        for(int i = 0; i < n && !visited.contains(points[i][0] + "-" + points[i][1]); i++){
+
+            // try to create lines between points[i] and all the following points.
+            // use a hashMap to store their slopes and respetive counts.
+            // the slope with the max count -> the line has the most points
+
+            Map<Double, Integer> map = new HashMap<>();
+            int dup = 0; // count duplicate points of points[i]
+            int localMax = 1;
+            int[] curPoint = points[i];
+            for (int j = i+1; j < n; j++){
+                if (isSame(curPoint, points[j])){ // if same point, skip
+                    dup++;
+                    continue;
+                }
+                
+                Double slope = getSlope(curPoint, points[j]); 
+                map.put(slope, map.getOrDefault(slope, 1) + 1);
+                localMax = Math.max(localMax, map.get(slope));
+            }
+            visited.add(points[i][0] + "-" + points[i][1]);
+            max = Math.max(max, localMax + dup);
+        }
+        
+        return max;
+    }
+    
+    public double getSlope(int[] a, int[] b){ // NOT Double!!!
+
+        if (a[0] == b[0]) return Double.MAX_VALUE; // parallel to Y
+        if (a[1] == b[1]) return 0; // parallel to X
+        return ((double)a[0] - b[0])/((double)a[1] - b[1]);
+    }
+    
+    public Boolean isSame(int[] a, int[] b){
+
+        return a[0] == b[0] && a[1] == b[1];
+    }
+}
+
+
 **7. Reverse Integer**
 
 Given a 32-bit signed integer, reverse digits of an integer.
