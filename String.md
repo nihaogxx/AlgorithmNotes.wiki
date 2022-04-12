@@ -1557,34 +1557,27 @@ Output: "YZ"
 
 **Code:**
 
-    public String convertToTitle(int n) {
-        
+class Solution {
+
+    public String convertToTitle(int columnNumber) {
+
         String[] map = {"A", "B", "C", "D", "E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"};
-    
-        String s = "";
-    
-        while (n > 26) {
-            
-            int remainder = n % 26;
-            
-            if (remainder > 0) {
-                
-                s = map[remainder - 1] + s;
-                
-                n = n / 26;
+        String res = "";
+        while(columnNumber > 0){
+            int mod = columnNumber % 26;
+            if (mod > 0){
+                res = map[mod-1] + res;
+                columnNumber = columnNumber / 26;
             }
-            
-            else if (remainder == 0) { // n is a multiple of 26
-                
-                s = "Z" + s;
-                n = n / 26 - 1;
+            else { // 52 -> 52/26 = 2...0    B_ -> AZ = 1*26 + 26
+                res = "Z" + res;
+                columnNumber = columnNumber / 26 -1;
             }
         }
-    
-        s = map[n-1] + s;
-    
-        return s;
+        
+        return res;
     }
+}
 
 **171. Excel Sheet Column Number**
 
