@@ -153,76 +153,6 @@ Output: -1
 
 3- Perform a binary search in the chosen part of the array.
 
-**Code:**
-
-class Solution {
-
-    public int search(int[] nums, int target) {
-        if (nums.length == 0) return -1;
-        if (nums.length == 1) {
-            return (nums[0] == target) ? 0 : -1;
-        }
-        
-        int pivot = findPivot(0, nums.length-1, nums);
-        int start = 0;
-        int end = nums.length - 1;
-        
-        if (nums[pivot] == target) return pivot;
-        
-        // no rotation
-        if (pivot == 0){
-            return binarySearch(start, end, target, nums);
-        }
-        
-        // compare the ORIGINAL number at the pivot 
-        if (nums[0] > target){
-            start = pivot;
-        }
-        else end = pivot;
-        
-        return binarySearch(start, end, target, nums);
-        
-    }
-    
-    public int findPivot(int start, int end, int[] nums){
-        
-        if (nums[start] < nums[end]) {// no rotation or rotate at 0
-            return 0;
-        }
-        
-        while (start <= end) {
-            int pivot = (start + end) / 2;
-            // when there are only two elements, the second one must be the pivot cuz we have 
-            //ruled out the possibility that there is no rotation (pivot is at position 0) 
-            //at the first line of code. so we actually will never hit the case where start = end.
-            if (nums[pivot] > nums[pivot + 1])
-                return pivot + 1; // not pivot!
-            
-            else {
-                if (nums[pivot] < nums[start]) //pivot is at left part
-                end = pivot - 1;
-                else start = pivot + 1;    //pivot is at right part
-            }
-        }
-        return 0;
-    }
-
-
-    
-    public int binarySearch(int start, int end, int target, int[] nums){
-        while (start <= end){
-            int mid = (start + end)/2;
-            if (nums[mid] == target) {
-                return mid;
-            }
-            if (nums[mid] > target) {
-                end = mid - 1;
-            }
-            else start = mid + 1;
-        }
-        return -1;
-    }
-}
 
 **Approach 2**: One pass
 
@@ -311,10 +241,10 @@ class Solution {
             int mid = left + (right - left) / 2;
             if (nums[mid] == target)  return true;
             if (nums[mid] > nums[left]) {
-                if (nums[left] <= target && nums[mid] >= target)  right = mid - 1;
+                if (nums[left] <= target && nums[mid] > target)  right = mid - 1;
                 else left = mid + 1;                   
             } else if (nums[mid] < nums[left]) {
-                if (nums[mid] <= target && nums[right] >= target) left = mid + 1;
+                if (nums[mid] < target && nums[right] >= target) left = mid + 1;
                 else right = mid - 1;
             } else { // 5 6 7 5 5 5 5 || 555555
                 // cut left off cuz nums[left] = nums[mid] and nums[mid] was checked not = target 
@@ -327,7 +257,7 @@ class Solution {
 }
 
 
-**153. Find Minimum in Rotated Sorted Array** Medium
+**153. Find Minimum in Rotated Sorted Array** Medium [compare to 33]
 
 Suppose an array sorted in ascending order is rotated at some pivot unknown to you beforehand.
 
@@ -346,45 +276,62 @@ Example 2:
 Input: [4,5,6,7,0,1,2]
 Output: 0
 
-**Code:**
+**Code:**     position of the smallest = position of the pivot -> find the pivot
 
 class Solution {
 
     public int findMin(int[] nums) {
-        
+
         if (nums.length == 0 || nums == null) return -1;
         if (nums.length == 1) return nums[0];
-        int pivot = findPivot(nums, 0, nums.length-1);
-        System.out.println(pivot + "");
-        return nums[pivot];
-    }
-    
-    public int findPivot(int[] nums, int start, int end) {
-        // [4,5,1,2,3]
-        // rule out the case where there is no rotation, 
-        // otherwise cause indexOutOfBounds exception on (nums[mid] > nums[mid+1])
-        if (nums[start] < nums[end]) return 0; 
+        int n = nums.length;
+        if (nums[n-1] > nums[0]) return nums[0];
         
-        while (start + 1 < end) {
+        int start = 0;
+        int end = n-1;
+        
+        while(start+1 < end){
             int mid = start + (end - start)/2;
-            if (nums[mid] > nums[mid+1]){
-                return mid+1;
+            if (nums[start] < nums[mid]){ 
+                start = mid; // NOT start = mid+1. e.g. [4,5,6,7,0,1,2]  mid=3, if start=mid+1=4, [0,1,2] is also sorted and the pivot is excluded. This is diff than 33(search in rotated array) where we r looking for a target value not the pivot
             }
-            else {
-                if (nums[mid] < nums[start]){ // pivot is in left part
-                    end = mid; 
-                    
-                }
-                // pivot is in left part 
-                else start = mid; 
-            }
+            else end = mid;
         }
-            
-        if (nums[start] > nums[end]) return end;
-        return 0;// no rotation
+        
+        return Math.min(nums[start], nums[end]);
+        
     }
-    
+
 }
+
+**Code2** only one line different than code1
+
+class Solution {
+
+    public int findMin(int[] nums) {
+        if (nums.length == 0 || nums == null) return -1;
+        if (nums.length == 1) return nums[0];
+        int n = nums.length;
+        if (nums[n-1] > nums[0]) return nums[0];
+        
+        int start = 0;
+        int end = n-1;
+        
+        while(start+1 < end){
+            int mid = start + (end - start)/2;
+            if (nums[0] < nums[mid]){ // compare to nums[0] instead of nums[start]   [4,5,6,7,0,1,2]
+                start = mid +1;
+            }
+            else end = mid;
+        }
+        
+        return Math.min(nums[start], nums[end]);
+        
+    }
+
+}
+
+
 
 **162. Find Peak Element** Medium
 
