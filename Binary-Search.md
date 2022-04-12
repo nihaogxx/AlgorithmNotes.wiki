@@ -360,6 +360,12 @@ Note:
 
 Your solution should be in logarithmic complexity.
 
+Constraints:
+
+1 <= nums.length <= 1000
+-231 <= nums[i] <= 231 - 1
+nums[i] != nums[i + 1] for all valid i.
+
 
 **Approach1:**  Binary Search  O(lgn)
 
@@ -373,39 +379,25 @@ Your solution should be in logarithmic complexity.
 
     public int findPeakElement(int[] nums) {
         
-        if(nums == null || nums.length == 0) return -1;
+        if (nums == null || nums.length == 0) return -1;
         if (nums.length == 1) return 0;
         if (nums.length == 2) return (nums[1] > nums[0]) ? 1 : 0;
         
         int start = 0, end = nums.length-1;
-        while (start + 1 < end){
-            int mid =  start + (end-start)/2;
-            if (nums[mid] > nums[mid+1]){ // on a descending array
-                end = mid;
-            }else start = mid;
+        
+        while(start+1 < end){
+            int mid = start + (end - start)/2;
+            if (nums[mid] > nums[mid-1] && nums[mid] > nums[mid+1]) return mid;
+            if(nums[mid] < nums[mid-1]) end = mid-1;
+            else start = mid + 1;
         }
-        // keep start and end
-        return (nums[end] > nums[start]) ? end : start;
+        
+        
+        return (nums[start] > nums[end]) ? start : end;
+        
         
     }
 
-**Code2:**
-
-    public int findPeakElement(int[] nums) {
-        
-        return helper(nums, 0, nums.length-1);
-        
-    }
-    
-    public int helper(int[] nums, int start, int end){
-        if (start == end) return start;
-        
-        int mid = (start + end)/2;
-        if (nums[mid] > nums[mid+1]){
-            return helper(nums, start, mid);
-        }
-        return helper(nums, mid+1, end);
-    }
 
 **Approach 2:** Linear Scan   O(n)
 
