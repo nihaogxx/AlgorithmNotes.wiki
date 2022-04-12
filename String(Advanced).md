@@ -1,6 +1,7 @@
 **157.Read N Characters Given Read4**
 
 Problem:
+
 The API: int read4(char *buf) reads 4 characters at a time from a file.
 
 The return value is the actual number of characters read. For example, it returns 3 if there is only 3 characters left in the file.
@@ -70,14 +71,18 @@ Note: buf[] is destination not source, the results from read4 will be copied to 
 Below is a high level example of how read4 works:
 
 File file("abcdefghijk"); // File is "abcdefghijk", initially file pointer (fp) points to 'a'
+
 char[] buf = new char[4]; // Create buffer with enough space to store characters
+
 read4(buf); // read4 returns 4. Now buf = "abcd", fp points to 'e'
+
 read4(buf); // read4 returns 4. Now buf = "efgh", fp points to 'i'
+
 read4(buf); // read4 returns 3. Now buf = "ijk", fp points to end of file
 
 **Approach:**
 
-because we can call this function multiple times, we should make the read4() buffer and related variables global, so that each call can retrieve info from them.e.g. previous call hasn't read all characters in temp buffer [ab'cd], so next call reads from 'c'
+because we can call this function multiple times, we should make the read4() buffer and related variables global, so that each call can retrieve info from them.e.g. previous call hasn't read all characters in temp buffer [ab'c_], so next call reads from 'c'
 
 **Code:**
 
@@ -91,7 +96,7 @@ public class Solution extends Reader4 {
   private char[] temp = new char[4];
 
 
-  public int read(char[] buf, int n) {
+  public int read(char[] buf, int n) { 
 
     int total = 0;
 
