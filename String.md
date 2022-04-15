@@ -485,12 +485,17 @@ public String reverseWords(String s) {
         
         if (s.length() == 0)  return "";
         
-        String[] trimmed = s.split(" "); // the array can contain spaces or words with heading/tailing space
-        s = trimmed[trimmed.length - 1];
+        String[] trimmed = s.split(" "); 
+
+        s = trimmed[trimmed.length - 1]; // last string must be a valid word
+
+        // "a   good    example" ->
+        // "a" "" "" ""  "good"  "" "" ""
+        // only contains words and empty strings
         
         for (int i = trimmed.length - 2; i >= 0; i--) {
             
-            if (trimmed[i].trim().length() > 0) {
+            if (trimmed[i].length() > 0) {
                 
                 s += " " + trimmed[i];
                 
@@ -537,7 +542,7 @@ public void reverseWords(char[] s) { // char[] NOT string[]
         
         // Then reverse each word
         for (int start = 0, i = 0; i <= s.length; i++) {
-            if (i == s.length || s[i] == ' ') {
+            if (i == s.length || s[i] == ' ') { // end of a word
                 reverse(s, start, i - 1);
                 start = i + 1;
             }
