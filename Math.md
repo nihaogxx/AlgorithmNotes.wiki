@@ -54,7 +54,33 @@ public class Solution {
     }
 }
 
+201. Bitwise AND of Numbers Range Medium
 
+Given two integers left and right that represent the range [left, right], return the bitwise AND of all numbers in this range, inclusive.
+
+Example 1:
+
+Input: left = 5, right = 7
+Output: 4
+
+**Code**
+
+https://leetcode.com/problems/bitwise-and-of-numbers-range/discuss/1825564/JAVA-oror-O(32)-oror-Detailed-Solution
+
+class Solution {
+
+    public int rangeBitwiseAnd(int left, int right) {
+
+        int count = 0;
+        while (left != right){
+            left = left >> 1;
+            right = right >> 1;
+            count++;
+        }
+        
+        return left << count;
+    }
+}
 
 
 149. Max Points on a Line Hard
