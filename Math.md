@@ -962,7 +962,7 @@ Output: false
     }
 }
 
-**204. Count Primes** Easy
+**204. Count Primes** Medium
 
 Count the number of prime numbers less than a non-negative number, n.
 
@@ -991,7 +991,7 @@ Explanation: There are 4 prime numbers less than 10, they are 2, 3, 5, 7.
         if(n <= 1){
             return 0;
         }
-        boolean[] ps = new boolean[n];
+        boolean[] ps = new boolean[n];  // 0 ~ n-1 (less than n)
         //ps[0] = false;
         //ps[1] = false;
         for(int i = 2; i < ps.length; i++){
