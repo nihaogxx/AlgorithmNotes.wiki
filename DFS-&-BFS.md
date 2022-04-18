@@ -1,3 +1,55 @@
+**207. Course Schedule Medium**
+
+There are a total of numCourses courses you have to take, labeled from 0 to numCourses - 1. You are given an array prerequisites where prerequisites[i] = [ai, bi] indicates that you must take course bi first if you want to take course ai.
+
+For example, the pair [0, 1], indicates that to take course 0 you have to first take course 1.
+Return true if you can finish all courses. Otherwise, return false.
+
+Example 1:
+
+Input: numCourses = 2, prerequisites = [[1,0]]
+Output: true
+Explanation: There are a total of 2 courses to take. 
+To take course 1 you should have finished course 0. So it is possible.
+
+**Code** 
+
+class Solution {
+
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+
+        int[] indegree = new int[numCourses];
+        Map<Integer, List<Integer>> map = new HashMap<>();
+        int n = prerequisites.length;
+        
+        for(int i = 0; i < n; i++){ 
+            indegree[prerequisites[i][0]]++; // build indegree
+            if(!map.containsKey(prerequisites[i][1])){ // build map
+                map.put(prerequisites[i][1], new ArrayList<>());
+            }
+            map.get(prerequisites[i][1]).add(prerequisites[i][0]);
+        }
+        
+        //Topological Sort + BFS
+        Queue<Integer> q = new LinkedList<>();
+        for (int i = 0; i < indegree.length; i++){
+            if (indegree[i] == 0) q.add(i);
+        }
+        while(!q.isEmpty()){
+            int cur = q.poll();
+            List<Integer> toTake = map.get(cur);
+            for (int i = 0; toTake != null && i < toTake.size(); i++){
+                indegree[toTake.get(i)]--;
+                if (indegree[toTake.get(i)] == 0) q.add(toTake.get(i));
+            }
+        }
+        for (int i : indegree){
+            if (i != 0) return false;
+        }
+        return true;
+    }
+}
+
 133. Clone Graph Medium
 
 Given a reference of a node in a connected undirected graph.
