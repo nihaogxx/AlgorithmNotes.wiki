@@ -20,6 +20,8 @@ class Solution {
 
         int[] indegree = new int[numCourses];
         Map<Integer, List<Integer>> map = new HashMap<>();
+        // List<Integer> res = new ArrayList<>();  for 210.
+
         int n = prerequisites.length;
         
         for(int i = 0; i < n; i++){ 
@@ -37,6 +39,7 @@ class Solution {
         }
         while(!q.isEmpty()){
             int cur = q.poll();
+            // res.add(cur);  for 210.
             List<Integer> toTake = map.get(cur);
             for (int i = 0; toTake != null && i < toTake.size(); i++){
                 indegree[toTake.get(i)]--;
@@ -47,8 +50,27 @@ class Solution {
             if (i != 0) return false;
         }
         return true;
+
+         // for 210.
+    //   if (res.size() < map.size()) return new int[] {};
+    //   int[] arr = new int[res.size()];
+    //   for (int i = 0; i < res.size(); i++){
+    //     arr[i] = res.get(i);
+    //   }
+    //   return arr;
     }
 }
+
+210. Course Schedule II Medium
+
+There are a total of numCourses courses you have to take, labeled from 0 to numCourses - 1. You are given an array prerequisites where prerequisites[i] = [ai, bi] indicates that you must take course bi first if you want to take course ai.
+
+For example, the pair [0, 1], indicates that to take course 0 you have to first take course 1.
+Return the ordering of courses you should take to finish all courses. If there are many valid answers, return any of them. If it is impossible to finish all courses, return an empty array.
+
+**Code**
+
+Same as above but with one extra list.
 
 
 **1192.Critical Routers/Articulation Points**
