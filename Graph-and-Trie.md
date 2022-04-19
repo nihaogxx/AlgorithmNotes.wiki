@@ -1,3 +1,56 @@
+**207. Course Schedule Medium**
+
+There are a total of numCourses courses you have to take, labeled from 0 to numCourses - 1. You are given an array prerequisites where prerequisites[i] = [ai, bi] indicates that you must take course bi first if you want to take course ai.
+
+For example, the pair [0, 1], indicates that to take course 0 you have to first take course 1.
+Return true if you can finish all courses. Otherwise, return false.
+
+Example 1:
+
+Input: numCourses = 2, prerequisites = [[1,0]]
+Output: true
+Explanation: There are a total of 2 courses to take. 
+To take course 1 you should have finished course 0. So it is possible.
+
+**Code** 
+
+class Solution {
+
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+
+        int[] indegree = new int[numCourses];
+        Map<Integer, List<Integer>> map = new HashMap<>();
+        int n = prerequisites.length;
+        
+        for(int i = 0; i < n; i++){ 
+            indegree[prerequisites[i][0]]++; // build indegree
+            if(!map.containsKey(prerequisites[i][1])){ // build map
+                map.put(prerequisites[i][1], new ArrayList<>());
+            }
+            map.get(prerequisites[i][1]).add(prerequisites[i][0]);
+        }
+        
+        //Topological Sort + BFS
+        Queue<Integer> q = new LinkedList<>();
+        for (int i = 0; i < indegree.length; i++){
+            if (indegree[i] == 0) q.add(i);
+        }
+        while(!q.isEmpty()){
+            int cur = q.poll();
+            List<Integer> toTake = map.get(cur);
+            for (int i = 0; toTake != null && i < toTake.size(); i++){
+                indegree[toTake.get(i)]--;
+                if (indegree[toTake.get(i)] == 0) q.add(toTake.get(i));
+            }
+        }
+        for (int i : indegree){
+            if (i != 0) return false;
+        }
+        return true;
+    }
+}
+
+
 **1192.Critical Routers/Articulation Points**
 
 https://www.youtube.com/watch?v=mKUsbABiwBI
@@ -295,7 +348,7 @@ static List<String> findWords(char boggle[][]) {
         if (c != '.' && root.children[index] != null){ // the current char is desirable
             board[i][j] = '.'; // mark it as visited
             root = root.children[index];
-            if (root.word != null) { // a leaf
+            if (root.word != null) { // a valid word
                 res.add(root.word);
             }
             // check if any of its adjacent char appear as a child of it in the trie
@@ -317,8 +370,9 @@ static List<String> findWords(char boggle[][]) {
         for (char c : word.toCharArray()){
             if (root.children[c-'A'] == null){
                 root.children[c - 'A'] = new TrieNode();
-                root = root.children[c - 'A'];
+                
             }
+            root = root.children[c - 'A'];
         }
         // mark at the leaf
         root.word = word;
@@ -459,3 +513,98 @@ public class Solution {
         bufferedWriter.close();
     }
 }
+
+208. Implement Trie (Prefix Tree)
+
+A trie (pronounced as "try") or prefix tree is a tree data structure used to efficiently store and retrieve keys in a dataset of strings. There are various applications of this data structure, such as autocomplete and spellchecker.
+
+Implement the Trie class:
+
+Trie() Initializes the trie object.
+void insert(String word) Inserts the string word into the trie.
+boolean search(String word) Returns true if the string word is in the trie (i.e., was inserted before), and false otherwise.
+boolean startsWith(String prefix) Returns true if there is a previously inserted string word that has the prefix prefix, and false otherwise.
+ 
+
+Example 1:
+
+Input
+["Trie", "insert", "search", "search", "startsWith", "insert", "search"]
+[[], ["apple"], ["apple"], ["app"], ["app"], ["app"], ["app"]]
+Output
+[null, null, true, false, true, null, true]
+
+Explanation
+Trie trie = new Trie();
+trie.insert("apple");
+trie.search("apple");   // return True
+trie.search("app");     // return False
+trie.startsWith("app"); // return True
+trie.insert("app");
+trie.search("app");     // return True
+
+**Code:**
+
+class Trie {
+    
+    TrieNode root;
+    
+    public Trie() {
+
+        root = new TrieNode() ;
+    }
+    
+    public void insert(String word) {
+
+        TrieNode cur = root;
+        for (char c : word.toLowerCase().toCharArray()){
+            if(cur.children[c-'a'] == null){
+                cur.children[c-'a'] = new TrieNode();
+            } 
+            cur = cur.children[c-'a'];
+        }
+        cur.word = word;
+        System.out.println("insert " + cur.word); 
+    }
+    
+    public boolean search(String word) {
+
+        TrieNode cur = root;
+        for (char c : word.toLowerCase().toCharArray()){
+            
+            if(cur.children[c-'a'] == null){
+                return false; // not all chars in word exist in the trie
+            } 
+            cur = cur.children[c-'a']; 
+        } 
+        if (cur.word != null) return true; 
+        return false; // all chars in word exist in the trie but it is not a word inserted before.
+    }
+    
+    public boolean startsWith(String prefix) {
+
+        TrieNode cur = root;
+        for (char c : prefix.toLowerCase().toCharArray()){
+            if(cur.children[c-'a'] == null){
+                return false; // not all chars in word exist in the trie
+            } 
+            cur = cur.children[c-'a']; 
+        } 
+        return true;
+    }
+    
+    public class TrieNode{
+
+        String word;
+        TrieNode[] children = new TrieNode[26];
+        
+    }
+}
+
+/**
+ * Your Trie object will be instantiated and called as such:
+ * Trie obj = new Trie();
+ * obj.insert(word);
+ * boolean param_2 = obj.search(word);
+ * boolean param_3 = obj.startsWith(prefix);
+ */
