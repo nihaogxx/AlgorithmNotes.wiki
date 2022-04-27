@@ -26,21 +26,65 @@ class Solution {
         if (nums.length == 0) return 0;
         if (nums.length == 1) return nums[0];
         if (nums.length == 2) return Math.max(nums[0], nums[1]);
-        int[] dp = new int[nums.length]; // the max money u can rob till this house.
+        int[] dp = new int[nums.length]; // dp[i] represents the max profit you can make till current house without necessarily robbing the current house
         dp[0] = nums[0];
-        dp[1] = nums[1];
+        dp[1] = Math.max(nums[0], nums[1]);
     
         for (int i = 2; i < nums.length; i++){
-            int max = 0;
-            for (int j = 0; j < i-1; j++) {
-                max = Math.max(max, dp[j]);
-            }
-            dp[i] = nums[i] + max;
+            dp[i] = Math.max(dp[i-2] + nums[i], dp[i-1]); 
         }
-        // either end at the last or the second last house
-        return Math.max(dp[nums.length-1], dp[nums.length-2]);
+        return dp[nums.length-1];
     }
 }
+
+213. House Robber II Medium
+
+You are a professional robber planning to rob houses along a street. Each house has a certain amount of money stashed. All houses at this place are arranged in a circle. That means the first house is the neighbor of the last one. Meanwhile, adjacent houses have a security system connected, and it will automatically contact the police if two adjacent houses were broken into on the same night.
+
+Given an integer array nums representing the amount of money of each house, return the maximum amount of money you can rob tonight without alerting the police.
+
+Example 1:
+
+Input: nums = [2,3,2]
+Output: 3
+Explanation: You cannot rob house 1 (money = 2) and then rob house 3 (money = 2), because they are adjacent houses.
+
+**Approach**
+run dp twice:
+from 0 ~ length-2
+from 1 ~ length-1
+return the max of the two.
+
+**Code**
+
+class Solution {
+
+    public int rob(int[] nums) {
+        if (nums.length == 0) return 0;
+        if (nums.length == 1) return nums[0];
+        if (nums.length == 2) return Math.max(nums[0], nums[1]);
+        
+        int res1 = helper(nums, 0, nums.length - 2);
+        int res2 = helper(nums, 1, nums.length - 1);
+        return Math.max(res1, res2);
+    }
+
+    public int helper(int[] nums, int start, int end){
+
+        if (start == end) return nums[start];
+        if (start + 1 == end) return Math.max(nums[start], nums[end]);
+        
+        int[] dp = new int[end - start + 1];
+        dp[0] = nums[start];
+        dp[1] = Math.max(nums[start+1], nums[start]);
+        
+        for(int i = 2; i < dp.length; i++){
+            dp[i] = Math.max(dp[i-2] + nums[start+i], dp[i-1]);
+        }
+        return dp[dp.length-1];
+    }
+}
+
 
 174. Dungeon Game Hard
 
