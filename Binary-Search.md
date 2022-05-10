@@ -517,7 +517,8 @@ Output: [-1,-1]
 
 
 **658. Find K Closest Elements** Medium https://www.youtube.com/watch?v=3ifFNvdfjyg
- sorted array, two integers k and x, find the k closest elements to x in the array. The result should also be sorted in ascending order. If there is a tie, the smaller elements are always preferred.
+
+sorted array, two integers k and x, find the k closest elements to x in the array. The result should also be sorted in ascending order. If there is a tie, the smaller elements are always preferred.
 
 Example 1:
 Input: [1,2,3,4,5], k=4, x=3 
@@ -542,6 +543,7 @@ Max of leftbound = (len-1) - k + 1 = len - k: when the far-right k elements are 
 **Code:**
 
 class Solution {
+
     public List<Integer> findClosestElements(int[] arr, int k, int x) {
         
         List<Integer> res = new LinkedList<>();
@@ -604,7 +606,7 @@ class Solution {
     // since we need the largest portion to be as small as possible, so we try to split the array evenly
     // the lower bound of max portion is the max number in the array(if m = size of array), the upper bound is sum of array(if m = 1)
     // given a candidate C, if each portion cannot exceed C, how many groups(k) we can get? 
-    // why it cannot exceed C (<=C) but not just exceeds C? cuz we are looking for the minimum, so we give it an upper bound and try to minimize the upperbound
+    // why it cannot exceed C (<=C) but not just exceeds C? cuz we are looking for the minimum, so we give it an upper bound and try to minimize the upper bound
     // case1: if k > m, it means C is too small, we move the lower bound -> return false
     // case2: if k < m, it means C is too large, we move the upper bound -> return true
     // case3: if k = m, we try to find a smaller valid C, we move the upper bound  -> return true
@@ -644,7 +646,7 @@ class Solution {
             }
             sum += i;
         }
-        return true; //no need to check if count < m or count = m, cause in both cases we need to lower the upperbound
+        return true; //no need to check if count < m or count = m, cause in both cases we need to lower the upper bound
     }
 }
 
@@ -720,7 +722,7 @@ class Solution {
             }
         }
         
-        return count >= m+1; // there are m+1 pieces
+        return count >= m+1; //  m+1 pieces: you + ur friends
     }
 
 }
