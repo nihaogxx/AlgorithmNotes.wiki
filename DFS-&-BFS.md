@@ -58,11 +58,6 @@ Return a deep copy (clone) of the graph.
 
 Each node in the graph contains a value (int) and a list (List[Node]) of its neighbors.
 
-class Node {
-    public int val;
-    public List<Node> neighbors;
-}
-
 **Code**
 
 /*
@@ -74,20 +69,11 @@ class Node {
         val = 0;
         neighbors = new ArrayList<Node>();
     }
-    public Node(int _val) {
-        val = _val;
-        neighbors = new ArrayList<Node>();
-    }
-    public Node(int _val, ArrayList<Node> _neighbors) {
-        val = _val;
-        neighbors = _neighbors;
-    }
 }
 */
 
 class Solution {
     
-     
     Map<Node, Node> map = new HashMap<>();
     public Node cloneGraph(Node node) {
 
@@ -104,7 +90,8 @@ class Solution {
         }
         else{
             // deep copy value along the way from top to bottom
-            Node newNode = new Node(node.val);
+            Node newNode = new Node();
+            newNode.val = node.val;
             map.put(node, newNode); // must put new node to map before copy neighbors. 先找到所有的点
             // deep copy neighbors 再完善关系（neighbor list is completed bottom to up while returning)
             List<Node> list = new ArrayList<>();
@@ -179,7 +166,6 @@ class Solution {
         if (board[i][j] == 'X' || board[i][j] == 'A') return; 
 
         board[i][j] = 'A'; // no need to be flipped
-        System.out.println(i + ":" + j + "     " + board[i][j]);
         
         helper(board, i, j+1);
         helper(board, i, j-1);
@@ -348,6 +334,8 @@ class Solution {
     public int ladderLength(String beginWord, String endWord, List<String> wordList) {
 
         if (!dict.contains(endWord)) return 0;
+        if (dict.contains(beginWord)) dict.remove(beginWord);
+
         Set<String> set = new HashSet<>(wordList);  // create a set from wordList
         Queue<String> q = new LinkedList<>();
         q.add(beginWord);
@@ -359,7 +347,7 @@ class Solution {
             while (size-- > 0){ // = while(size>0) { size--; ...}
                 String word = q.poll();
                 if (word.equals(endWord)) {
-                    return level + 1;
+                    return level + 1; // return length of ladder not number of steps
                 }
                 char[] wordUnit = word.toCharArray(); // string cannot be modified
                 // traverse the array and replace each char with a - z, if the modified string is contained in set, then add it to q
@@ -418,27 +406,26 @@ class Solution {
         if (!dict.contains(endWord)) return res;
         
         // beginWord is not a transformed word, so cannot simply return
-        // if it's in dict, infinte loop
+        // if it's in dict, infinite loop
         if (dict.contains(beginWord)) dict.remove(beginWord);
         
-        // can be a queue or set
-        Set<String> set = new HashSet<>();
-        set.add(beginWord);
+        Queue<String> q = new LinkedList<>();
+        q.add(beginWord);
         boolean stop = false;
         Map<String, List<String>> relation = new HashMap<>();
         
-        while (!set.isEmpty()) {            
+        while (!q.isEmpty()) {            
             if (stop) break;
 
-            dict.removeAll(set);// instead of removing one by one
-
-            // must use Set to avoid duplicates
-            // with Queue: if two words land on one word, then we will insert that new word twice in the queue, 
-            // then all its children will be added to the relation twice.
+            dict.removeAll(set);
+            // use an extra Set to avoid duplicates when adding words for next level.
+            // if add to q: if two words land on one word, then we will insert that new word twice in q, 
+            // and all its children will be added to the relation twice.
             Set<String> wordsForNextLevel = new HashSet<>();
             
-            for (String word : set){
-                
+            int size = q.size();
+            while (size-- > 0){
+                String word = q.poll();
                 char[] wordUnit = word.toCharArray(); // string cannot be modified
                 // traverse the array and replace each char with a - z, if the modified string is contained in dict, add it to wordsForNextLevel, except that it is the endword
                 for (int i = 0; i < wordUnit.length; i++){
@@ -453,7 +440,7 @@ class Solution {
                             }
                             else {
                                 // cannot add modifiedS directly to set here -> concurrent modification exception
-                                wordsForNextLevel.add(modifiedS);
+                                wordsForNextLevel.add(modifiedS);// no duplicate
                             }
                             // record the relation
                             if (!relation.containsKey(word)){
@@ -465,13 +452,9 @@ class Solution {
                     wordUnit[i] = cur; // change it back to original char
                 }
             }
-            set.clear();
-            set.addAll(wordsForNextLevel);
-            wordsForNextLevel.clear();
+            q.addAll(wordsForNextLevel);
         }
-        System.out.println(relation);
         List<String> list = new LinkedList<>();
-        list.add(beginWord);
         dfs(relation, res, endWord, beginWord, list);
         return res;
     }
@@ -484,11 +467,9 @@ class Solution {
         }
         if (!relation.containsKey(curWord)) return;
         
-        
         for (String child : relation.get(curWord)){
             
             list.add(child);
-            //System.out.println(list);
             dfs(relation, res, endWord, child, list);
             list.remove(list.size()-1);
         }
@@ -524,6 +505,7 @@ Explanation: No number of moves will make the board solved.
 
 class Solution {
     public int slidingPuzzle(int[][] board) {
+
         // m * n version
         int m = board.length;
         int n = board[0].length;
@@ -632,7 +614,7 @@ class Solution {
         Map<Character, Set<Character>> map = new HashMap<>(); // dependency, can use an array instead
         
         for (int i = 0; i < words.length; i++){  // O(lenOfWords)
-            // build graph
+            // build graph/relations
             for (int j = 0; j < words[i].length(); j++){ //O(lenOfLongestWord)
                 char c = words[i].charAt(j);
                 map.putIfAbsent(c, new HashSet<>());
@@ -822,7 +804,7 @@ class Solution {
             if (visited[i])  continue;  
             // if nums has duplicates [1,1,2]:
             // if (i > 0 && nums[i] == nums[i-1] && !visited[i-1])  continue;
-            // if visited[i-1], it means nums[i-1] and nums[i] are on the same chain, so can have duplicates
+            // if visited[i-1], it means nums[i-1] and nums[i] are on the same chain, so can have duplicate numbers within one permutation
             // otherwise they are on the same level, need to skip
             visited[i] = true;  // 1
             list.add(nums[i]);
@@ -876,7 +858,6 @@ Output:
             visited[i] = true;
             helper(nums, res, visited, list);
             list.remove(list.size()-1);
-            System.out.println(list);
             visited[i] = false;
         }
     }
@@ -1024,7 +1005,6 @@ Output: [[],[1],[1,2],[1,2,2],[2],[2,2]]
                 continue;
             }
             list.add(nums[i]);
-            System.out.println(list);
             helper(nums, res, list, size, i+1);// not pos+1!!! 
             list.remove(list.size()-1);
         }
@@ -1144,6 +1124,7 @@ There are no other valid combinations.
 class Solution {
 
     public List<List<Integer>> combinationSum3(int k, int n) {
+
         List<List<Integer>> res = new ArrayList<>();
         if(n < 1 || k <= 0) return res;
         helper(k, n, 1, res, new ArrayList<>());
@@ -1161,7 +1142,6 @@ class Solution {
         for(int i = cur; i <= 9; i++){
             list.add(cur);
             helper(k-1, n-i, i+1, res, list);
-            System.out.println("removing: " + list.get(list.size()-1));
             list.remove(list.size()-1);     
          }
         
@@ -1235,18 +1215,20 @@ Output: ["255.255.11.135", "255.255.111.35"]
 **Code:**
 
 class Solution {
+
     // valid IP address: 
     // 1- must have 4 sections [4,12]: 1.1.1.1   111.111.111.111
     
-    // 2- each section can have 1, 2, or 3 digits
+    // 2- each section can have 1, 2, or 3 digits. ->  (4 >= length >= 12)
     
     // 3- each section must  =< 255
     
     // 4- 0 can only stand alone as the first digit: .0. is ok    .012 not ok
     
     public List<String> restoreIpAddresses(String s) {
+
         List<String> res = new LinkedList<>();
-        // rule 1
+        // rule 1&2
         if (s.length() < 4 || s.length() > 12) return res;
         
         helper(s, res, 0, 4, "");
@@ -1254,7 +1236,7 @@ class Solution {
         
     }
     
-    public void helper(String s, List<String> res, int index, int remain, String cur){
+    public void helper(String s, List<String> res, int index, int remain, String cur){ // remaining sections to be completed
         
         if (remain == 0){ // 4 sections completed
             if (index == s.length()){ // have exhausted s
@@ -1262,7 +1244,7 @@ class Solution {
             }
             return;
         }
-        // for each section, there can be 1 ~ 3 digits, try to extract this section of length 1,2,or3
+        // for each section, there can be 1 ~ 3 digits, try to extract this section of length 1,2,or 3
         for (int i = 1; i <= 3; i++){  
             if (index + i > s.length()) break;
             // rule 4
@@ -1305,6 +1287,7 @@ The returned elements order does not matter.
 class Solution {
     
     public List<String> findAllConcatenatedWordsInADict(String[] words) {
+
         if (words.length < 2)
             return new ArrayList<>();
         
@@ -1315,19 +1298,20 @@ class Solution {
             set.remove(w);
             if (dfs(w, set))
                 ans.add(w);
-            set.add(w);
+            set.add(w); // add w back
         }
         
         return ans;
     }
     
     private boolean dfs(String word, Set<String> set) {
+
         if (set.contains(word)) // that's why we need to remove word from set earlier
             return true;
         // for each word, try to divide it into two parts at each point
         // check if the left part exists in the set
         // and right part is a valid concatenated word
-        for (int i = 1; i < word.length(); i++) // Not i <= word.length(). we want to exclude the case of dfs("") which returns false. also it is covered in base case 
+        for (int i = 1; i < word.length(); i++) // Not i <= word.length(). we want to exclude the case of dfs("") which returns false. (or we can add "" to set beforehand) 
             if (set.contains(word.substring(0, i)) && dfs(word.substring(i), set))
                 return true;
         
@@ -1372,6 +1356,7 @@ All the strings of wordDict are unique.
     }
     
     public boolean dfs(String s, Set<String> set, Set<String> visited){
+
         if (set.contains(s)) return true;
         
         // i = 1
@@ -1409,8 +1394,8 @@ class Solution {
         boolean[] breakable = new boolean[s.length()+1];
         breakable[0] = true; // ""
         // break s at i
-        for (int i = 1; i <= s.length(); i++){
-            // break substring s.(0, i) at j
+        for (int i = 1; i <= s.length(); i++){ // i can equal to (s.length) cuz we want to know if s.substring(0, s.length) is breakable.
+            // break s.substring(0, i) at each position(j)
             for (int j = 0; j < i; j++){
                 // if substring before j is breakable
                 if (breakable[j] && wordDict.contains(s.substring(j, i))) {
@@ -1524,9 +1509,7 @@ class Solution {
         
         for (int i = 0; i < r; i++){
             for (int j = 0; j < c; j++){
-                if (board[i][j] == word.charAt(0) ){ // will work without this line
-                    if (dfs(i, j, 0, word, board)) return true;
-                }
+                if (dfs(i, j, 0, word, board)) return true;
             }
         }
         
@@ -1534,21 +1517,21 @@ class Solution {
         
     }
     
-    public boolean dfs(int i, int j, int count, String word, char[][] board){
+    public boolean dfs(int i, int j, int index, String word, char[][] board){
         
-        if (count == word.length()) return true; // when count(index) out of bounds
+        if (index == word.length()) return true; // when index out of bounds
         
         int r = board.length;
         int c = board[0].length;
         
-         if (i >= 0 && i < r && j >= 0 && j < c && board[i][j] == word.charAt(count)){
+         if (i >= 0 && i < r && j >= 0 && j < c && board[i][j] == word.charAt(index)){
                 
                 char temp = board[i][j];
                 board[i][j] = ' '; // visited
-                boolean found = dfs(i, j+1, count+1, word, board)
-                    || dfs(i+1, j, count+1, word, board)
-                    || dfs(i, j-1, count+1, word, board)
-                    || dfs (i-1, j, count+1, word, board);
+                boolean found = dfs(i, j+1, index+1, word, board)
+                    || dfs(i+1, j, index+1, word, board)
+                    || dfs(i, j-1, index+1, word, board)
+                    || dfs (i-1, j, index+1, word, board);
                    
                 board[i][j] = temp;
                 return found;
@@ -1596,23 +1579,13 @@ Time O(7^ length of String)
 
 Given a string that contains only digits 0-9 and a target value, return all possibilities to add binary operators (not unary) +, -, or * between the digits so they evaluate to the target value.
 
-Example 1:
+Example:
 
 Input: num = "123", target = 6
 Output: ["1+2+3", "1*2*3"] 
-Example 2:
-
-Input: num = "232", target = 8
-Output: ["2*3+2", "2+3*2"]
-Example 3:
-
-Input: num = "105", target = 5
-Output: ["1*0+5","10-5"]
-Example 4:
 
 Input: num = "00", target = 0
 Output: ["0+0", "0-0", "0*0"]
-Example 5:
 
 Input: num = "3456237490", target = 9191
 Output: []
@@ -1786,6 +1759,7 @@ A mapping of digit to letters (just like on the telephone buttons) is given belo
 class Solution {
 
     public List<String> letterCombinations(String digits) {
+
         List<String> res = new ArrayList<>();
         if (digits == null || digits.length() == 0) return res;
         
@@ -1802,7 +1776,6 @@ class Solution {
             
             String letters = getLetters(digits.charAt(pos));
             for (int i = 0; i < letters.length(); i++){
-                System.out.println("cur: " + cur);
                 char ch = letters.charAt(i);
                 //cur = cur + ch; cannot reset cur cuz it should remain the same for this level! just pass cur+ch 
                 helper(digits, pos+1, cur+ch, res);
