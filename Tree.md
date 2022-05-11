@@ -263,6 +263,7 @@ Output: [[1],[3,2,4],[5,6]]
 /*
 // Definition for a Node.
 class Node {
+
     public int val;
     public List<Node> children;
 
@@ -279,6 +280,7 @@ class Node {
 };
 */
 class Solution {
+
     public List<List<Integer>> levelOrder(Node root) {
         
         List<List<Integer>> res = new LinkedList<>();
@@ -351,6 +353,7 @@ Time complexity : O(n). Because we traverse the entire input tree once, the tota
 Space complexity : The number of recursive calls is bound by the height of the tree. In the worst case, the tree is linear and the height is in O(n). Therefore, space complexity due to recursive calls on the stack is O(n) in the worst case.
 
     public boolean isSymmetric(TreeNode root) {
+
         return isMirror(root, root);
         // when at the root, there is no subtree at the same level to compare, so we make it compare to itself
     }
@@ -432,6 +435,7 @@ Space complexity : O(N). Here we use the space for a stack call and for a paths 
 
     
       public void construct_paths(TreeNode root, String path, LinkedList<String> paths) {
+
         // the base case is not: if (root == null) paths.add(path)
         // because when reaching a null node, its parent may have right child, in which case we do not add the cur path as it's not finished yet
 
@@ -851,7 +855,6 @@ class Solution {
         if (root == null) return 0;
         isUni(root);
         
-        
         return count;
     }
     
@@ -900,6 +903,7 @@ Need to exhaust each branch to get to the leaves and then add nodes from there
 class Solution {
     
     public List<List<Integer>> findLeaves(TreeNode root) {
+
         List<List<Integer>> result = new ArrayList<List<Integer>>();
         getHeight(root, result);
         
@@ -1314,6 +1318,7 @@ class Solution {
     // we get the res when flags from two subtrees both return true at one node, not when we find both nodes
     // so we need a helper function returning a boolean
     public boolean findNodes(TreeNode root, TreeNode p, TreeNode q){ 
+
         if(res != null) return false; // return right away when res is found. work without this line
         if (root == null) return false;
         // base case: find one of them
@@ -1421,7 +1426,9 @@ One possible answer is: [0,-3,9,-10,null,5], which represents the following heig
 **Code:**
 
 class Solution {
+
     public TreeNode sortedArrayToBST(int[] nums) {
+
         if (nums == null || nums.length == 0) return null;
         return helper(nums, 0, nums.length-1);
     }
