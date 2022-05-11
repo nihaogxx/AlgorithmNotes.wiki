@@ -304,7 +304,7 @@ After typing mou, mous and mouse the system suggests ["mouse","mousepad"]
 class TrieNode {
     
     TrieNode[] children = new TrieNode[26];
-    PriorityQueue<String> pq = new PriorityQueue<>((a,b) ->  b.compareTo(a)); // ascending
+    PriorityQueue<String> pq = new PriorityQueue<>((a,b) ->  b.compareTo(a)); // descending: we want to pop the biggest
     
     TrieNode() {       
         for(int i=0;i<26;i++) {
@@ -322,13 +322,12 @@ class Solution {
         
         List<List<String>> result = new ArrayList<>();
         
-        TrieNode crawl = root;
-        
         for(String s: products) {
             
             insert(s); // build graph
         }
-        crawl = root;
+        TrieNode crawl = root;
+
         for(int i=0;i<searchWord.length();i++) {
             
             int index = searchWord.charAt(i) - 'a';
@@ -496,7 +495,6 @@ static List<String> findWords(char boggle[][]) {
             }
             root = root.children[c - 'A'];
         }
-        // mark at the leaf
         root.word = word;
     }
 
@@ -510,9 +508,9 @@ static List<String> findWords(char boggle[][]) {
 
 We're going to make our own Contacts application! The application must perform two types of operations:
 
-add name, where  is a string denoting a contact name. This must store  as a new contact in the application.
+add name, where  is a string denoting a contact name. This must store as a new contact in the application.
 find partial, where  is a string denoting a partial name to search the application for. It must count the number of contacts starting with  and print the count on a new line.
-Given  sequential add and find operations, perform each operation in order.
+Given sequential add and find operations, perform each operation in order.
 
 Input Format
 
@@ -686,7 +684,6 @@ class Trie {
             cur = cur.children[c-'a'];
         }
         cur.word = word;
-        System.out.println("insert " + cur.word); 
     }
     
     public boolean search(String word) {
