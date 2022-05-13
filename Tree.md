@@ -516,30 +516,6 @@ Given the below binary tree and sum = 22,
         
     }
 
-**Code2: ** 
-
-    public boolean hasPathSum(TreeNode root, int sum) {     
-        return helper(root, 0, sum);       
-    }
-    
-    public boolean helper(TreeNode root, int curSum, int sum){
-        
-        if (root != null) {
-            curSum += root.val;
-            
-            if (root.left == null && root.right == null){// reach to a leaf
-                if (curSum == sum)  {
-                    return true;
-                }
-            }
-            else {
-                return helper(root.left, curSum, sum) || helper(root.right, curSum, sum);
-            } 
-        }
-        return false;
-   }
-
-
 
 **113. Path Sum II**
 
@@ -1146,7 +1122,6 @@ class Solution {
 
 class Solution {
     
-    int max = -1;
     public List<Integer> rightSideView(TreeNode root) {
         
         List<Integer> res = new LinkedList<>();
@@ -1158,9 +1133,8 @@ class Solution {
         
         if (root != null) {
             
-            if (level > max){ // start of a new level (right is the front)
+            if (level >= list.size()){ // start of a new level (right is the front)
                 list.add(root.val); 
-                max = level;
             }
             
             helper(list, root.right, level+1);
@@ -1321,6 +1295,7 @@ class Solution {
 
         if(res != null) return false; // return right away when res is found. work without this line
         if (root == null) return false;
+
         // base case: find one of them
         int mid = (root == p || root == q) ? 1:0;
         
@@ -1394,6 +1369,210 @@ class Solution {
         return q;
     }
 
+}
+
+**Distance Between 2 Nodes in BST**
+
+Write a function that given a BST, it will return the distance (number of edges) between 2 nodes.
+
+For example, given this tree
+
+         5
+        / \
+       3   6
+      / \   \
+     2   4   7
+    /         \
+   1           8
+The distance between 1 and 4 is 3: [1 -> 2 -> 3 -> 4]
+
+The distance between 1 and 8 is 6: [1 -> 2 -> 3 -> 5 -> 6 -> 7 -> 8]
+
+**Code:**
+
+Time complexity: O(h), where h is the height of the tree.
+Space complexity: O(h).
+
+public int bstDistance(TreeNode root, int node1, int node2) {
+
+    if (root == null) return -1;
+    TreeNode lca = lca(root, node1, node2); // lowest common ancestor
+    return getDistance(lca, node1) + getDistance(lca, node2);
+}
+
+private int getDistance(TreeNode src, int dest) {
+
+    // if (src == null) return Integer.MIN_VALUE  not found dest
+    if (src.val == dest) return 0;
+    TreeNode node = src.left;
+    if (src.val < dest) {
+        node = src.right;
+    }
+    return 1 + getDistance(node, dest);
+}
+
+private TreeNode lca(TreeNode root, int node1, int node2) {
+
+    while (root != null) {
+        if (root.val > node1 && root.val > node2) {
+            root = root.left;
+        } else if (root.val < node1 && root.val < node2) {
+            root = root.right;
+        } else {
+            return root;
+        }
+    }
+}
+
+**Distance Between 2 Nodes in Binary Tree**
+
+**Approach:**   O(n) - O(h)
+
+1- use a helper function which returns a boolean indicating if any target node is found
+
+2- use mid, left, right = 0 as flags
+
+3- preOrder traverse the tree, at each node, if cur node is one of the two target nodes, then mid = 1.
+then call recursively on its right and left child, if node is found in left subtree, then left = 1, 
+if node is found in right subtree, then right = 1. 
+
+4- if mid = 1 and left+right = 1, it means the cur node is one of the two targets, and the other target
+is in cur node's subtree. so the distance should be [(the distance between root and the lower node)- (the distance between root and the higher node)]
+
+5- if mid = 0 and left + right = 2, it means the cur node is the lowest common ancestor of the two targets, so the distance should be (the distance between cur node and one node) + (the distance between cur node and the other node)
+
+**Code:** 
+
+    static int res = -1;
+    static int lenP = -1;
+    static int lenQ = -1;
+    public static int distanceBinaryTree(TreeNode root, TreeNode p, TreeNode q){
+
+        if (p == q) return 0;
+        foundNode(root, p, q, 0);
+
+        return res;
+    }
+
+    public static boolean foundNode(TreeNode root, TreeNode p, TreeNode q, int len){
+
+        if (res != -1) return false;
+
+        if (root == null) return false;
+        int mid = 0;
+        if (root == p)  {
+            lenP = len;
+            mid = 1;
+        }
+        else if (root == q) {
+            lenQ = len;
+            mid = 1;
+        }
+
+        int left = foundNode(root.left, p, q, len + 1) ? 1 : 0;
+        int right = foundNode(root.right, p, q, len + 1) ? 1 : 0;
+        // 2 cases when cur node is the lca.
+        // a. one node is the other node's ancestor
+        if (mid == 1 && (left + right) == 1) {
+            res = Math.abs(lenP - lenQ);
+        }
+        // b. p and q are on diff subtrees
+        else if (left + right == 2) {
+            res = lenP + lenQ - (len * 2);
+        }
+
+        return (mid + left + right > 0) 
+    }
+
+**863. All Nodes Distance K in Binary Tree** Medium
+
+We are given a binary tree (with root node root), a target node, and an integer value K.
+
+Return a list of the values of all nodes that have a distance K from the target node.  The answer can be returned in any order.
+
+Example 1:
+
+Input: root = [3,5,1,6,2,0,8,null,null,7,4], target = 5, K = 2
+
+Output: [7,4,1]
+
+Explanation: 
+The nodes that are a distance 2 from the target node (with value 5)
+have values 7, 4, and 1.
+
+Note that the inputs "root" and "target" are actually TreeNodes.
+The descriptions of the inputs above are just serializations of these objects.
+ 
+Note:
+
+The given tree is non-empty.
+Each node in the tree has unique values 0 <= node.val <= 500.
+The target node is a node in the tree.
+0 <= K <= 1000.
+
+**Code:**
+
+class Solution {
+
+    public List<Integer> distanceK(TreeNode root, TreeNode target, int K) {
+
+        List<Integer> res = new LinkedList<>();
+        if (K < 0) return res;
+        // build connections between each node and its neighbors
+        Map<TreeNode, List<TreeNode>> map = new HashMap<>();// node -> neighbours
+        buildGraph(map, root, null);
+        
+        // perform BFS on the graph
+        Queue<TreeNode> q = new LinkedList<>();
+        Set<TreeNode> visited = new HashSet<>();
+        // starting from the target node
+        q.add(target);
+        
+        while(!q.isEmpty()){
+            
+            int size = q.size();
+            // distance = K
+            if (K == 0) {
+                //add each node on this level to res
+                while (size-- > 0){ 
+                    TreeNode n = q.poll();
+                    res.add(n.val);
+                }
+                return res;
+            }
+            // on the way
+            while (size-- > 0){ 
+                TreeNode n = q.poll();
+                visited.add(n);
+                for (TreeNode node : map.get(n)){
+                    if (!visited.contains(node)){
+                        q.add(node);
+                    }
+                }
+            }
+
+            K--;
+        }
+        return res;
+    }
+    
+    private void buildGraph(Map<TreeNode, List<TreeNode>> map, TreeNode root, TreeNode parent){
+        if (root != null){
+            if (!map.containsKey(root)){
+                map.put(root, new LinkedList<>());
+            }
+            // building two-way connection between current node and parent
+            if (parent != null){
+                map.get(root).add(parent);
+                // its parent must exist in map as a key already
+                map.get(parent).add(root);
+            }
+            
+            buildGraph(map, root.left, root);
+            buildGraph(map, root.right, root);
+        }
+        
+    }
 }
 
 **108. Convert Sorted Array to Binary Search Tree**
@@ -1593,7 +1772,9 @@ class BSTIterator {
 
     ArrayList<Integer> arr;
     int index;
+
     public BSTIterator(TreeNode root) {
+
         this.arr = new ArrayList<>();
         index = -1;
         inOrderSort(root);
@@ -1659,6 +1840,7 @@ What if the BST is modified (insert/delete operations) often and you need to fin
 **Code:**
 
 class Solution {
+
     int count = 0;
     int res = 0;
     public int kthSmallest(TreeNode root, int k) {
@@ -1714,92 +1896,10 @@ Note: Do not use class member/global/static variables to store states. Your seri
 
 **Approach:**
 
-the following code is following the format mentioned above, but a more efficient way is to preorder traverse the tree as in "1,2,null,null,3,4,null,null,5,null,null," (See Code2)
+an efficient way is to preorder traverse the tree as in "1,2,null,null,3,4,null,null,5,null,null," 
 
-**Code1:**
 
-public class Codec {
-    
-    // Encodes a tree to a single string.
-    public String serialize(TreeNode root) {
-
-        if (root == null) return "[]";
-        Queue<TreeNode> q = new LinkedList<>();
-        List<String> list = new ArrayList<>();
-        q.add(root);
-        list.add(root.val + "");
-        while(!q.isEmpty()){
-            //int size = q.size();
-           // while (size-- > 0) {
-                TreeNode n = q.remove();
-                if (n.left != null) {
-                    q.add(n.left);
-                    list.add(n.left.val + "");
-                } else {
-                    list.add("null");
-                }
-                if (n.right != null) {
-                    q.add(n.right);
-                    list.add(n.right.val + "");
-                }else {
-                    list.add("null");
-                }
-          //  }    
-        }
-        // remove the "null" children of the leaves at the bottom level
-        while (list.get(list.size() - 1).equals("null")){
-            list.remove(list.size() - 1);
-        }
-        String s = "[";
-        for (String str : list){
-            s += str + ",";
-        }
-        s = s.substring(0, s.length() - 1); // cut off the last ","
-        s += "]";
-        return s;
-    }
-
-    // Decodes your encoded data to tree.
-    public TreeNode deserialize(String data) {
-        data = data.substring(1, data.length()-1);// cut off "[]";
-        if (data.isEmpty()) return null;
-        
-        String[] arr = data.split(",");
-        
-        TreeNode root = new TreeNode(Integer.valueOf(arr[0]));
-        Queue<TreeNode> q = new LinkedList<>();
-        q.add(root);
-        
-        for (int i = 1; i < arr.length; i++) {
-            if (!q.isEmpty()){
-                TreeNode n = q.remove();
-                // left child
-                if (!arr[i].equals("null")){
-                    n.left = new TreeNode(Integer.valueOf(arr[i]));
-                    q.add(n.left);
-                } else n.left = null;
-                
-                i++; // right child
-                if (i < arr.length && !arr[i].equals("null")) {
-                    n.right = new TreeNode(Integer.valueOf(arr[i]));
-                    q.add(n.right);
-                }
-                // tree finishes at its left child (i = arr.length) OR arr[i].equals("null")
-                else n.right = null;
-                
-            }
-        }
-        // update the children's data of the leaves at the bottom level
-        while (!q.isEmpty()) {
-            TreeNode n = q.remove();
-            n.left = null;
-            n.right = null;
-        }
-        return root;
-    }
-}
-
-**Code2:**
+**Code:**
 
 // Serialization
 
@@ -2244,6 +2344,7 @@ class Solution {
     int min = 0;
     int max = 0;
     public List<List<Integer>> verticalOrder(TreeNode root) {
+
         List<List<Integer>> res = new ArrayList<>();
         if (root == null) return res;
         // construct res
@@ -2468,7 +2569,6 @@ For example, F(3, 7)F(3,7), the number of unique BST tree with the number 3 as i
             prev.next = null; // cannot use getMiddle() cuz we need prev to cut off the middle node
             n.right = listToBST(slow.next);
             n.left = listToBST(head);
-            System.out.println("n value: " + n.val);
             return n;
         }
     }
@@ -2514,6 +2614,7 @@ class Solution {
     public int helper(TreeNode root){
         //base case 
         if (root == null) return 0; // there is no edge between this (null) node and its parent
+
         int l = helper(root.left);
         int r = helper(root.right);
         
@@ -2525,652 +2626,6 @@ class Solution {
         return Math.max(l, r) + 1; 
     }
 }
-
-**889. Construct Binary Tree from Preorder and Postorder Traversal** Medium
-
-Return any binary tree that matches the given preorder and postorder traversals.
-
-Values in the traversals pre and post are distinct positive integers.
-
-Example 1:
-
-Input: pre = [1,2,4,5,3,6,7], post = [4,5,2,6,7,3,1]
-Output: [1,2,3,4,5,6,7]
- 
-Note:
-
-1 <= pre.length == post.length <= 30
-pre[] and post[] are both permutations of 1, 2, ..., pre.length.
-It is guaranteed an answer exists. If there exists multiple answers, you can return any of them.
-
-**Code:** Recursion
-
-/**
- * Definition for a binary tree node.
- * public class TreeNode {
- *     int val;
- *     TreeNode left;
- *     TreeNode right;
- *     TreeNode(int x) { val = x; }
- * }
- */
-class Solution {
-    public TreeNode constructFromPrePost(int[] pre, int[] post) {
-        
-        if (pre == null || pre.length == 0) return null;
-        
-        TreeNode root = new TreeNode(pre[0]);
-        int n = pre.length;
-        if (n == 1) return root;
-        
-        // pre: root - left subtree(starting with left child) - right subtree
-        // post: left subtree(ending with left child) - right subtree - root
-        // use recursion to find the left child and right child by finding the range 
-        // of left subtree and right subtree in the two arrays
-        
-        int l = 0;
-        for (int i = 0; i < n ; i++){
-            // since the val is unique to each node
-            // left child in pre is at position 1
-            if (post[i] == pre[1]){ // found the left child in post
-                l = i + 1; // the index of the last node in left subtree in pre
-            }
-        }
-        
-        root.left = constructFromPrePost(Arrays.copyOfRange(pre, 1, l+1),
-                                        Arrays.copyOfRange(post, 0, l));// exclusive
-        root.right = constructFromPrePost(Arrays.copyOfRange(pre, l+1, n),
-                                         Arrays.copyOfRange(post, l, n-1)); // root is at n-1 in post
-        
-        return root;
-        
-    }
-}
-
-**Assign Tree**
-
-Given a list/array of "Assign" trees with integers, operators and variables, return the result of the requested "Result" tree expression.
-
-Example:
-
-
-"Assign"
-  /  \
-"x"  "+"
-    /   \ 
-   2     3
-
-"Assign"
-  /  \
-"y"  "-"
-    /   \ 
-  5000  30
-
-"Assign"
-  /  \
-"z"  "*"
-    /   \ 
-  50     x
-
-"Return"
-  \
-  "-"
-  /  \    
- z   "*"
-     / \
-    1   y
-
-
-class node {
-
-    public String value;
-    public node L, R;
-    public node(String value) {
-        this.value = value;
-    }
-    public int getInt() {
-        return Integer.valueOf(value);
-    }
-}
-
-**Approach:**  time O(numberOfNodes) - Space on stack O(height of the highest tree) 
-
-1- node = "Assign": update map with new key-value pair and then return 0
-
-2- node = variable (a leaf): return its value in map
-
-3- node = integer (a leaf): return its integer value
-
-4- node = operator: calculate with its left and right children and return the result
-
-5- node = "Result": return value of its right child 
-
-**Code:**
-
-// "x" -> 5; "y" -> 4970; "z" -> 250
-
-HashMap<String, Integer> lookup = new HashMap<String, Integer>();
-
-public int eval(node n) {
-
-        if (n == null) return 0;
-        // base case: a leaf
-        if (n.L == null && n.R == null) { // a string or an int
-            try {
-                return n.getInt(); // "1" -> 1
-            } catch (NumberFormatException e) { "y" cannot -> int
-                //lookup symbol table
-                return lookup.get(n.value);
-            }
-        }
-
-        if (isOperator(n)) {
-            int l = eval(n.L);
-            int r = eval(n.R);
-            switch (n.value.charAt(0)) { // n.val is a string
-                case '+': return l + r;
-                case '-': return l - r;
-                case '*': return l * r;
-                case '/': return l / r;
-            }
-        } else if (n.value.equals("Assign")) {
-            lookup.put(n.L.value, eval(n.R));
-            return 0;
-        } else if (n.value.equals("Return")) {
-            int result = eval(n.R);
-            return result;
-        }
-
-        throw new IllegalArgumentException("unknown node value " + n.value);// return 0
-    }
-
-    public boolean isOperator(node n) {
-
-        return n.value.equals("+") || n.value.equals("-") || n.value.equals("*") || n.value.equals("/");
-    }
-
-
-**Distance Between 2 Nodes in BST**
-
-Write a function that given a BST, it will return the distance (number of edges) between 2 nodes.
-
-For example, given this tree
-
-         5
-        / \
-       3   6
-      / \   \
-     2   4   7
-    /         \
-   1           8
-The distance between 1 and 4 is 3: [1 -> 2 -> 3 -> 4]
-
-The distance between 1 and 8 is 6: [1 -> 2 -> 3 -> 5 -> 6 -> 7 -> 8]
-
-**Code:**
-
-Time complexity: O(h), where h is the height of the tree.
-Space complexity: O(h).
-
-public int bstDistance(TreeNode root, int node1, int node2) {
-
-    if (root == null) return -1;
-    TreeNode lca = lca(root, node1, node2); // lowest common ancestor
-    return getDistance(lca, node1) + getDistance(lca, node2);
-}
-
-private int getDistance(TreeNode src, int dest) {
-    // if (src == null) return Integer.MIN_VALUE  not found dest
-    if (src.val == dest) return 0;
-    TreeNode node = src.left;
-    if (src.val < dest) {
-        node = src.right;
-    }
-    return 1 + getDistance(node, dest);
-}
-
-private TreeNode lca(TreeNode root, int node1, int node2) {
-
-    while (true) {
-        if (root.val > node1 && root.val > node2) {
-            root = root.left;
-        } else if (root.val < node1 && root.val < node2) {
-            root = root.right;
-        } else {
-            return root;
-        }
-    }
-}
-
-**Distance Between 2 Nodes in Binary Tree**
-
-**Approach:**   O(n) - O(h)
-
-1- use a helper function which returns a boolean indicating if any target node is found
-
-2- use mid, left, right = 0 as flags
-
-3- preOrder traverse the tree, at each node, if cur node is one of the two target nodes, then mid = 1.
-then call recursively on its right and left child, if node is found in left subtree, then left = 1, 
-if node is found in right subtree, then right = 1. 
-
-4- if mid = 1 and left+right = 1, it means the cur node is one of the two targets, and the other target
-is in cur node's subtree. so the distance should be [(the distance between root and the lower node)- (the distance between root and the higher node)]
-
-5- if mid = 0 and left + right = 2, it means the cur node is the lowest common ancestor of the two targets, so the distance should be (the distance between cur node and one node) + (the distance between cur node and the other node)
-
-**Code:** 
-
-    static int res = -1;
-    static int lenP = -1;
-    static int lenQ = -1;
-    public static int distanceBinaryTree(TreeNode root, TreeNode p, TreeNode q){
-        if (p == q) return 0;
-        foundNode(root, p, q, 0);
-
-        return res;
-    }
-
-    public static boolean foundNode(TreeNode root, TreeNode p, TreeNode q, int len){
-        if (root == null) return false;
-        int mid = 0;
-        if (root == p)  {
-            lenP = len;
-            mid = 1;
-        }
-        else if (root == q) {
-            lenQ = len;
-            mid = 1;
-        }
-
-        int left = foundNode(root.left, p, q, len + 1) ? 1 : 0;
-        int right = foundNode(root.right, p, q, len + 1) ? 1 : 0;
-
-        // one node is the other node's ancestor
-        if (mid == 1 && (left + right) == 1) {
-            res = Math.abs(lenP - lenQ);
-        }
-        // cur node is the lowest common ancestor of p and q
-        else if (left + right == 2) {
-            res = lenP + lenQ - (len * 2);
-        }
-
-        return (mid + left + right > 0) 
-    }
-
-**Construct Tree from ancestor matrix**
-
-Given an ancestor matrix mat[n][n] where Ancestor matrix is defined as below.
-
-   mat[i][j] = 1 if i is ancestor of j
-   mat[i][j] = 0, otherwise 
-
-It may be assumed that the input provided the program is valid and tree can be constructed out of it.
-
-Many Binary trees can be constructed from one input. The program will construct any one of them.
-
-Input: 0 1 1
-       0 0 0 
-       0 0 0 
-Output: Root of one of the below trees.
-    0                0
-  /   \     OR     /   \
- 1     2          2     1
-
-Input: 
-0 0 0 0 0 0 
-       
-1 0 0 0 1 0 
-       
-0 0 0 1 0 0 
-       
-0 0 0 0 0 0 
-       
-0 0 0 0 0 0 
-       
-1 1 1 1 1 0
-
-Output: Root of one of the below trees.
-
-      5              5               5
-   /    \           / \            /   \
-  1      2   OR    2   1    OR    1     2  OR ....
- /  \   /        /    /  \       / \    /
-0   4  3        3    0    4     4   0  3
-
-There are different possible outputs because ancestor
-matrix doesn't store that which child is left and which
-is right.
-
-**Approach:**
-
-The rows that correspond to leaves have all 0’s
-
-The row that corresponds to root has maximum number of 1’s.
-
-Count of 1’s in i’th row indicates number of descendants of node i.
-
-The idea is to construct the tree in bottom up manner.
-
-1) Create an array of node pointers node[].
-
-2) Store row numbers that correspond to a given count. We have used treeMap(ascendingly sorted) for this purpose.
-
-3) Process all entries of treeMap from smallest count to largest (Note that entries in map and multimap can be traversed in sorted order). Do following for every entry.
-
-…….a) Create a new node for current row number.
-
-…….b) If this node is not a leaf node, consider all those descendants of it whose parent is not set, make current node as its parent.
-
-4) The last processed node (node with maximum sum) is root of tree.
-
-**Code:**
-
-class Main {
-
-	public static void insertIntoMultiMap(Map<Integer,List<Integer>> map,
-              Integer key, Integer value) {
-		if (!map.containsKey(key)) {
-			map.put(key, new ArrayList<>());
-		}
-		map.get(key).add(value);
-	}
-
-	public static Node constructBT(int[][] mat)
-	{
-		// get number of rows in the matrix
-		int N = mat.length;
-
-		// create an empty multi-map
-		Map<Integer, List<Integer>> multimap = new TreeMap<>();
-
-		// Use sum as key and row numbers as values in the multi-map
-		for (int i = 0; i < N; i++)
-		{
-			// find the sum of the current row
-			int sum = **Arrays.stream(mat[i]).sum();**
-
-			// insert the sum and row number into the multimap
-			insertIntoMultiMap(multimap, sum, i);
-		}
-
-		// node[i] will store node for i in constructed tree
-		Node[] node = new Node[N];
-		int last = 0; // the number of the node that is processed last
-
-		// the value of parent[i] is true if parent is set for i'th node
-		boolean[] parent = new boolean[N];
-
-		// Traverse the TreeMap in sorted order (default behavior)
-		for (Map.Entry<Integer, List<Integer>> entry: multimap.entrySet())// key : keyset -> row : map.get(key)
-		{
-			for (int row: entry.getValue())
-			{
-				last = row; 
-				// create a new node
-				node[row] = new Node(row);
-
-				// if leaf node, do nothing
-				if (entry.getKey() == 0) {
-					continue;
-				}
-
-				// traverse row
-				for (int i = 0; i < N; i++)
-				{
-					// do if parent is not set and ancestor exits
-					if (parent[i] == false && mat[row][i] == 1)
-					{
-						// check for the unoccupied node
-						if (node[row].left == null) {
-							node[row].left = node[i];
-						} else {
-							node[row].right = node[i];
-						}
-
-						// set parent for i'th node
-						parent[i] = true;
-					}
-				}
-			}
-		}
-
-		// last processed node is the root
-		return node[last];
-	}
-
-	// Construct a Binary Tree from Ancestor Matrix
-	public static void main(String[] args)
-	{
-		int[][] mat =
-		{
-			{ 0, 0, 0, 0, 0 },
-			{ 1, 0, 0, 0, 0 },
-			{ 0, 0, 0, 1, 0 },
-			{ 0, 0, 0, 0, 0 },
-			{ 1, 1, 1, 1, 0 }
-		};
-
-		Node root = constructBT(mat);
-	}
-}
-
-
-**Post-order Traversal Sequences of Binary Search Trees**
-
-**Approach:**
-
-1- the last element should be the root cuz it's post order
-
-2- find the first element that is > than root, and check if all the elements after it are greater than root, if so then the part before root can be partitioned as all those on the left are smaller than root and all those on the right r greater than root.
-
-3- if can be partitioned, check if the left and right parts are both post oder
-
-4- use if (l>r) to deal with cases when there is no left or right child.
-
-**Code:**
-
-    public boolean isPostOrder(int[] arr){
-
-        return helper(arr, 0, arr.length-1);
-    }
-
-    private boolean helper(int[] arr, int l, int r) {
-        // when there is no numbers/subtree for this part
-        if (l > r) return true;
-
-        int root = arr[r];
-        int i = l;
-        // find the first value > root
-        while (i < r && arr[i] < root){
-            i++;
-        }
-
-        // found the first number that is greater than root
-        // check if all the numbers after it are greater than root
-        if (!allGreater(arr, i, r-1, root)) return false;
-
-        // check if left part and right part are both postOrder
-        // l could > i-1 when i = l, there is no left child; i could > r-1 when i = r, there is no right child
-        return helper(arr, l, i-1) && helper(arr, i, r-1);
-    }
-
-    private boolean allGreater(int[] arr, int s, int e, int target) {
-        for (int i = s; i <= e; i++){
-            if (arr[i] < target) return false;
-        }
-        return true;
-    }
-
-
-**Construct Binary Tree from given Parent Array representation**
-
-Given an array that represents a tree in such a way that array indexes are values in tree nodes and array values give the parent node of that particular index (or node). The value of the root node index would always be -1 as there is no parent for root. Construct the standard linked representation of given Binary Tree from this given representation.
-
-Examples:
-
-Input: parent[] = {1, 5, 5, 2, 2, -1, 3}
-Output: root of below tree
-          5
-        /  \
-       1    2
-      /    / \
-     0    3   4
-         /
-        6 
-Explanation: 
-Index of -1 is 5.  So 5 is root.  
-5 is present at indexes 1 and 2.  So 1 and 2 are
-children of 5.  
-1 is present at index 0, so 0 is child of 1.
-2 is present at indexes 3 and 4.  So 3 and 4 are
-children of 2.  
-3 is present at index 6, so 6 is child of 3.
-
-
-**Code:**   DFS
-
-    public TreeNode getBinaryTreeFromParents(int[] parents){
-        Map<Integer, List<Integer>> map = new HashMap<>(); // parent -> children
-        for (int i =0; i < parents.length; i++){
-            if (!map.containsKey(parents[i])){
-                map.put(parents[i], new LinkedList<>());
-            }
-            map.get(parents[i]).add(i);
-        }
-        List<Integer> list = map.get(-1);
-        // has no root or more than one root
-        if (list == null || list.size() != 1) return null;
-        
-        TreeNode root = new TreeNode(list.get(0));
-        return helper(map, root);
-    }
-
-    private TreeNode helper(Map<Integer, List<Integer>> map, TreeNode root) {
-        
-        if (root != null){
-            int val = root.val;
-            List<Integer> children = map.get(val);
-            
-            if (children.size() > 0) { // if not a leaf
-                root.left = new TreeNode(children.get(0));
-                
-                if (children.size() > 1) {
-                    root.right = new TreeNode(children.get(1));
-                }
-                helper(map, root.left);
-                helper(map, root.right);
-            }
-        }
-        
-        
-        return root;
-    }
-
-
-**1008. Construct Binary Search Tree from Preorder Traversal** Medium
-
-Return the root node of a binary search tree that matches the given preorder traversal.
-
-(Recall that a binary search tree is a binary tree where for every node, any descendant of node.left has a value < node.val, and any descendant of node.right has a value > node.val.  Also recall that a preorder traversal displays the value of the node first, then traverses node.left, then traverses node.right.)
-
-
-Example 1:
-
-Input: [8,5,1,7,10,12]
-Output: [8,5,10,1,7,null,12]
-
-
-Note: 
-
-1 <= preorder.length <= 100
-The values of preorder are distinct.
-
-**Code:**   worst case Time  O(n^2) - Space worst case O(n) best case O（lgn)
-
-/**
- * Definition for a binary tree node.
- * public class TreeNode {
- *     int val;
- *     TreeNode left;
- *     TreeNode right;
- *     TreeNode(int x) { val = x; }
- * }
- */
-class Solution {
-
-    public TreeNode bstFromPreorder(int[] preorder) {
-        
-        return helper(preorder, 0, preorder.length -1);
-        
-    }
-    
-    public TreeNode helper(int[] arr, int from, int to){
-        
-        if (arr == null || from > to) return null;
-        
-        TreeNode root = new TreeNode(arr[from]);
-        int i = from + 1;
-        while (i <= to && arr[i] < root.val){
-            i++;
-        }
-        // found the first element greater than root
-        // split the array into two halfs from there
-        
-        root.left = helper(arr, from+1, i-1);
-        root.right = helper(arr, i, to);
-        return root;
-        
-    }
-}
-
-**Convert a given Binary Tree to Doubly Linked List | Set 1**
-
-Given a Binary Tree (Bt), convert it to a Doubly Linked List(DLL). The left and right pointers in nodes are to be used as previous and next pointers respectively in converted DLL. The order of nodes in DLL must be same as Inorder of the given Binary Tree. The first node of Inorder traversal (left most node in BT) must be head node of the DLL.
-
-**Approach:**
-
-do inorder traversal of the binary tree. While doing inorder traversal, keep track of the previously visited node in a variable say prev. For every visited node, make it next of prev and previous of this node as prev.
-
-**Code:**
-
-class BinaryTree  
-{ 
-    Node root; 
-       
-    // head --> Pointer to head node of created doubly linked list 
-    Node head; 
-       
-    // Initialize previously visited node as NULL. This is 
-    // static so that the same value is accessible in all recursive 
-    // calls 
-    static Node prev = null; 
-   
-    // A simple recursive function to convert a given Binary tree  
-    // to Doubly Linked List 
-    // root --> Root of Binary Tree 
-    void BinaryTree2DoubleLinkedList(Node root)  
-    { 
-        // Base case 
-        if (root == null) 
-            return; 
-   
-        // Recursively convert left subtree 
-        BinaryTree2DoubleLinkedList(root.left); 
-   
-        // Now convert this node 
-        if (prev == null)  
-            head = root; 
-        else
-        { 
-            root.prev = prev; 
-            prev.next = root; 
-        } 
-        prev = root; 
-   
-        // Finally convert right subtree 
-        BinaryTree2DoubleLinkedList(root.right); 
-    } 
 
 **1120. Maximum Average Subtree** Medium
 
@@ -3314,93 +2769,544 @@ class Solution {
     
 }
 
-**863. All Nodes Distance K in Binary Tree** Medium
+**889. Construct Binary Tree from Preorder and Postorder Traversal** Medium
 
-We are given a binary tree (with root node root), a target node, and an integer value K.
+Return any binary tree that matches the given preorder and postorder traversals.
 
-Return a list of the values of all nodes that have a distance K from the target node.  The answer can be returned in any order.
+Values in the traversals pre and post are distinct positive integers.
 
 Example 1:
 
-Input: root = [3,5,1,6,2,0,8,null,null,7,4], target = 5, K = 2
-
-Output: [7,4,1]
-
-Explanation: 
-The nodes that are a distance 2 from the target node (with value 5)
-have values 7, 4, and 1.
-
-Note that the inputs "root" and "target" are actually TreeNodes.
-The descriptions of the inputs above are just serializations of these objects.
+Input: pre = [1,2,4,5,3,6,7], post = [4,5,2,6,7,3,1]
+Output: [1,2,3,4,5,6,7]
  
 Note:
 
-The given tree is non-empty.
-Each node in the tree has unique values 0 <= node.val <= 500.
-The target node is a node in the tree.
-0 <= K <= 1000.
+1 <= pre.length == post.length <= 30
+pre[] and post[] are both permutations of 1, 2, ..., pre.length.
+It is guaranteed an answer exists. If there exists multiple answers, you can return any of them.
 
-**Code:**
+**Code:** Recursion
 
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) { val = x; }
+ * }
+ */
 class Solution {
-
-    public List<Integer> distanceK(TreeNode root, TreeNode target, int K) {
-        List<Integer> res = new LinkedList<>();
-        if (K < 0) return res;
-        // build connections between each node and its neighbors
-        Map<TreeNode, List<TreeNode>> map = new HashMap<>();// node -> neighbours
-        buildGraph(map, root, null);
+    public TreeNode constructFromPrePost(int[] pre, int[] post) {
         
-        // perform BFS on the graph
-        Queue<TreeNode> q = new LinkedList<>();
-        Set<TreeNode> visited = new HashSet<>();
-        // starting from the target node
-        q.add(target);
+        if (pre == null || pre.length == 0) return null;
         
-        while(!q.isEmpty()){
-            
-            int size = q.size();
-            // distance = K
-            if (K == 0) {
-                //add each node on this level to res
-                while (size-- > 0){ 
-                    TreeNode n = q.poll();
-                    res.add(n.val);
-                }
-                return res;
+        TreeNode root = new TreeNode(pre[0]);
+        int n = pre.length;
+        if (n == 1) return root;
+        
+        // pre: root - left subtree(starting with left child) - right subtree
+        // post: left subtree(ending with left child) - right subtree - root
+        // use recursion to find the left child and right child by finding the range 
+        // of left subtree and right subtree in the two arrays
+        
+        int l = 0;
+        for (int i = 0; i < n ; i++){
+            // since the val is unique to each node
+            // left child in pre is at position 1
+            if (post[i] == pre[1]){ // found the left child in post
+                l = i + 1; // the index of the last node in left subtree in pre
             }
-            // on the way
-            while (size-- > 0){ 
-                TreeNode n = q.poll();
-                visited.add(n);
-                for (TreeNode node : map.get(n)){
-                    if (!visited.contains(node)){
-                        q.add(node);
-                    }
-                }
-            }
-
-            K--;
         }
-        return res;
-    }
-    
-    private void buildGraph(Map<TreeNode, List<TreeNode>> map, TreeNode root, TreeNode parent){
-        if (root != null){
-            if (!map.containsKey(root)){
-                map.put(root, new LinkedList<>());
-            }
-            // building two-way connection between current node and parent
-            if (parent != null){
-                map.get(root).add(parent);
-                // its parent must exist in map as a key already
-                map.get(parent).add(root);
-            }
-            
-            buildGraph(map, root.left, root);
-            buildGraph(map, root.right, root);
-        }
+        
+        root.left = constructFromPrePost(Arrays.copyOfRange(pre, 1, l+1),
+                                        Arrays.copyOfRange(post, 0, l));// exclusive
+        root.right = constructFromPrePost(Arrays.copyOfRange(pre, l+1, n),
+                                         Arrays.copyOfRange(post, l, n-1)); // root is at n-1 in post
+        
+        return root;
         
     }
 }
+
+**1008. Construct Binary Search Tree from Preorder Traversal** Medium
+
+Return the root node of a binary search tree that matches the given preorder traversal.
+
+(Recall that a binary search tree is a binary tree where for every node, any descendant of node.left has a value < node.val, and any descendant of node.right has a value > node.val.  Also recall that a preorder traversal displays the value of the node first, then traverses node.left, then traverses node.right.)
+
+
+Example 1:
+
+Input: [8,5,1,7,10,12]
+Output: [8,5,10,1,7,null,12]
+
+
+Note: 
+
+1 <= preorder.length <= 100
+The values of preorder are distinct.
+
+**Code:**   worst case Time  O(n^2) - Space worst case O(n) best case O（lgn)
+
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) { val = x; }
+ * }
+ */
+class Solution {
+
+    public TreeNode bstFromPreorder(int[] preorder) {
+        
+        return helper(preorder, 0, preorder.length -1);
+        
+    }
+    
+    public TreeNode helper(int[] arr, int from, int to){
+        
+        if (arr == null || from > to) return null;
+        
+        TreeNode root = new TreeNode(arr[from]);
+        int i = from + 1;
+        while (i <= to && arr[i] < root.val){
+            i++;
+        }
+        // found the first element greater than root
+        // split the array into two halfs from there
+        
+        root.left = helper(arr, from+1, i-1);
+        root.right = helper(arr, i, to);
+        return root;
+        
+    }
+}
+
+
+**Assign Tree**
+
+Given a list/array of "Assign" trees with integers, operators and variables, return the result of the requested "Result" tree expression.
+
+Example:
+
+
+"Assign"
+  /  \
+"x"  "+"
+    /   \ 
+   2     3
+
+"Assign"
+  /  \
+"y"  "-"
+    /   \ 
+  5000  30
+
+"Assign"
+  /  \
+"z"  "*"
+    /   \ 
+  50     x
+
+"Return"
+  \
+  "-"
+  /  \    
+ z   "*"
+     / \
+    1   y
+
+
+class node {
+
+    public String value;
+    public node L, R;
+    public node(String value) {
+        this.value = value;
+    }
+    public int getInt() {
+        return Integer.valueOf(value);
+    }
+}
+
+**Approach:**  time O(numberOfNodes) - Space on stack O(height of the highest tree) 
+
+1- node = "Assign": update map with new key-value pair and then return 0
+
+2- node = variable (a leaf): return its value in map
+
+3- node = integer (a leaf): return its integer value
+
+4- node = operator: calculate with its left and right children and return the result
+
+5- node = "Result": return value of its right child 
+
+**Code:**
+
+// "x" -> 5; "y" -> 4970; "z" -> 250
+
+HashMap<String, Integer> lookup = new HashMap<String, Integer>();
+
+public int eval(node n) {
+
+        if (n == null) return 0;
+        // base case: a leaf
+        if (n.L == null && n.R == null) { // a string or an int
+            if(Character.isDigit(n.val.charAt(0))
+                return n.getInt(); // "1" -> 1
+            } else { 
+                //lookup symbol table
+                return lookup.get(n.value);
+            }
+        }
+
+        if (isOperator(n)) {
+            int l = eval(n.L);
+            int r = eval(n.R);
+            switch (n.value.charAt(0)) { // n.val is a string
+                case '+': return l + r;
+                case '-': return l - r;
+                case '*': return l * r;
+                case '/': return l / r;
+            }
+        } else if (n.value.equals("Assign")) {
+            lookup.put(n.L.value, eval(n.R));
+            return 0;
+        } else if (n.value.equals("Return")) {
+            int result = eval(n.R);
+            return result;
+        }
+
+        throw new IllegalArgumentException("unknown node value " + n.value);// return 0
+    }
+
+    public boolean isOperator(node n) {
+
+        return n.value.equals("+") || n.value.equals("-") || n.value.equals("*") || n.value.equals("/");
+    }
+
+
+
+**Construct Tree from ancestor matrix**
+
+Given an ancestor matrix mat[n][n] where Ancestor matrix is defined as below.
+
+   mat[i][j] = 1 if i is ancestor of j
+   mat[i][j] = 0, otherwise 
+
+It may be assumed that the input provided the program is valid and tree can be constructed out of it.
+
+Many Binary trees can be constructed from one input. The program will construct any one of them.
+
+Input: 0 1 1
+       0 0 0 
+       0 0 0 
+Output: Root of one of the below trees.
+    0                0
+  /   \     OR     /   \
+ 1     2          2     1
+
+Input: 
+0 0 0 0 0 0 
+       
+1 0 0 0 1 0 
+       
+0 0 0 1 0 0 
+       
+0 0 0 0 0 0 
+       
+0 0 0 0 0 0 
+       
+1 1 1 1 1 0
+
+Output: Root of one of the below trees.
+
+      5              5               5
+   /    \           / \            /   \
+  1      2   OR    2   1    OR    1     2  OR ....
+ /  \   /        /    /  \       / \    /
+0   4  3        3    0    4     4   0  3
+
+There are different possible outputs because ancestor
+matrix doesn't store that which child is left and which
+is right.
+
+**Approach:**
+
+The rows that correspond to leaves have all 0’s
+
+The row that corresponds to root has maximum number of 1’s.
+
+Count of 1’s in i’th row indicates number of descendants of node i.
+
+The idea is to construct the tree in bottom up manner.
+
+1) Create an array of node pointers node[].
+
+2) Store row numbers that correspond to a given count. We have used treeMap(ascendingly sorted) for this purpose.
+
+3) Process all entries of treeMap from smallest count to largest (Note that entries in map and multimap can be traversed in sorted order). Do following for every entry.
+
+…….a) Create a new node for current row number.
+
+…….b) If this node is not a leaf node, consider all those descendants of it whose parent is not set, make current node as its parent.
+
+4) The last processed node (node with maximum sum) is root of tree.
+
+**Code:**
+
+class Main {
+
+	public static void insertIntoMultiMap(Map<Integer,List<Integer>> map, Integer key, Integer value) {
+
+		if (!map.containsKey(key)) {
+			map.put(key, new ArrayList<>());
+		}
+		map.get(key).add(value);
+	}
+
+	public static Node constructBT(int[][] mat)
+	{
+		// get number of rows in the matrix
+		int N = mat.length;
+
+		// create an empty multi-map
+		Map<Integer, List<Integer>> multimap = new TreeMap<>();
+
+		// Use sum as key and row numbers as values in the multi-map
+		for (int i = 0; i < N; i++)
+		{
+			// find the sum of the current row
+			int sum = **Arrays.stream(mat[i]).sum();**
+
+			// insert the sum and row number into the multimap
+			insertIntoMultiMap(multimap, sum, i);
+		}
+
+		// node[i] will store node for i in constructed tree
+		Node[] node = new Node[N];
+		int last = 0; // the index of the node that is processed last
+
+		// the value of parent[i] is true if parent is set for i'th node
+		boolean[] parent = new boolean[N];
+
+		// Traverse the TreeMap in sorted order (default behavior)
+		for (Map.Entry<Integer, List<Integer>> entry: multimap.entrySet())// key : keyset -> row : map.get(key)
+		{
+			for (int row: entry.getValue())
+			{
+				last = row; 
+				// create a new node
+				node[row] = new Node(row);
+
+				// if leaf node, do nothing
+				if (entry.getKey() == 0) {
+					continue;
+				}
+
+				// traverse row
+				for (int i = 0; i < N; i++)
+				{
+					// do if parent is not set and ancestor exits
+					if (parent[i] == false && mat[row][i] == 1)
+					{
+						// check for the unoccupied node
+						if (node[row].left == null) {
+							node[row].left = node[i];
+						} else {
+							node[row].right = node[i];
+						}
+
+						// set parent for i'th node
+						parent[i] = true;
+					}
+				}
+			}
+		}
+
+		// last processed node is the root
+		return node[last];
+	}
+
+	// Construct a Binary Tree from Ancestor Matrix
+	public static void main(String[] args)
+	{
+		int[][] mat =
+		{
+			{ 0, 0, 0, 0, 0 },
+			{ 1, 0, 0, 0, 0 },
+			{ 0, 0, 0, 1, 0 },
+			{ 0, 0, 0, 0, 0 },
+			{ 1, 1, 1, 1, 0 }
+		};
+
+		Node root = constructBT(mat);
+	}
+}
+
+
+**Post-order Traversal Sequences of Binary Search Trees**
+
+**Approach:**
+
+1- the last element should be the root cuz it's post order
+
+2- find the first element that is > than root, and check if all the elements after it are greater than root, if so then the part before root can be partitioned as all those on the left are smaller than root and all those on the right r greater than root.
+
+3- if can be partitioned, check if the left and right parts are both post oder
+
+4- use if (l>r) to deal with cases when there is no left or right child.
+
+**Code:**
+
+    public boolean isPostOrder(int[] arr){
+
+        return helper(arr, 0, arr.length-1);
+    }
+
+    private boolean helper(int[] arr, int l, int r) {
+        // when there is no numbers/subtree for this part
+        if (l > r) return true;
+
+        int root = arr[r];
+        int i = l;
+        // find the first value > root
+        while (i < r && arr[i] < root){
+            i++;
+        }
+
+        // found the first number that is greater than root
+        // check if all the numbers after it are greater than root
+        if (!allGreater(arr, i, r-1, root)) return false;
+
+        // check if left part and right part are both postOrder
+        // l could > i-1 when i = l, there is no left child; i could > r-1 when i = r, there is no right child
+        return helper(arr, l, i-1) && helper(arr, i, r-1);
+    }
+
+    private boolean allGreater(int[] arr, int s, int e, int target) {
+        for (int i = s; i <= e; i++){
+            if (arr[i] < target) return false;
+        }
+        return true;
+    }
+
+
+**Construct Binary Tree from given Parent Array representation**
+
+Given an array that represents a tree in such a way that array indexes are values in tree nodes and array values give the parent node of that particular index (or node). The value of the root node index would always be -1 as there is no parent for root. Construct the standard linked representation of given Binary Tree from this given representation.
+
+Examples:
+
+Input: parent[] = {1, 5, 5, 2, 2, -1, 3}
+Output: root of below tree
+          5
+        /  \
+       1    2
+      /    / \
+     0    3   4
+         /
+        6 
+Explanation: 
+Index of -1 is 5.  So 5 is root.  
+5 is present at indexes 1 and 2.  So 1 and 2 are
+children of 5.  
+1 is present at index 0, so 0 is child of 1.
+2 is present at indexes 3 and 4.  So 3 and 4 are
+children of 2.  
+3 is present at index 6, so 6 is child of 3.
+
+
+**Code:**   DFS
+
+    public TreeNode getBinaryTreeFromParents(int[] parents){
+
+        Map<Integer, List<Integer>> map = new HashMap<>(); // parent -> children
+        for (int i =0; i < parents.length; i++){
+            if (!map.containsKey(parents[i])){
+                map.put(parents[i], new LinkedList<>());
+            }
+            map.get(parents[i]).add(i);
+        }
+        List<Integer> list = map.get(-1);
+        // has no root or more than one root
+        if (list == null || list.size() != 1) return null;
+        
+        TreeNode root = new TreeNode(list.get(0));
+        return helper(map, root);
+    }
+
+    private TreeNode helper(Map<Integer, List<Integer>> map, TreeNode root) {
+        
+        if (root != null){
+            int val = root.val;
+            List<Integer> children = map.get(val);
+            
+            if (children.size() > 0) { // if not a leaf
+                root.left = new TreeNode(children.get(0));
+                
+                if (children.size() > 1) {
+                    root.right = new TreeNode(children.get(1));
+                }
+                helper(map, root.left);
+                helper(map, root.right);
+            }
+        }
+        
+        
+        return root;
+    }
+
+
+**Convert a given Binary Tree to Doubly Linked List | Set 1**
+
+Given a Binary Tree (Bt), convert it to a Doubly Linked List(DLL). The left and right pointers in nodes are to be used as previous and next pointers respectively in converted DLL. The order of nodes in DLL must be same as Inorder of the given Binary Tree. The first node of Inorder traversal (left most node in BT) must be head node of the DLL.
+
+**Approach:**
+
+do inorder traversal of the binary tree. While doing inorder traversal, keep track of the previously visited node in a variable say prev. For every visited node, make it next of prev and previous of this node as prev.
+
+**Code:**
+
+class BinaryTree  
+{ 
+    Node root; 
+       
+    // head --> Pointer to head node of created doubly linked list 
+    Node head; 
+       
+    // Initialize previously visited node as NULL. This is 
+    // static so that the same value is accessible in all recursive 
+    // calls 
+    static Node prev = null; 
+   
+    // A simple recursive function to convert a given Binary tree  
+    // to Doubly Linked List 
+    // root --> Root of Binary Tree 
+    void BinaryTree2DoubleLinkedList(Node root)  
+    { 
+        // Base case 
+        if (root == null) 
+            return; 
+   
+        // Recursively convert left subtree 
+        BinaryTree2DoubleLinkedList(root.left); 
+   
+        // Now convert this node 
+        if (prev == null)  
+            head = root; 
+        else
+        { 
+            root.prev = prev; 
+            prev.next = root; 
+        } 
+        prev = root; 
+   
+        // Finally convert right subtree 
+        BinaryTree2DoubleLinkedList(root.right); 
+    } 
 
