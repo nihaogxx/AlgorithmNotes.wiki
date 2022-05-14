@@ -9,6 +9,7 @@ You must write an algorithm that runs in O(n) time.
 class Solution {
 
     public int longestConsecutive(int[] nums) {
+
         Set<Integer> num_set = new HashSet<Integer>();
         for (int num : nums) {
             num_set.add(num);
@@ -51,29 +52,6 @@ Do not allocate extra space for another array, you must do this by modifying the
 3- if !isVal: start++.
 
 **Code**:
-
-    public int removeElement(int[] nums, int val) {
-
-        int leng = nums.length;
-        int i = 0;
-
-
-        while (i < leng  && leng > 0){
-
-            if (nums[i] == val) {
-
-                nums[i] = nums[leng-1]; // no need to actually swap
-   
-                leng--;
-    
-            } else {
-                i++;
-            }
-        }
-        return  leng;
-    }
-
-**Code2**
 
     public int removeElement(int[] nums, int val) {
 
@@ -371,13 +349,11 @@ public int firstMissingPositive(int[] nums) {
 
                 table.add(nums[i]);   // add positive numbers only
 
-                if (res == nums[i]) {  
+                if (res == nums[i]) {  // works without this if statement, but much slower!
 
                     res++;
-          
                 }
              }
-            
         }
         
         while (table.contains(res)) {
@@ -442,10 +418,11 @@ public String getHint(String secret, String guess) {
             }
             
             else {
+                // update cows before editing array
                 
-                if (count[secret.charAt(i) - '0'] < 0) b++; // update cows before editing array
+                if (count[secret.charAt(i) - '0'] < 0) b++; // secret.charAt(i) appeared in guess earlier
             
-                if (count[guess.charAt(i) - '0'] >0) b++;
+                if (count[guess.charAt(i) - '0'] >0) b++; // guess.charAt(i) appeared in secret earlier
                 
                 count[secret.charAt(i) - '0']++; // editing array. value reset to 0 if the number appears same times in two strings.
                 
@@ -642,7 +619,9 @@ public int hIndex(int[] citations) {
         for (int i = 0; i < citations.length; i++) {
             
             if (citations[i-h] > h ) h++;
-            
+            // citations[i-h] is the lower bound
+            // [0,1,3,5,6] : h = 3   ->   insert 6 [0,1,3,5,6,6] : h = 3
+            // [0,1,4,5,6] : h = 3   ->   insert 6 [0,1,4,5,6,6] : h = 4
         }
     
         return h;
@@ -706,7 +685,10 @@ public int hIndex(int[] citations) {
         while (start <= end) {
             
             int mid = (end + start)/2;
-        
+
+            // [0,1,3,5,6] : (len - mid) = citations[mid] 
+            // [0,1,4,5,6] : (len - mid) < citations[mid]
+            // [0,1,2,5,6] : (len - mid) > citations[mid]        
             if ((len - mid) > citations[mid]) {
             
                 start = mid + 1;
@@ -954,11 +936,9 @@ public boolean containsNearbyDuplicate(int[] nums, int k) {
                 
                 if ((i-preIndex) <= k) return true;
                 
-                map.put(nums[i], i);
-                
             }
             
-            else map.put(nums[i], i);
+            map.put(nums[i], i);
         }
         
         return false;
@@ -980,6 +960,7 @@ Given an array of integers, find out whether there are two distinct indices i an
 **Code:**
 
 public boolean containsNearbyAlmostDuplicate(int[] nums, int k, int t) {
+
         int n=nums.length;
 
         TreeSet<Integer> orderedMap=new TreeSet(); // self-balancing sorted set 
@@ -1036,7 +1017,7 @@ public boolean canJump(int[] nums) {
         
         if(nums.length == 1) return true;
         
-        int index = 0;
+        int index = 0; // the farthest position it can hit so far
         
         for (int i = 0; i < nums.length; i++) {
             
@@ -1044,10 +1025,10 @@ public boolean canJump(int[] nums) {
             
             if (index >= nums.length - 1) return true; // hit the end
             
-            if (index == i && nums[index] == 0) return false;
+            if (index == i && nums[i] == 0) return false;
             
         }
-        
+        // hasn't hit the end
         return false;
     }   
 
@@ -1087,42 +1068,7 @@ You can assume that you can always reach the last index.
 
 6- when the popped out node is the last node, return its minJump.
 
-**Code:**
-
-public int jump(int[] nums) {
-        
-        int n = nums.length;
-        
-        int[] minJumps = new int[n]; // record the minJumps from 0 to each node
-        boolean[] indexVisited = new boolean[n]; // record if an index is visited already. 
-                                                 //default false
-        
-        Queue<Integer> q = new LinkedList<>(); // store the currently visited index
-        q.add(0); // visiting index 0
-        
-        while (!q.isEmpty()) {
-            
-            int index = q.remove();
-            
-            if (index == n-1) return minJumps[index]; // visiting the last index
-            
-            for (int nextIndex = index + 1; nextIndex <= Math.min((index + nums[index]), n-1);                        
-            nextIndex++) {
-                
-                if (!indexVisited[nextIndex]) {
-                    
-                    q.add(nextIndex);
-                    indexVisited[nextIndex] = true;
-                    minJumps[nextIndex] = minJumps[index] + 1;
-                }
-            }
-            
-        }
-        
-        return minJumps[n-1];
-    }
-
-**Method 2** O(n)Time**??** Optimized
+**Code:**  O(n)Time
 
 1- use an int[] to record the minJumps from 0 to each node
 
@@ -1185,74 +1131,7 @@ Explanation: Buy on day 2 (price = 1) and sell on day 5 (price = 6), profit = 6-
 
 3- to find the max crossing subarray, we find the max subarray ending at mid point, the max subarray starting at mid+1, and the sum of the two max subarrays, finally we return the max of the three.
 
-**Code:**
-
-public int maxProfit(int[] prices) {
-        
-        if (prices.length == 0) return 0;
-        
-        int[] arr = new int[prices.length];
-        
-        arr[0] = 0;
-        
-        for (int i = 1; i < arr.length; i++) {
-            
-            arr[i] = prices[i] - prices[i-1];
-            
-        }
-        
-        return maxSubArray(arr, 0, arr.length - 1);
-        
-    }
-    
-    public int maxSubArray(int[] arr, int start, int end) {
-        
-        if (start == end) return arr[start];
-        
-        int mid = (start + end)/2;
-        
-        int L = maxSubArray(arr, start, mid);
-        int R = maxSubArray(arr, mid+1, end);
-        int C = maxCrossingArray(arr, start, mid, end);
-        
-        return Math.max(Math.max(L, R), C);
-        
-    }
-    
-    public int maxCrossingArray(int[] arr, int start, int mid, int end) {
-        
-        int leftMax = Integer.MIN_VALUE;
-        int currentSum = 0;
-        
-        for (int i = mid; i >= start; i--) {
-            
-            currentSum += arr[i];
-            
-            if(currentSum > leftMax) {
-                
-                leftMax = currentSum;
-            }
-        }
-        
-        int rightMax = Integer.MIN_VALUE;
-        currentSum = 0;
-        
-        for (int j = mid + 1; j <= end; j++) {
-            
-            currentSum += arr[j];
-            
-            if(currentSum > rightMax) {
-                
-                rightMax = currentSum ;
-                
-            }
-        }
-        
-        return Math.max(Math.max(leftMax, rightMax), leftMax+rightMax);
-        
-    }
-
-**Method 2:** One Pass  O(n)Time O(1)Space
+**Code:** One Pass  O(n)Time O(1)Space
 
 1- We need to find the largest peak following the smallest valley. 
 
@@ -1277,7 +1156,7 @@ public int maxProfit(int[] prices) {
         return maxProfit;
     }
 
-**Method3**
+**Method2** DP
 
     public int maxProfit(int[] prices) {
 
@@ -1353,9 +1232,10 @@ public int maxProfit(int[] prices) {
         }
 
         int max = 0;
-        int[] dp = new int[prices.length];
-
         int min = prices[0];
+        int[] dp = new int[prices.length]; // dp[i]: max profit from one transaction till cur day.
+        dp[0] = 0;
+
         for (int i = 1; i < prices.length; i++) {
 
             if (prices[i] < min) {
@@ -1430,7 +1310,7 @@ public int maxProfit(int[] prices) {
         
         if (n == 0) return 0;
         
-        int[] hold = new int[n];
+        int[] hold = new int[n]; // max profit till cur day && we hold on cur day
         
         int[] rest = new int[n];
         
@@ -1438,7 +1318,7 @@ public int maxProfit(int[] prices) {
         
         rest[0] = 0;
         sold[0] = 0;
-        hold[0] = -prices[0];
+        hold[0] = -prices[0]; // after a buy
         
         for (int i = 1; i < n; i++) {
             
@@ -1555,66 +1435,6 @@ public boolean increasingTriplet(int[] nums) {
         return false;
     }
 
-**128. Longest Consecutive Sequence** [Only Read]
-
-Given an unsorted array of integers, find the length of the longest consecutive elements sequence.
-
-Your algorithm should run in O(n) complexity.
-
-Example:
-
-Input: [100, 4, 200, 1, 3, 2]
-Output: 4
-Explanation: The longest consecutive elements sequence is [1, 2, 3, 4]. Therefore its length is 4.
-
-**Method1: Sort**  O(nlgn) Time, O(n)/O(1) Space [Array.sort() sorts in place. If we are not allowed to modify the original array we will need O(n) space to store the sorted array]
-
-1- sort the array
-
-2- traverse the array, maintain the global max length and current max length.
-
-3- count from the first number, when hit a number that is not consecutive, stop counting and compare the count (current max length) with the global max length and update global max if necessary. 
-
-4- reset count to 1 and move to the next node.
-
-**Method2:** Hash Set
-
-1- use hash set to store all numbers
-
-2- maintain the global max length
-
-3- traverse the set, if the number that would immediately precede the current number in a sequence is not present, then we count from the current number. if it is present in the set, then the current number must already be part of a longer sequence. For example, with the set {0, 5, 4, 9, 2, 3}, when the current number is 5, we check if 4 is present, if yes then 5 must be in a sequence containing 4 and 5, so we do not count from 5.
-
-4- compare the global max length with the current max length counting from the current node.
-
-**Code:**
-
-public int longestConsecutive(int[] nums) {
-        Set<Integer> num_set = new HashSet<Integer>();
-        for (int num : nums) {
-            num_set.add(num);
-        }
-
-        int longestStreak = 0;
-
-        for (int num : num_set) {
-            if (!num_set.contains(num-1)) { //the number that would immediately precede the current number in a 
-                                            sequence is not present
-
-                int currentNum = num;  // count from current num
-                int currentStreak = 1;
-
-                while (num_set.contains(currentNum+1)) {
-                    currentNum += 1;
-                    currentStreak += 1;
-                }
-
-                longestStreak = Math.max(longestStreak, currentStreak);
-            }
-        }
-
-        return longestStreak;
-    }
 
 **287. Find the Duplicate Number**
 
