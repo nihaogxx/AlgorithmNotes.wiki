@@ -1340,23 +1340,23 @@ Output: "1"
         if (n == 0) return "";
         if (n == 1) return "1";
         
-        String curr = "1";
+        String pre = "1";
         for (int i=1;i<n;i++){
-        	StringBuilder next = new StringBuilder();  
+        	StringBuilder cur = new StringBuilder();  
  	        int count=1;
- 	        char say = curr.charAt(0);
- 	        for (int j=1,len=curr.length();j<len;j++){
- 	        	if (curr.charAt(j)!= say){
- 	        		next.append(count).append(say);
+ 	        char say = pre.charAt(0);
+ 	        for (int j=1,len=pre.length();j<len;j++){
+ 	        	if (pre.charAt(j)!= say){
+ 	        		cur.append(count).append(say);
  	        		count=1;
- 	        		say=curr.charAt(j);
+ 	        		say=pre.charAt(j);
  	        	}
  	        	else count++;
  	        }
- 	        next.append(count).append(say);
-            curr = next.toString();
+ 	        cur.append(count).append(say); 
+            pre = cur.toString();
         }	       	        
-        return curr.toString();
+        return pre;
     }
  }
 
@@ -1586,7 +1586,7 @@ class Solution {
         // traverse the string from the last but one
         for (int i = (s.length()-2); i >= 0 ; i--) {
             
-            if (getValue(s.charAt(i)) < getValue(s.charAt(i+1))) {
+            if (getValue(s.charAt(i)) < getValue(s.charAt(i+1))) { // once encounter a char smaller than the ch next to it
                 result -= getValue(s.charAt(i));
             }
             else {
@@ -1776,29 +1776,31 @@ For example, Given n = 2, return ["11","69","88","96"].
 
 2- Use a loop to decrease n by 2 each time and add a pair of numbers to all the elements in the result list.
 
-3- If the leftover numbers we can add are more than 3, we can add "0" to the left and right. (0 can not be the head of a number.
+3- If we are able to add more than 3 numbers, we can add "0" to the left and right. (0 can not be the head of a number)
 
 **Code**
 
   public static List<String> findStrobogrammatic(int n) {
 
     List<String> res = new ArrayList<>();
-    //possible starting strings: 
-    if (n % 2 == 0) {
 
-      res.add("");
+    //possible starting strings: 
+    List<String> temp = new ArrayList<>(); 
+
+    if (n % 2 == 0) {
+      temp.add("");
     }
     else {
-
-      res.add("1");
-      res.add("8");
-      res.add("0");
+      temp.add("1");
+      temp.add("8");
+      temp.add("0");
     } // the number of the rest must be even number
 
-    while (n >= 2) {
+    while (n > 1) { // add 2 numbers at a time
 
-      List<String> temp =  res; //possible starting strings
-      res = new ArrayList<>();
+      temp.clear();
+      temp.addAll(res); // reset starting strings
+      res.clear();
 
       for (String s : temp){
 
@@ -1811,9 +1813,8 @@ For example, Given n = 2, return ["11","69","88","96"].
         res.add(9 + s + 6);
         res.add(8 + s + 8);
         res.add(6 + s + 9);
-
-        n -= 2;
       }
+      n -= 2;
     }
 
     return res;
