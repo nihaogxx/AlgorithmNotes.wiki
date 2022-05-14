@@ -240,76 +240,27 @@ return 2.
 
 Note: You may assume the string contain only lowercase letters.
 
-**Method:**  O(n^2)Time; O(n)Space
-
-1- use a map to record each char's count
-
-2- traverse the map, find the chars that only appears once, and get the smaller index.
 
 **Code:**
+
+class Solution {
 
     public int firstUniqChar(String s) {
         
-        HashMap<Character, Integer> map = new HashMap<>();
+        if (s == null || s.isEmpty()) return -1;
+        int[] visited = new int[26]; // default value 0
         
-        for (int i = 0; i < s.length(); i++) {
+        for (int i = 0; i < s.length(); i++){
+            if (visited[s.charAt(i) - 'a'] == -1) continue;
+            String subString = s.substring(i+1, s.length());
+            if (subString.indexOf(s.charAt(i)) == -1) return i;
+            visited[s.charAt(i) - 'a'] = -1;
             
-            int count = map.getOrDefault(s.charAt(i), 0) + 1;
-            map.put(s.charAt(i), count);
         }
-        
-        int index = s.length();
-        
-        for (Character key : map.keySet()) {
-            
-            if (map.get(key) == 1) {
-                
-                index = Math.min(index, s.indexOf(key)); // indexOf() cost O(n) time
-            }
-        }
-        
-        if (index == s.length())  return -1;
-        
-        return index;
-        
+        return -1;
     }
+}
 
-
-**Method 2:**
-
-1- similar to method 1, but the map does not store the count of each char, but store the index of first appearance. When it appears the second time, change the value to -1
-
-**Code:**
-
-public int firstUniqChar(String s) {
-        
-        HashMap<Character, Integer> map = new HashMap<>();
-        
-        for (int i = 0; i < s.length(); i++) {
-            
-            if (!map.containsKey(s.charAt(i))) { // not appeared before. wrong answer if use map.get(key) == null
-                
-                map.put(s.charAt(i), i); 
-            }
-            else map.put(s.charAt(i), -1); // appeared before, so not unique
-        }
-        
-        int index = s.length(); 
-        
-        for (Character key : map.keySet()) { // only contains unique ones
-            
-            if (map.get(key) != -1) {
-                
-                index = Math.min(index, map.get(key));
-            }
-            
-        }
-        
-        if (index == s.length())  return -1;
-        
-        return index;
-        
-    }
 
 **383. Ransom Note**
 
@@ -599,9 +550,7 @@ Output: "holle"
                 **s = swap(s, i, j);** // reassignment!
                 i++;
                 j--;
-            }
-            
-            
+            }   
         }
         
         return s;
@@ -625,38 +574,10 @@ Output: "holle"
         
     }
 
-**Method 2:** Extra Space [Time Expensive]
 
-**Code:**
+Method 2: Two Pointers [faster]
 
-public String reverseVowels(String s) {
-        
-        List<Integer> vowels = new ArrayList<>();
-        
-        for (int i = 0; i < s.length(); i++) {
-            
-            if (isVowel(s.charAt(i))){
-                
-                vowels.add(i);
-            }
-            
-        }
-        
-        int l = 0;
-        int r = vowels.size() - 1;
-        
-        while (l < vowels.size() && r >= 0 && l < r) {
-            
-            s = swap(s, vowels.get(l), vowels.get(r)); // reassignment!!!
-            l++;
-            r--;
-        }
-        
-        return s;
-                
-    }
-
-Method 3: Two Pointers [faster]
+append non-vowels from the start as ptr1 moves and vowels from the end as ptr2 moves
 
 1- create a StringBuilder
 
@@ -740,7 +661,7 @@ You may assume both s and t have the same length.
 public boolean isIsomorphic(String s, String t) {
         
         HashMap<Character, Character> map = new HashMap<>();
-        List<Character> list = new ArrayList<>();
+        Set<Character> set = new HashSet<>();
         
         for (int i = 0; i < s.length(); i++) {
             
@@ -749,13 +670,13 @@ public boolean isIsomorphic(String s, String t) {
                 if (t.charAt(i) != map.get(s.charAt(i))) return false; //  NOT mapped to the same char
             }
             
-            else if (list.contains(t.charAt(i)))  return false; // not occurred before, but the char mapped to 
+            else if (set.contains(t.charAt(i)))  return false; // not occurred before, but the char mapped to 
                                                                 is already mapped to another char
             
             else {
                 
                 map.put(s.charAt(i), t.charAt(i)); 
-                list.add(t.charAt(i));
+                set.add(t.charAt(i));
             }
         }
         
@@ -805,15 +726,6 @@ public static List<String> flipGame(String s) {
 
   }
 
-You are playing the following Flip Game with your friend: Given a string that contains only these two characters: + and -, you and your friend take turns to flip two consecutive "++" into "--". The game ends when a person can no longer make a move and therefore the other person will be the winner.
-
-Write a function to determine if the starting player can guarantee a win.
-
-For example, given s = "++++", return true. The starting player can guarantee a win by flipping the middle "++" to become "+--+".
-
-Follow up:
-Derive your algorithm's runtime complexity.
-
 
 **294. Flip Game**
 
@@ -861,7 +773,9 @@ public boolean canWin(String s) {
 **Method 2:  Recursion + Memoization** [Best]
 
 1- same as Method 1 but with a hash table to remember the result of previous recursive call to avoid calling on same string.
-
+a.[++++++] -> [--++++] -> [----++]
+b.[++++++] -> [++--++] -> [----++]
+a and b have the same state after two flips, and we don't wanna check for [----++] more than once
 
 **Code:**
 
@@ -1125,7 +1039,7 @@ The order of your output does not matter.
 
 1- sort every string 
 
-2- use a hash map to record sorted strings and their corresponding anagrams
+2- use a hash map to record sorted strings -> their corresponding anagrams
 
 **Code:**
 
@@ -1165,13 +1079,14 @@ The order of your output does not matter.
 **Code:**
 
     public List<List<String>> groupAnagrams(String[] strs) {
+
         if (strs.length == 0) return new ArrayList();
         Map<String, List> ans = new HashMap<String, List>();
         int[] count = new int[26];
         for (String s : strs) {
-            Arrays.fill(count, 0);// not necessary
+            Arrays.fill(count, 0);
             for (char c : s.toCharArray()) count[c - 'a']++;
-
+            // build the key
             StringBuilder sb = new StringBuilder("");
             for (int i = 0; i < 26; i++) {
                 sb.append('#');
