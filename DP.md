@@ -171,16 +171,6 @@ The test cases are generated so that the answer fits in a 32-bit integer.
         int n = s.length();
         int[] dp = new int[n]; 
         dp[0] = 1; // dp[0] cannot be 0
- 
-        // int sum = Integer.valueOf(String.valueOf(s.charAt(0)) + String.valueOf(s.charAt(1)));
-        // if (s.charAt(1) == '0') {
-        //     if (sum > 26) return 0; // "30"
-        //     else dp[1] = 1; // "20"  
-        // }
-        // else {
-        //     if (sum > 26) dp[1] = 1; // "3  6"
-        //     else dp[1] = 2; // "12"  "1  2"
-        // }
         
         for (int i = 1; i < n; i++){
            int twoDigit = Integer.valueOf(String.valueOf(s.charAt(i-1)) + String.valueOf(s.charAt(i))); 
@@ -238,22 +228,35 @@ Note: You can only move either down or right at any point in time.
 
 **Code** NOT backtracking
 
+class Solution {
     public int minPathSum(int[][] grid) {
         
-        if(m == 0 || n == 0) {
+        int m = grid.length;
+        int n = grid[0].length;
+        
+            if(m == 0 || n == 0) {
             return 0;
         }
-        int[][] dp = new int[m+1][n+1]; // adding one colomn on the left and one row on the top with each value in them being 0 to avoid out of bounds
-        for(int i = 1; i<= m ; i++) {
-            for(int j = 1; j<= n ; j++) {
-                dp[i][j] = (i == 1 && j ==1) ? 1 : dp[i-1][j] + dp[i][j-1]; // (i == 1 && j ==1): has 1 unique way instead of 0.
+        int[][] dp = new int[m][n]; 
+        
+        dp[0][0] = grid[0][0];
+        
+        for(int i = 1; i < m; i++){
+            dp[i][0] = dp[i-1][0] + grid[i][0];
+        }
+        for(int i = 1; i < n; i++){
+            dp[0][i] = dp[0][i-1] + grid[0][i];
+        }
+        
+        for(int i = 1; i< m ; i++) {
+            for(int j = 1; j< n ; j++) {
+                dp[i][j] = Math.min(dp[i-1][j], dp[i][j-1]) + grid[i][j]; 
             }
         }
-        return dp[m][n];
+        return dp[m-1][n-1];
+        
     }
-
-
-
+}
 
 **62. Unique Paths** Medium
 
@@ -278,7 +281,7 @@ The test cases are generated so that the answer will be less than or equal to 2 
         int[][] dp = new int[m+1][n+1]; // adding one column on the left and one row on the top with each value in them being 0 to avoid out of bounds
         for(int i = 1; i<= m ; i++) {
             for(int j = 1; j<= n ; j++) {
-                dp[i][j] = (i == 1 && j ==1) ? 1 : dp[i-1][j] + dp[i][j-1]; // (i == 1 && j ==1): has 1 unique way.
+                dp[i][j] = (i == 1 && j ==1) ? 1 : dp[i-1][j] + dp[i][j-1]; // (i == 1 && j ==1): has 1 unique way instead of 0+0.
             }
         }
         return dp[m][n];
@@ -317,7 +320,7 @@ Explanation: '*' matches any sequence.
         match[0][0] = true; 
         for (int pi = 1; pi <= m; pi++){ // s0: ""
             if (p.charAt(pi-1) == '*'){ // index in p is pi-1
-                // * represemts empty sequence
+                // * represents empty sequence
                 match[0][pi] = match[0][pi-1]; // "***" -> T ;  "a*" -> F
             }
         }
@@ -481,17 +484,18 @@ Note: The length of given array won't exceed 10000.
 **Code1:** O(n)-O(n) Stack https://www.youtube.com/watch?v=ARkl69eBzhY
 
     public int[] nextGreaterElements(int[] nums) {
+
         int n = nums.length;
         int[] res = new int[n]; 
         Arrays.fill(res, -1); 
-        Stack<Integer> stack = new Stack<>(); // push index of the current number
+        Stack<Integer> stack = new Stack<>(); // push index of the current number instead of value cuz we are not using a map(compared to Next Greater Element I)
         
         // [1,2,1,1,2,1]
         for (int i = 0; i < 2*n; i++){
             while (!stack.isEmpty() && nums[stack.peek()] < nums[i % n]){ // i = 3,4,5
                 res[stack.pop()] = nums[i % n];
             }
-            if(i < n) stack.push(i);
+            if(i < n) stack.push(i); // only process first n numbers.
         }
         
         return res;
@@ -608,7 +612,7 @@ class Solution {
                 // if last elements are the same, then no step needed
                 int c = (word1.charAt(i-1) == word2.charAt(j-1)) ? 0: 1; // replace or no action
                 
-                //insertion: word1->word2[0..j-1]+word2[j]  deletion: word1[0..i-1]->word2 - word1[i]
+                //deletion: word1->word2[0..j-1]+word2[j]  insertion: word1[0..i-1]->word2 - word1[i]
                 dis[i][j] = Math.min(dis[i][j-1], dis[i-1][j]) + 1;
                 dis[i][j] = Math.min(dis[i][j], dis[i-1][j-1] + c);// replace
             }
@@ -631,9 +635,11 @@ Output: 6
 
 **Approach:** https://www.youtube.com/watch?v=StH5vntauyQ&t=763s
 
-1- at each building, we get the highest building on the left and that on the right, and get the min height between them, the rain trapped is (minHeight-selfHeight)
+1- a building can trap water only when there is a higher building to its right and to its left.
 
-2- use two arrays to store highest building on the left of each building and highest building on the right of each building
+2- at each building, we get the highest building on the left and that on the right, and get the min height between them, the rain trapped is (minHeight-selfHeight)
+
+3- use two arrays to store highest building on the left of each building and highest building on the right of each building
 
 **Code 1:**
 
@@ -643,6 +649,7 @@ class Solution {
         
         int res = 0;
         int n = height.length;
+
         int[] l = new int[n]; // biggest height on the left and including current building
         l[0] = height[0];
         int[] r = new int[n]; // biggest height on the right and including current building
@@ -664,12 +671,20 @@ class Solution {
     }
 }
 
-**Code2:**
+**Code2:** 
+
+Optimalization: one pass with two pointers
+
+1. two pointer: left & right
+
+2. if maxLeft < maxRight, we can decide the value at left, because it is decided by min(maxLeft, maxRight), so it won't matter if we find a larger maxRight
+
+3. if maxLeft > maxRight, we can decide the value at right for the same reason
 
 class Solution {
     
-    
     public int trap(int[] height) {
+
         if (height == null || height.length == 0) return 0;
         
         int res = 0;
@@ -685,7 +700,7 @@ class Solution {
             leftMax = Math.max(leftMax, height[left]);
             rightMax = Math.max(rightMax, height[right]);
             
-            if (leftMax < rightMax){
+            if (leftMax < rightMax){ // 
                 res += leftMax - height[left];
                 left++;
             }
@@ -730,7 +745,7 @@ class Solution {
             for (int j = 0; j < i; j++){
                 // if substring before j is breakable
                 if (breakable[j] && wordDict.contains(s.substring(j, i))) {
-                    breakable[i] = true;// substring(0,i-1) is breakable
+                    breakable[i] = true;// substring(0,i) is breakable
                     break;
                 }
             }
@@ -745,6 +760,11 @@ Given a string s and a dictionary of strings wordDict, add spaces in s to constr
 
 Note that the same word in the dictionary may be reused multiple times in the segmentation.
 
+Example 1:
+
+Input: s = "catsanddog", wordDict = ["cat","cats","and","sand","dog"]
+Output: ["cats and dog","cat sand dog"]
+
 **Code**   DFS
 
 class Solution {
@@ -753,29 +773,26 @@ class Solution {
 
         List<String> res = new ArrayList<>();
         HashSet<String> dict = new HashSet<>(wordDict);
-        dfs(s, 0, dict, res, new StringBuilder());
+        dfs(s, 0, dict, res, "");
         return res;
     }
     
-    public void dfs(String s, int start, HashSet<String> dict, List<String> res, StringBuilder sb){
+    public void dfs(String s, int start, HashSet<String> dict, List<String> res, String str){
 
         int n = s.length();
         if (start == n){
-            res.add(sb.toString());
+            res.add(str);
             return;
         }
-        for(int i = start; i < n; i++){ // break after i
+        for(int i = start; i < n; i++){ // break after pos i
             if(dict.contains(s.substring(start, i+1))){
-                int lenBeforeAdding = sb.length();
+                int lenBeforeAdding = str.length();
                 if(lenBeforeAdding == 0){
-                    sb.append(s.substring(start, i+1));
+                    dfs(s, i+1, dict, res, str + s.substring(start, i+1));
                 }
                 else {
-                    sb.append(" ");
-                    sb.append(s.substring(start, i+1));
+                    dfs(s, i+1, dict, res, str + " " + s.substring(start, i+1));
                 }
-                dfs(s, i+1, dict, res, sb);
-                sb.delete(lenBeforeAdding, sb.length());
             }
         }
     }
