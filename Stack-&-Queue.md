@@ -22,35 +22,43 @@ minStack.getMin();   --> Returns -2.
 
 class MinStack {
 
-    private Stack<Integer> stack = new Stack<>();
-    private Stack<Integer> minStack = new Stack<>();
-    
-    
-    public MinStack() { }
-    
+    /** initialize your data structure here. */
+    LinkedList<Integer> list; // or stack
+    PriorityQueue<Integer> pq;
+    public MinStack() {
+        this.list = new LinkedList<>();
+        this.pq = new PriorityQueue<>();
+    }
     
     public void push(int x) {
-        stack.push(x);
-        int min = (minStack.isEmpty()) ? 0 : minStack.peek();
-        minStack.push(x < min ? x : min);
+        list.add(x);
+        pq.add(x);
     }
-    
     
     public void pop() {
-         maxStack.pop();
-         return stack.pop();
+        int i = top();
+        pq.remove(i);
+        list.remove(list.size()-1);
+        
     }
-    
     
     public int top() {
-        return stack.peek();
+        return list.get(list.size()-1);
     }
-
     
     public int getMin() {
-        return minStack.peek();
+        return pq.peek();
     }
 }
+
+/**
+ * Your MinStack object will be instantiated and called as such:
+ * MinStack obj = new MinStack();
+ * obj.push(x);
+ * obj.pop();
+ * int param_3 = obj.top();
+ * int param_4 = obj.getMin();
+ */
 
 **232. Implement Queue using Stacks** Easy
 
@@ -85,9 +93,9 @@ class MyQueue {
     /** Removes the element from in front of queue and returns that element. */
     public int pop() { 
         while (s1.size() > 1) {
-            front = s1.pop(); // new front after popping
-            s2.push(front);
+            s2.push(s1.pop());
         }
+        front = s2.top(); // new front after popping
         int res = s1.pop();
         while (!s2.isEmpty()){
             s1.push(s2.pop());
@@ -361,6 +369,7 @@ Notice that a/aa/aaa/file1.txt is not the longest file path, if there is another
 **Code:**
 
     public int lengthLongestPath(String input) {
+
         int maxlen=0;
         Stack<Integer> stack=new Stack<>();
         stack.push(0); // parent's length
@@ -371,7 +380,7 @@ Notice that a/aa/aaa/file1.txt is not the longest file path, if there is another
 
             //lev = the number of "\t" the current level has, since the first level has 0 "\t", so we actually have reached the (lev+1)th level, thus it has lev parents. since we pushed a "0" into the stack in the beginning, so there should be (lev + 1) elements in the stack if the top is the immediate parent level of current level. But in stack, it may have paths which are at the same level as the current. This step is aimed to find the immediate parent directory of current level in stack
 
-            while(lev+1 < stack.size()) {
+            while(lev+1 < stack.size()) { // pop elements on the same level
                 stack.pop();
             }
 
@@ -414,49 +423,30 @@ s = "2[abc]3[cd]ef", return "abcabccdcdcdef".
 
 4- when encounter a ']', it means the substring string within [] is completed, so we get its count, and add it to its outer level sb.
 
-**Code:**
+**Code:** decode from inside out.
 
     public String decodeString(String s) {
-        char[] chs = s.toCharArray();
-        
-        Stack<StringBuffer> strs = new Stack<>(); 
-        strs.push(new StringBuffer()); //an empty sb for the outermost level, which is where final res to be stored
-		
-        Stack<Integer> cnts = new Stack<>();
-        int num = 0;// current number
-        
-        for(int i=0;i<chs.length;i++) {
-            char c = chs[i];
-            if(c>=48 && c<=57) { // c is 0..9
-                num = num*10 + (c-48); // Or (c-'0')
-                continue;
-            }
-            if(c=='[') {
-                cnts.push(num);
-                num = 0; // reset current number
-                strs.push(new StringBuffer()); // start a new substring
-            }
-
-            if(c==']') { // c is ']', make copies of top string and add to the next top one
-                int cnt = cnts.pop();
-                String str = strs.pop().toString();
-                StringBuffer nexttop = strs.peek();  // no need to pop and push back
-                for(int j=0;j<cnt;j++) nexttop.append(str);
-                
-                continue;
-            }
             
-            else { // c is a..z
-                StringBuffer top = strs.peek();
-                top.append(c);
+        int i = s.indexOf(']');
+        if (i == -1) return s;
+        int j = s.substring(0, i).lastIndexOf('[');  // 3[a2[b4[cd]]]
+        int t = j;
+        while(t > 0 && Character.isDigit(s.charAt(t-1)) { // get the number before [
+            t--;
+        }
+        StringBuilder builder = new StringBuilder();
+        builder.append(s.substring(0, t));
+        if (t != j) {
+            int count = Integer.parseInt(s.substring(t, j)); // t -> "4" j -> "["
+            String mid = s.substring(j + 1, i);
+            for (int k = 0; k < count; k++) {
+                builder.append(mid);
             }
         }
-        
-        // finally there must be exactly one string left at bottom of stack (which is the final res)
-        StringBuffer res = strs.pop();
-        
-        return res.toString();
+        builder.append(s.substring(i + 1)); // 3[a2[bcdcdcdcd]]
+        return decodeString(builder.toString());
     }
+
 
 **224. Basic Calculator** Hard
 
@@ -618,15 +608,16 @@ public int calculate(String s) {
     s = s.trim();
     s = "+" + s;
     char sign = '+'; // previous operator
-    int res = 0;
+    int res = 0; // cur number
+
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
 
       if (Character.isDigit(c)) { // update the current number
         res = res * 10 + (c - '0');
-      } else if (c != ' ') { // an operator
+      } else if (c != ' ') { // a new operator -> number is completed
 
-        switch (sign) {
+        switch (sign) { // sign is the previous operator
           case '+':
             st.push(res);
             break;
@@ -648,7 +639,7 @@ public int calculate(String s) {
       }
     }
     // since the string doesn't end with an operator, the last number are not pushed in the stack yet
-    // we can add an operator and the end of the string to avoid this repeated piece of code
+    // we can add an operator at the end of the string to avoid this repeated piece of code
     switch (sign) {
       case '+':
         st.push(res);
@@ -903,7 +894,7 @@ Return a NestedInteger object containing a nested list with 2 elements:
 
 **Approach2:** Stack
 
-1- 
+1- push a new ni to stack when encountering a [
 
 **Code:**
 
@@ -951,7 +942,7 @@ Return a NestedInteger object containing a nested list with 2 elements:
                 if (!stack.isEmpty()){
                     stack.peek().add(removed);
                 }  
-                else stack.push(removed); // the outmost []
+                else stack.push(removed); // the outter []
             } 
             i++;
         }
@@ -992,6 +983,7 @@ This algorithm improves time complexity, but one pays with O(k) space complexity
 **Code:**  
 
     public int findKthLargest(int[] nums, int k) {
+
         PriorityQueue<Integer> pq = new PriorityQueue();
         for (int i : nums){
             pq.add(i);
@@ -1089,6 +1081,7 @@ Your algorithm's time complexity must be better than O(n log n), where n is the 
 **Code:**  O(nlogk) - O(n)
 
     public List<Integer> topKFrequent(int[] nums, int k) {
+
         HashMap<Integer, Integer> map = new HashMap<>();
         PriorityQueue heap = new PriorityQueue((n1, n2) -> map.get(n1) - map.get(n2));
         for (int i = 0; i < nums.length; i++){ // O(n)
@@ -1102,7 +1095,7 @@ Your algorithm's time complexity must be better than O(n log n), where n is the 
             }
         }
 
-        return new ArrayList(Arrays.asList(heap.toArray()));// O(k) Collections.
+        return new ArrayList(pq));// O(k) Collections.
 
        // build output list  O(klogk)
     //List<Integer> top_k = new LinkedList();
@@ -1430,6 +1423,7 @@ class FreqStack {
         group.computeIfAbsent(count, k -> new Stack<Integer>()).push(x);
         // group.computeIfAbsent(count, k -> new Stack<Integer>())
         // group.get(count).push(x)
+        // no need to remove it from the stack for count-1, cuz we only look in the stack for max. when max decreases, the stacks we are looking into are ready.
 
         // update max
         if (count > max){
