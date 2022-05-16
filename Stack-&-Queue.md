@@ -60,6 +60,197 @@ class MinStack {
  * int param_4 = obj.getMin();
  */
 
+**895. Maximum Frequency Stack**
+
+Implement FreqStack, a class which simulates the operation of a stack-like data structure.
+
+FreqStack has two functions:
+
+push(int x), which pushes an integer x onto the stack.
+pop(), which removes and returns the most frequent element in the stack.
+If there is a tie for most frequent element, the element closest to the top of the stack is removed and returned.
+ 
+
+Example 1:
+
+Input: 
+
+["FreqStack","push","push","push","push","push","push","pop","pop","pop","pop"],
+[[],[5],[7],[5],[7],[4],[5],[],[],[],[]]
+
+Output: [null,null,null,null,null,null,null,5,7,5,4]
+
+Explanation:
+After making six .push operations, the stack is [5,7,5,7,4,5] from bottom to top.  Then:
+
+pop() -> returns 5, as 5 is the most frequent.
+The stack becomes [5,7,5,7,4].
+
+pop() -> returns 7, as 5 and 7 is the most frequent, but 7 is closest to the top.
+The stack becomes [5,7,5,4].
+
+pop() -> returns 5.
+The stack becomes [5,7,4].
+
+pop() -> returns 4.
+The stack becomes [5,7].
+ 
+
+Note:
+
+Calls to FreqStack.push(int x) will be such that 0 <= x <= 10^9.
+It is guaranteed that FreqStack.pop() won't be called if the stack has zero elements.
+The total number of FreqStack.push calls will not exceed 10000 in a single test case.
+The total number of FreqStack.pop calls will not exceed 10000 in a single test case.
+The total number of FreqStack.push and FreqStack.pop calls will not exceed 150000 across all test cases.
+
+
+**Code:**
+
+class FreqStack {
+    
+    HashMap<Integer, Integer> freq; // mapping between numbers and their frequencies
+    HashMap<Integer, Stack<Integer>> group; // mapping between frequencies and a stack of numbers of particular frequency
+    int max;
+
+    public FreqStack() {
+        this.freq = new HashMap<>();
+        this.group = new HashMap<>();
+        this.max = 0;
+    }
+    
+    public void push(int x) {
+        int count = freq.getOrDefault(x, 0) + 1;
+
+        // increase frequency
+        freq.put(x, count);
+
+        // update group map
+        group.computeIfAbsent(count, k -> new Stack<Integer>()).push(x);
+        // group.computeIfAbsent(count, k -> new Stack<Integer>())
+        // group.get(count).push(x)
+        // no need to remove it from the stack for count-1, cuz we only look in the stack for max. when max decreases, the stacks we are looking into are ready.
+
+        // update max
+        if (count > max){
+            max = count;
+        }
+        
+    }
+    
+    public int pop() {
+        Stack<Integer> s = group.get(max);
+        // s could not be empty at this point
+        int top = s.pop();
+        if (s.isEmpty()) {
+            max--;
+        }
+        freq.put(top, freq.get(top)-1);
+        //no need to update the group map cuz when we push 5 three times, 5 is pushed into the stacks for freq1, freq2, and freq3
+        // 1 - <5,7,4>
+        // 2 - <5,7>
+        // 3 - <5>
+        return top;
+    }
+}
+
+/**
+ * Your FreqStack object will be instantiated and called as such:
+ * FreqStack obj = new FreqStack();
+ * obj.push(x);
+ * int param_2 = obj.pop();
+ */
+
+
+**716. Max Stack** Easy
+
+Design a max stack that supports push, pop, top, peekMax and popMax.
+
+push(x) -- Push element x onto stack.
+pop() -- Remove the element on top of the stack and return it.
+top() -- Get the element on the top.
+peekMax() -- Retrieve the maximum element in the stack.
+popMax() -- Retrieve the maximum element in the stack, and remove it. If you find more than one maximum elements, only remove the top-most one.
+
+Example 1:
+
+MaxStack stack = new MaxStack();
+
+stack.push(5); 
+
+stack.push(1);
+
+stack.push(5);
+
+stack.top(); -> 5
+
+stack.popMax(); -> 5
+
+stack.top(); -> 1
+
+stack.peekMax(); -> 5
+
+stack.pop(); -> 1
+
+stack.top(); -> 5
+
+Note:
+
+-1e7 <= x <= 1e7
+
+Number of operations won't exceed 10000.
+
+The last four operations won't be called when stack is empty.
+
+**Code:** O(n)
+
+    class MaxStack {
+
+        /**
+         * initialize your data structure here.
+         */
+
+        Stack<Integer> stack;
+        Stack<Integer> maxStack; // store the current max at each point a new integer is added. e.g. [2,1,5,3,9] -> [2,2,5,5,9]
+
+
+        public MaxStack() {
+            stack = new Stack();
+            maxStack = new Stack();
+        }
+
+        public void push(int x) {
+            int max = maxStack.isEmpty() ? x : maxStack.peek();
+            maxStack.push(max > x ? max : x);
+            stack.push(x);
+        }
+
+        public int pop() {
+            maxStack.pop();
+            return stack.pop();
+        }
+
+        public int top() {
+            return stack.peek();
+        }
+
+        public int peekMax() {
+            return maxStack.peek();
+        }
+
+        public int popMax() {
+            int max = peekMax();
+            Stack<Integer> buffer = new Stack();
+            while (top() != max) buffer.push(pop()); // not buffer.push(stack.pop())!!! 
+            pop();
+            while (!buffer.isEmpty()){
+                  push(buffer.pop()); // not stack.push(buffer.pop())!!!
+            }
+            return max;
+        }
+    }
+
+
 **232. Implement Queue using Stacks** Easy
 
 Implement the following operations of a queue using stacks.
@@ -1354,278 +1545,7 @@ public class NestedIterator implements Iterator<Integer> {
     }
 }
 
-**895. Maximum Frequency Stack**
 
-Implement FreqStack, a class which simulates the operation of a stack-like data structure.
-
-FreqStack has two functions:
-
-push(int x), which pushes an integer x onto the stack.
-pop(), which removes and returns the most frequent element in the stack.
-If there is a tie for most frequent element, the element closest to the top of the stack is removed and returned.
- 
-
-Example 1:
-
-Input: 
-
-["FreqStack","push","push","push","push","push","push","pop","pop","pop","pop"],
-[[],[5],[7],[5],[7],[4],[5],[],[],[],[]]
-
-Output: [null,null,null,null,null,null,null,5,7,5,4]
-
-Explanation:
-After making six .push operations, the stack is [5,7,5,7,4,5] from bottom to top.  Then:
-
-pop() -> returns 5, as 5 is the most frequent.
-The stack becomes [5,7,5,7,4].
-
-pop() -> returns 7, as 5 and 7 is the most frequent, but 7 is closest to the top.
-The stack becomes [5,7,5,4].
-
-pop() -> returns 5.
-The stack becomes [5,7,4].
-
-pop() -> returns 4.
-The stack becomes [5,7].
- 
-
-Note:
-
-Calls to FreqStack.push(int x) will be such that 0 <= x <= 10^9.
-It is guaranteed that FreqStack.pop() won't be called if the stack has zero elements.
-The total number of FreqStack.push calls will not exceed 10000 in a single test case.
-The total number of FreqStack.pop calls will not exceed 10000 in a single test case.
-The total number of FreqStack.push and FreqStack.pop calls will not exceed 150000 across all test cases.
-
-
-**Code:**
-
-class FreqStack {
-    
-    HashMap<Integer, Integer> freq; // mapping between numbers and their frequencies
-    HashMap<Integer, Stack<Integer>> group; // mapping between frequencies and a stack of numbers of particular frequency
-    int max;
-
-    public FreqStack() {
-        this.freq = new HashMap<>();
-        this.group = new HashMap<>();
-        this.max = 0;
-    }
-    
-    public void push(int x) {
-        int count = freq.getOrDefault(x, 0) + 1;
-
-        // increase frequency
-        freq.put(x, count);
-
-        // update group map
-        group.computeIfAbsent(count, k -> new Stack<Integer>()).push(x);
-        // group.computeIfAbsent(count, k -> new Stack<Integer>())
-        // group.get(count).push(x)
-        // no need to remove it from the stack for count-1, cuz we only look in the stack for max. when max decreases, the stacks we are looking into are ready.
-
-        // update max
-        if (count > max){
-            max = count;
-        }
-        
-    }
-    
-    public int pop() {
-        Stack<Integer> s = group.get(max);
-        // s could not be empty at this point
-        int top = s.pop();
-        if (s.isEmpty()) {
-            max--;
-        }
-        freq.put(top, freq.get(top)-1);
-        //no need to update the group map cuz when we push 5 three times, 5 is pushed into the stacks for freq1, freq2, and freq3
-        // 1 - <5,7,4>
-        // 2 - <5,7>
-        // 3 - <5>
-        return top;
-    }
-}
-
-/**
- * Your FreqStack object will be instantiated and called as such:
- * FreqStack obj = new FreqStack();
- * obj.push(x);
- * int param_2 = obj.pop();
- */
-
-
-**716. Max Stack** Easy
-
-Design a max stack that supports push, pop, top, peekMax and popMax.
-
-push(x) -- Push element x onto stack.
-pop() -- Remove the element on top of the stack and return it.
-top() -- Get the element on the top.
-peekMax() -- Retrieve the maximum element in the stack.
-popMax() -- Retrieve the maximum element in the stack, and remove it. If you find more than one maximum elements, only remove the top-most one.
-
-Example 1:
-
-MaxStack stack = new MaxStack();
-
-stack.push(5); 
-
-stack.push(1);
-
-stack.push(5);
-
-stack.top(); -> 5
-
-stack.popMax(); -> 5
-
-stack.top(); -> 1
-
-stack.peekMax(); -> 5
-
-stack.pop(); -> 1
-
-stack.top(); -> 5
-
-Note:
-
--1e7 <= x <= 1e7
-
-Number of operations won't exceed 10000.
-
-The last four operations won't be called when stack is empty.
-
-**Code:** O(n)
-
-    class MaxStack {
-
-        /**
-         * initialize your data structure here.
-         */
-
-        Stack<Integer> stack;
-        Stack<Integer> maxStack; // store the current max at each point a new integer is added. e.g. [2,1,5,3,9] -> [2,2,5,5,9]
-
-
-        public MaxStack() {
-            stack = new Stack();
-            maxStack = new Stack();
-        }
-
-        public void push(int x) {
-            int max = maxStack.isEmpty() ? x : maxStack.peek();
-            maxStack.push(max > x ? max : x);
-            stack.push(x);
-        }
-
-        public int pop() {
-            maxStack.pop();
-            return stack.pop();
-        }
-
-        public int top() {
-            return stack.peek();
-        }
-
-        public int peekMax() {
-            return maxStack.peek();
-        }
-
-        public int popMax() {
-            int max = peekMax();
-            Stack<Integer> buffer = new Stack();
-            while (top() != max) buffer.push(pop()); // not buffer.push(stack.pop())!!! 
-            pop();
-            while (!buffer.isEmpty()){
-                  push(buffer.pop()); // not stack.push(buffer.pop())!!!
-            }
-            return max;
-        }
-    }
-
-**Code2:** . O(lg(n)) TreeMap + DoubleLinkedList
-
-    TreeMap<Integer, List<Node>> map; // store elements in natural ascending order
-    DoubleLinkedList dll;
-
-    public MaxStack() {
-        map = new TreeMap();
-        dll = new DoubleLinkedList();
-    }
-
-    public void push(int x) {
-        Node node = dll.add(x);
-        if(!map.containsKey(x))
-            map.put(x, new ArrayList<Node>());
-        map.get(x).add(node);
-    }
-
-    public int pop() {
-        int val = dll.pop();
-        List<Node> L = map.get(val);
-        L.remove(L.size() - 1);
-        if (L.isEmpty()) map.remove(val);
-        return val;
-    }
-
-    public int top() {
-        return dll.peek();
-    }
-
-    public int peekMax() {
-        return map.lastKey();// Returns the last (highest) key currently in this map.
-    }
-
-    public int popMax() {
-        int max = peekMax();
-        List<Node> L = map.get(max);
-        Node node = L.remove(L.size() - 1);
-        dll.unlink(node);
-        if (L.isEmpty()) map.remove(max);
-        return max;
-    }
-}
-
-class DoubleLinkedList {
-    Node head, tail;
-
-    public DoubleLinkedList() {
-        head = new Node(0);
-        tail = new Node(0);
-        head.next = tail;
-        tail.prev = head;
-    }
-
-    public Node add(int val) {
-        Node x = new Node(val);
-        x.next = tail;
-        x.prev = tail.prev;
-        tail.prev = x;
-        x.prev.next = x;
-        return x;
-    }
-
-    public int pop() {
-        return unlink(tail.prev).val;
-    }
-
-    public int peek() {
-        return tail.prev.val;
-    }
-
-    public Node unlink(Node node) {
-        node.prev.next = node.next;
-        node.next.prev = node.prev;
-        return node;
-    }
-}
-
-class Node {
-    int val;
-    Node prev, next;
-    public Node(int v) {val = v;}
-}
 
 **295. Find Median from Data Stream** Hard
 
