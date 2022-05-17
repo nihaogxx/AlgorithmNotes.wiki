@@ -1568,50 +1568,8 @@ cache.get(1);       // returns -1 (not found)
 cache.get(3);       // returns 3
 cache.get(4);       // returns 4
 
-**Code1:** Time Limit Exceeded, because LinkedList.remove() takes O(n) time: O(n) to find and O(1) to remove.
 
-class LRUCache {
-
-    private int capacity;
-    private HashMap<Integer, Integer> map;
-    private LinkedList<Integer> LRUList; // store the keys
-
-    public LRUCache(int capacity) {
-
-        this.capacity = capacity;
-        this.map = new HashMap<>();
-        this.LRUList = new LinkedList<>();
-        
-    }
-    
-    public int get(int key) {
-
-        int res = -1;
-        if (map.containsKey(key)){
-            res = map.get(key);
-            // remove the key and add it to the tail of the list
-            LRUList.remove(Integer.valueOf(key));
-            LRUList.add(key); // add the most recently used at the end
-            System.out.println(LRUList);
-        }
-        return res;
-    }
-    
-    public void put(int key, int value) {
-        
-        System.out.println(map.size());
-        if (map.size() == capacity && !map.containsKey(key)){ // check if it's a new key!!!
-            int first = LRUList.removeFirst(); // removes and returns the LRU element
-            map.remove(first);
-            System.out.println("removed key: " + first);
-        }
-        map.put(key, value);
-        LRUList.add(key);// add the most recently used at the end
-        
-    }
-}
-
-**Code2:** double linked list
+**Code:** double linked list
 
 class LRUCache {
     
