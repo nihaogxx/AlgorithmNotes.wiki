@@ -1,5 +1,6 @@
 **Tips**
-- use while (start + 1 < end) to avoid overflow or situations when start >= end
+- use while (start + 1 < end) to avoid situations when start > end (when start = end -1 -> mid = end: if (target > mid) -> start = mid + 1 -> start > end
+- use mid = start + (end - start)/2 to avoid int overflow (when start = end = Integer.MAX_VALUE)
 - use while (start <= end) for finding target and exclude mid when moving start/end -> start = mid-1; end = mid-1
 
 **278. First Bad Version** Easy
